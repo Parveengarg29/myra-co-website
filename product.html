@@ -105,7 +105,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .review-form-card input,.review-form-card textarea,.review-form-card select{font-size:16px;min-height:46px}
   .review-form-card textarea{min-height:130px}
   .review-submit{min-height:52px}
-  .welcome-tab{bottom:calc(96px + env(safe-area-inset-bottom))}
+  body:has(.mobile-product-bar) .welcome-tab{bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 @media(max-width:380px){
   .product-nav-right{gap:8px}
