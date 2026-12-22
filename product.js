@@ -316,6 +316,7 @@ $('reviewForm')?.addEventListener('submit', async event => {
     let photoUrl = '';
     const photo = $('reviewPhoto')?.files?.[0];
     if (photo) {
+      if (!$('reviewPhotoConsent')?.checked) throw new Error('Please confirm you have permission to share this photo.');
       if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 4 * 1024 * 1024) {
         throw new Error('Choose a JPG, PNG or WEBP photo smaller than 4 MB.');
       }
