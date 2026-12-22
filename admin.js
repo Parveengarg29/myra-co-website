@@ -26,7 +26,7 @@ function setSignedIn(user) {
     supabase.auth.signOut();
     message($('loginMessage'), 'This account is not authorised for store administration.', true);
   }
-  if (allowed) { loadProducts(); loadWelcomeSignups(); loadReviews(); }
+  if (allowed) { loadProducts().then(loadReviews); loadWelcomeSignups(); }
 }
 supabase.auth.getSession().then(({ data }) => setSignedIn(data.session?.user || null));
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session?.user || null));
@@ -191,7 +191,7 @@ async function loadProducts() {
     const image = safeUrl(p.image_url);
     return '<article class="product-row">' +
       (image ? '<img class="thumb" src="' + escapeHtml(image) + '" alt="">' : '<div class="thumb"></div>') +
-      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · $' + Number(p.price || 0).toFixed(2) + ' · Stock: ' + Number(p.stock || 0) + '</p><p class="status">' + (p.is_active ? 'Visible' : 'Hidden') + '</p></div>' +
+      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · $' + Number(p.price || 0).toFixed(2) + ' · Stock: ' + Number(p.stock || 0) + '</p><p class="status">Product ID: #' + p.id + ' · ' + (p.gallery_images?.length || 0) + ' extra photos · ' + (p.is_active ? 'Visible' : 'Hidden') + '</p></div>' +
       '<div class="actions"><button class="button secondary" type="button" data-edit="' + p.id + '">Edit</button><button class="button danger" type="button" data-delete="' + p.id + '">Delete</button></div>' +
       '</article>';
   }).join('');
