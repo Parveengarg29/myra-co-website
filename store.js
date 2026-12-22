@@ -363,6 +363,12 @@ function renderCart() {
 
   checkoutButton.disabled = cart.length === 0;
   checkoutButton.textContent = method === 'shipping' ? 'Continue to shipping address' : 'Continue to secure checkout';
+  const fulfillmentHelp = $('fulfillmentHelp');
+  if (fulfillmentHelp) {
+    fulfillmentHelp.textContent = method === 'shipping'
+      ? 'Next: enter your delivery address, review applicable taxes, and continue to secure payment.'
+      : 'Free Brampton pickup selected. Continue directly to secure Square payment; pickup details will be confirmed after your order.';
+  }
 
   if (!cart.length) {
     list.innerHTML = '<div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div>';
