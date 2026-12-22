@@ -131,6 +131,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 .review-photo-help{display:block;font-size:11px;color:#806c5d;line-height:1.5}
 .review-photo{display:block;max-width:min(100%,260px);max-height:300px;object-fit:cover;margin:12px 0;border-radius:2px}
 
+.review-photo-consent{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.5;color:#806c5d;margin-top:10px}.review-photo-consent input{width:16px;height:16px;flex:0 0 auto}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -161,8 +162,8 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </nav>
 <div class="drawer-divider"></div>
 <p class="drawer-section-title">MORE FROM MYRA &amp; CO.</p>
-<nav class="drawer-extras"><a href="index.html#about">Our story</a><a href="index.html#cart">Shopping bag</a><a href="mailto:myra.thread@gmail.com">Contact &amp; support</a><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok ↗</a></nav>
-<div class="drawer-footer"><span>Canada-wide shipping · $12 CAD</span><span>Free local pickup in Brampton</span></div>
+<nav class="drawer-extras"><a href="index.html#about">Our story</a><a href="index.html#cart">Shopping bag</a><a href="mailto:myra.thread@gmail.com">Contact &amp; support</a><a href="https://wa.me/14379889437" target="_blank" rel="noopener">WhatsApp us ↗</a><a href="help.html">Shipping &amp; FAQs</a><a href="size-guide.html">Indian &amp; international size guide</a><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok ↗</a></nav>
+<div class="drawer-footer"><span>Free Canada-wide shipping on orders $100+</span><span>Free local pickup in Brampton</span></div>
 </aside>
 <main>
 <div class="breadcrumb"><a href="index.html">Home</a> / <a href="index.html#new">Collection</a> / <span id="breadcrumbName">Product</span></div>
@@ -224,7 +225,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="review-field"><label for="reviewRating">Your rating</label><select id="reviewRating" required><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select></div>
 <div class="review-field full"><label for="reviewTitle">Review title (optional)</label><input id="reviewTitle" maxlength="100" placeholder="Sum up your experience"></div>
 <div class="review-field full"><label for="reviewText">Your review</label><textarea id="reviewText" maxlength="1200" minlength="10" required placeholder="Tell others what you liked about this product…"></textarea></div>
-<div class="review-field full"><label for="reviewPhoto">Add a photo (optional)</label><input id="reviewPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="review-photo-help">JPG, PNG or WEBP · maximum 4 MB. Your photo will appear only after review approval.</small></div>
+<div class="review-field full"><label for="reviewPhoto">Add a photo (optional)</label><input id="reviewPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="review-photo-help">JPG, PNG or WEBP · maximum 4 MB. Your photo will appear only after review approval.</small><label class="review-photo-consent"><input id="reviewPhotoConsent" type="checkbox"> I have permission to share this photo and agree it may be shown with my approved review.</label></div>
 </div>
 <button id="submitReview" class="review-submit" type="submit">SUBMIT REVIEW</button>
 <p id="reviewMessage" class="feedback" role="status" aria-live="polite"></p>
