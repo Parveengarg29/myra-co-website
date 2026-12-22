@@ -26,7 +26,7 @@ function setSignedIn(user) {
     supabase.auth.signOut();
     message($('loginMessage'), 'This account is not authorised for store administration.', true);
   }
-  if (allowed) loadProducts();
+  if (allowed) { loadProducts(); loadWelcomeSignups(); }
 }
 supabase.auth.getSession().then(({ data }) => setSignedIn(data.session?.user || null));
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session?.user || null));
@@ -110,6 +110,35 @@ $('auditSquareCheckout')?.addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+
+async function loadWelcomeSignups() {
+  const list = $('welcomeSignupList');
+  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  list.innerHTML = '<p class="message">Loading signups…</p>';
+  const { data, error } = await supabase.from('welcome_signups')
+    .select('id,email,phone,promo_code,marketing_consent,created_at,redeemed_at')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) {
+    list.innerHTML = '<p class="message error">Could not load signups: ' + escapeHtml(error.message) + '</p>';
+    return;
+  }
+  if (!data || !data.length) {
+    list.innerHTML = '<p class="message">No welcome offer signups yet.</p>';
+    return;
+  }
+  list.innerHTML = data.map(signup => {
+    const contact = signup.email || signup.phone || 'Unknown contact';
+    const date = new Date(signup.created_at).toLocaleString();
+    return '<article class="product-row">' +
+      '<div class="thumb" style="display:grid;place-items:center;font-size:10px">10% OFF</div>' +
+      '<div><h3>' + escapeHtml(contact) + '</h3>' +
+      '<p>Code: ' + escapeHtml(signup.promo_code) + '</p>' +
+      '<p class="status">' + (signup.marketing_consent ? 'Marketing consent given' : 'Offer only · No marketing consent') +
+      ' · ' + (signup.redeemed_at ? 'Redeemed' : 'Not redeemed') + ' · ' + escapeHtml(date) + '</p></div>' +
+      '</article>';
+  }).join('');
+}
 
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
@@ -232,3 +261,5 @@ $('productList').addEventListener('click', (event) => {
 });
 $('cancelEdit').addEventListener('click', resetForm);
 $('refreshProducts').addEventListener('click', loadProducts);
+
+$('refreshWelcomeSignups')?.addEventListener('click', loadWelcomeSignups);
