@@ -107,6 +107,7 @@
  .product-info h3{font-size:16px}
 }
 
+.product-card{position:relative}.wishlist-card-button{position:absolute;top:12px;right:12px;z-index:3;width:39px;height:39px;border:0;border-radius:50%;background:rgba(255,253,249,.94);color:#4b3529;font-size:23px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08)}.wishlist-card-button.saved{color:#a34f4b}.saved-section{padding-top:30px}.saved-empty{grid-column:1/-1;text-align:center;color:#806c5d;font-size:13px;padding:25px;background:#f7f3ed}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">\n</head>
 <body>
@@ -114,7 +115,7 @@
 <header class="header"><nav class="nav">
 <div class="nav-left"><button id="menuOpen" class="menu-trigger" type="button" aria-controls="siteDrawer" aria-expanded="false"><span class="menu-lines" aria-hidden="true">☰</span><span>MENU</span></button></div>
 <a class="logo" href="#top">MYRA &amp; CO.<small>CLOTHING · JEWELLERY</small></a>
-<div class="nav-right"><button id="searchOpen" class="nav-action" type="button" aria-label="Search products">SEARCH</button><a class="nav-action" href="#cart">BAG <span id="cartCount" class="cart-badge">0</span></a></div>
+<div class="nav-right"><button id="searchOpen" class="nav-action" type="button" aria-label="Search products">SEARCH</button><a class="nav-action" href="#saved">SAVED <span id="wishlistCount" class="cart-badge">0</span></a><a class="nav-action" href="#cart">BAG <span id="cartCount" class="cart-badge">0</span></a></div>
 </nav></header>
 <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 <aside id="siteDrawer" class="menu-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
@@ -170,6 +171,10 @@
 </label>
 </div>
 <div id="productGrid" class="products" aria-live="polite"></div>
+</section>
+<section id="saved" class="section saved-section" hidden>
+<div class="section-head"><span class="eyebrow">YOUR EDIT</span><h2>Saved favourites</h2><p>Pieces you've saved for later.</p></div>
+<div id="savedProductsGrid" class="products"></div>
 </section>
 <section class="section" id="cart">
 <div class="section-head"><span class="eyebrow">Your selected pieces</span><h2>Your bag</h2><p>Review your selections before secure Square checkout.</p></div>
@@ -230,5 +235,5 @@
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./store.js?v=20261222-9"></script>
+<script type="module" src="./store.js?v=20261222-10"></script>
 </body></html>
