@@ -312,6 +312,10 @@ document.getElementById('clearSearch')?.addEventListener('click', () => {
     menuSearch.focus();
   }
 });
+document.getElementById('applySearch')?.addEventListener('click', () => {
+  closeDrawer();
+  document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 document.getElementById('sortProducts')?.addEventListener('change', event => {
   currentSort = event.target.value || 'newest';
   renderProducts();
