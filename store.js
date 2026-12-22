@@ -21,8 +21,8 @@ function getShippingAddress() {
   const addressLine2 = String($('shippingAddressLine2')?.value || '').trim();
   const city = String($('shippingCity')?.value || '').trim();
   const province = String($('shippingProvince')?.value || '').trim().toUpperCase();
-  const postalCode = String($('shippingPostalCode')?.value || '').trim().toUpperCase().replace(/\\s+/g, ' ');
-  const validPostalCode = /^[A-Z]\\d[A-Z][ -]?\\d[A-Z]\\d$/.test(postalCode);
+  const postalCode = String($('shippingPostalCode')?.value || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  const validPostalCode = /^[A-Z]\d[A-Z][ -]?\d[A-Z]\d$/.test(postalCode);
   const complete = addressLine1.length >= 3 &&
     city.length >= 2 &&
     Object.prototype.hasOwnProperty.call(GST_HST_RATES, province) &&
