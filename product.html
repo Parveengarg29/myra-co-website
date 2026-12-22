@@ -118,6 +118,19 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Product details, size and restock */
+.product-attributes{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f7f3ed;padding:15px;margin:18px 0}
+.product-attribute{font-size:12px;line-height:1.55}.product-attribute strong{display:block;font-size:9px;letter-spacing:1.2px;color:#806c5d;text-transform:uppercase;margin-bottom:4px}
+.size-guide-link{display:inline-block;margin:10px 0 16px;font-size:9px;letter-spacing:1.1px;text-decoration:underline;text-underline-offset:4px;color:#806c5d}
+.restock-form{margin:20px 0;padding:20px;background:#f7f3ed;border:1px solid #e7ded4}
+.restock-form h3{font:23px Georgia,serif;margin:0 0 6px}.restock-form p{font-size:12px;color:#806c5d;line-height:1.6}
+.restock-form input,.restock-form select{width:100%;min-height:45px;padding:11px;border:1px solid #e7ded4;background:#fff;color:#4b3529}
+.restock-email-label{display:block;font-size:9px;letter-spacing:1.2px;margin:12px 0 7px;color:#806c5d}
+.restock-form button{width:100%;min-height:48px;margin-top:12px;background:#4b3529;color:#fff;border:1px solid #4b3529;font-size:10px;letter-spacing:1.3px;cursor:pointer}
+.review-photo-help{display:block;font-size:11px;color:#806c5d;line-height:1.5}
+.review-photo{display:block;max-width:min(100%,260px);max-height:300px;object-fit:cover;margin:12px 0;border-radius:2px}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -162,12 +175,23 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div id="productPrice" class="price"></div>
 <div id="productRatingSummary" class="rating-summary"></div>
 <p id="productDescription" class="description"></p>
+<div id="productAttributes" class="product-attributes" hidden></div>
 <div id="sizeBlock" class="option-block" hidden><div class="option-heading">SIZE: <strong id="sizeChosen">Select a size</strong></div><div class="option-buttons" id="sizeOptions"></div></div>
+<a class="size-guide-link" href="size-guide.html">SIZE GUIDE · INDIAN &amp; INTERNATIONAL SIZES ↗</a>
 <div id="colourBlock" class="option-block" hidden><div class="option-heading">COLOUR: <strong id="colourChosen">Select a colour</strong></div><div class="colours" id="colourOptions"></div></div>
 <div class="stock" id="stockMessage"></div>
+<form id="restockForm" class="restock-form" hidden>
+  <h3>Get notified when it’s back</h3>
+  <p>Leave your email and we’ll let you know when this piece is available again.</p>
+  <div id="restockSizeWrap" class="review-field" hidden><label for="restockSize">Preferred size</label><select id="restockSize"></select></div>
+  <label class="restock-email-label" for="restockEmail">EMAIL ADDRESS</label>
+  <input id="restockEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+  <button id="restockSubmit" type="submit">NOTIFY ME</button>
+  <p id="restockMessage" class="feedback" role="status" aria-live="polite"></p>
+</form>
 <div class="fulfilment-title">HOW WOULD YOU LIKE TO RECEIVE YOUR ORDER?</div>
 <div class="fulfilment-list">
-<label class="fulfilment-row"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>Canada-wide delivery · $12.00 CAD flat fee</small><small>Enter your delivery address securely at checkout.</small></span></label>
+<label class="fulfilment-row"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>Canada-wide shipping · $12 under $100, FREE on orders $100+</small><small>Enter your delivery address securely at checkout.</small></span></label>
 <label class="fulfilment-row"><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>FREE PICK UP · BRAMPTON</strong><small>Free local pickup. Collection details will be confirmed after your order.</small></span></label>
 </div>
 <div class="quantity-row"><label for="quantityValue">QUANTITY</label><div class="quantity-control"><button id="quantityMinus" type="button" aria-label="Decrease quantity">−</button><span id="quantityValue">1</span><button id="quantityPlus" type="button" aria-label="Increase quantity">+</button></div></div>
@@ -200,6 +224,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="review-field"><label for="reviewRating">Your rating</label><select id="reviewRating" required><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select></div>
 <div class="review-field full"><label for="reviewTitle">Review title (optional)</label><input id="reviewTitle" maxlength="100" placeholder="Sum up your experience"></div>
 <div class="review-field full"><label for="reviewText">Your review</label><textarea id="reviewText" maxlength="1200" minlength="10" required placeholder="Tell others what you liked about this product…"></textarea></div>
+<div class="review-field full"><label for="reviewPhoto">Add a photo (optional)</label><input id="reviewPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="review-photo-help">JPG, PNG or WEBP · maximum 4 MB. Your photo will appear only after review approval.</small></div>
 </div>
 <button id="submitReview" class="review-submit" type="submit">SUBMIT REVIEW</button>
 <p id="reviewMessage" class="feedback" role="status" aria-live="polite"></p>
