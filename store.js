@@ -6,6 +6,27 @@ const status = $('catalogueStatus');
 const CART_KEY = 'myraCoCart';
 const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
 const FREE_SHIPPING_MIN_CAD = 120;
+const TAX_PROVINCE_KEY = 'myraCoTaxProvince';
+const GST_HST_RATES = {
+  AB:5, BC:5, MB:5, NB:15, NL:15, NS:14, ON:13,
+  PE:15, QC:5, SK:5, NT:5, NU:5, YT:5
+};
+const PROVINCE_NAMES = {
+  AB:'Alberta', BC:'British Columbia', MB:'Manitoba', NB:'New Brunswick',
+  NL:'Newfoundland and Labrador', NS:'Nova Scotia', ON:'Ontario',
+  PE:'Prince Edward Island', QC:'Quebec', SK:'Saskatchewan',
+  NT:'Northwest Territories', NU:'Nunavut', YT:'Yukon'
+};
+function getTaxProvince() {
+  try {
+    const value = localStorage.getItem(TAX_PROVINCE_KEY) || '';
+    return Object.prototype.hasOwnProperty.call(GST_HST_RATES, value) ? value : '';
+  } catch { return ''; }
+}
+function getTaxRate(province) {
+  return Object.prototype.hasOwnProperty.call(GST_HST_RATES, province) ? GST_HST_RATES[province] : 0;
+}
+function taxName(rate) { return rate > 5 ? 'HST' : 'GST'; }
 const WISHLIST_KEY = 'myraCoWishlist';
 const pageParams = new URLSearchParams(window.location.search);
 const requestedCategory = pageParams.get('category') || 'all';
@@ -283,6 +304,8 @@ function renderCart() {
     0
   );
   const method = getFulfillmentMethod();
+  const selectedProvince = method === 'pickup' ? 'ON' : getTaxProvince();
+  const taxRate = getTaxRate(selectedProvince);
   const shipping = method === 'shipping' && cart.length && subtotal < FREE_SHIPPING_MIN_CAD ? 12 : 0;
 
   subtotalElement.textContent = money(subtotal);
@@ -305,14 +328,40 @@ function renderCart() {
   const shippingValue = $('cartShipping');
   if (shippingValue) shippingValue.textContent = method === 'pickup' ? '$0.00 CAD' : money(shipping);
 
+  const provinceSelect = $('taxProvince');
+  const provinceWrap = $('taxProvinceWrap');
+  if (provinceSelect) {
+    provinceSelect.value = selectedProvince;
+    provinceSelect.disabled = method === 'pickup';
+  }
+  if (provinceWrap) provinceWrap.hidden = method === 'pickup';
+  const taxRow = $('cartTaxRow');
+  const taxLabel = $('cartTaxLabel');
+  const taxValue = $('cartTax');
+  const taxNote = $('cartTaxNote');
+  const taxBaseCents = Math.max(0, Math.round((subtotal + shipping - welcomeDiscount) * 100));
+  const taxAmountCents = Math.round(taxBaseCents * taxRate / 100);
+  if (taxRow) taxRow.hidden = !cart.length;
+  if (taxLabel) taxLabel.textContent = taxRate ? taxName(taxRate) + ' (' + taxRate + '%)' : 'GST/HST';
+  if (taxValue) taxValue.textContent = taxRate ? money(taxAmountCents / 100) : 'Choose province';
+  if (taxNote) {
+    taxNote.textContent = method === 'pickup'
+      ? 'Brampton pickup · Ontario HST 13%.'
+      : (selectedProvince
+        ? 'GST/HST based on delivery to ' + PROVINCE_NAMES[selectedProvince] + '. Square will collect your full address next.'
+        : 'Choose the province where your parcel will be delivered to calculate GST/HST.');
+  }
+
   const grandTotal = $('cartGrandTotal');
-  if (grandTotal) grandTotal.textContent = money(subtotal + shipping - welcomeDiscount);
+  if (grandTotal) grandTotal.textContent = taxRate
+    ? money((subtotal + shipping - welcomeDiscount) + taxAmountCents / 100)
+    : money(subtotal + shipping - welcomeDiscount);
 
   document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
     input.checked = input.value === method;
   });
 
-  checkoutButton.disabled = cart.length === 0;
+  checkoutButton.disabled = cart.length === 0 || (method === 'shipping' && !selectedProvince);
 
   if (!cart.length) {
     list.innerHTML = '<div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div>';
@@ -518,6 +567,20 @@ if ($('cartItems')) {
   });
 }
 
+$('taxProvince')?.addEventListener('change', event => {
+  const province = String(event.target.value || '').toUpperCase();
+  try {
+    if (Object.prototype.hasOwnProperty.call(GST_HST_RATES, province)) {
+      localStorage.setItem(TAX_PROVINCE_KEY, province);
+    } else {
+      localStorage.removeItem(TAX_PROVINCE_KEY);
+    }
+  } catch (error) {
+    console.warn('Could not save delivery province:', error);
+  }
+  renderCart();
+});
+
 if ($('checkoutButton')) {
   $('checkoutButton').addEventListener('click', async () => {
     if (!cart.length) return;
@@ -538,6 +601,7 @@ if ($('checkoutButton')) {
             colour: item.colour
           })),
           fulfillmentMethod: getFulfillmentMethod(),
+          taxProvince: getFulfillmentMethod() === 'pickup' ? 'ON' : getTaxProvince(),
           welcomeCode: (localStorage.getItem('myraWelcomeCoupon') || '')
         }
       });
