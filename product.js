@@ -405,7 +405,7 @@ document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
     const feedback = $('addFeedback');
     if (feedback) feedback.textContent = input.value === 'pickup'
       ? 'Free pickup in Brampton selected.'
-      : 'Canada-wide shipping · $12 under $100, FREE on orders $100+.';
+      : 'Canada-wide shipping · $12 under $120, FREE on orders $120+.';
   });
 });
 $('mobileAddProductButton')?.addEventListener('click', () => {
