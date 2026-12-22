@@ -47,6 +47,7 @@ function updateBagCount() {
 window.addEventListener('storage', event => {
   if (event.key === CART_KEY) updateBagCount();
 });
+window.addEventListener('myraCartUpdated', updateBagCount);
 
 function setQuantity(next) {
   quantity = Math.max(1, Math.min(Number(product?.stock || 1), next));
@@ -130,7 +131,7 @@ async function loadProduct() {
     return;
   }
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active')
+    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .eq('id', Number(id)).eq('is_active', true).maybeSingle();
   if (error || !data) {
     $('productPageMessage').textContent = 'This product is unavailable. Please return to the collection.';
@@ -147,6 +148,16 @@ async function loadProduct() {
   const mobilePrice = $('mobileProductPrice');
   if (mobilePrice) mobilePrice.textContent = money(product.price);
   $('productDescription').textContent = product.description || '';
+  const attributeItems = [
+    ['Material', product.material], ['Fit', product.fit],
+    ['Measurements', product.measurements], ['Model is wearing', product.model_size],
+    ['Care', product.care_instructions]
+  ].filter(([,value]) => String(value || '').trim());
+  const attributes = $('productAttributes');
+  if (attributes) {
+    attributes.hidden = !attributeItems.length;
+    attributes.innerHTML = attributeItems.map(([label,value]) => '<div class="product-attribute"><strong>' + escapeHtml(label) + '</strong>' + escapeHtml(value) + '</div>').join('');
+  }
   const galleryImages = [...new Set([product.image_url, ...(Array.isArray(product.gallery_images) ? product.gallery_images : [])].map(safeImageUrl).filter(Boolean))];
   const mainImage = galleryImages[0] || '';
   $('productGallery').innerHTML = mainImage
@@ -169,6 +180,16 @@ async function loadProduct() {
   $('stockMessage').textContent = Number(product.stock) > 0
     ? Number(product.stock) + ' available'
     : 'Currently out of stock';
+  const restockForm = $('restockForm');
+  if (restockForm) {
+    restockForm.hidden = Number(product.stock) > 0;
+    const restockSizes = options(product.sizes);
+    const restockWrap = $('restockSizeWrap');
+    if (restockWrap) {
+      restockWrap.hidden = !restockSizes.length;
+      $('restockSize').innerHTML = '<option value="">Any size</option>' + restockSizes.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>').join('');
+    }
+  }
   const sizes = options(product.sizes);
   const colours = options(product.colours);
   if (sizes.length) {
@@ -258,7 +279,7 @@ async function loadProductReviews(productId) {
   const summary = $('reviewSummary');
   if (!list || !summary) return;
   const { data, error } = await supabase.from('product_reviews')
-    .select('reviewer_name,rating,review_title,review_text,created_at,is_verified_purchase')
+    .select('reviewer_name,rating,review_title,review_text,photo_url,created_at,is_verified_purchase')
     .eq('product_id', Number(productId)).eq('is_approved', true)
     .order('created_at', { ascending: false }).limit(30);
   if (error) {
@@ -279,6 +300,7 @@ async function loadProductReviews(productId) {
     return '<article class="review-card"><div class="rating-stars">' + '★'.repeat(Number(item.rating)) + '☆'.repeat(5-Number(item.rating)) + '</div>' +
       (item.review_title ? '<h3>' + escapeHtml(item.review_title) + '</h3>' : '') +
       '<p>' + escapeHtml(item.review_text) + '</p>' +
+      (safeImageUrl(item.photo_url) ? '<img class="review-photo" src="' + escapeHtml(safeImageUrl(item.photo_url)) + '" alt="Customer photo shared in review" loading="lazy">' : '') +
       '<div class="review-meta">' + escapeHtml(item.reviewer_name) + ' · ' + escapeHtml(date) + (item.is_verified_purchase ? ' · Verified purchase' : '') + '</div></article>';
   }).join('');
 }
@@ -291,8 +313,21 @@ $('reviewForm')?.addEventListener('submit', async event => {
   button.disabled = true;
   output.textContent = 'Submitting your review…';
   try {
+    let photoUrl = '';
+    const photo = $('reviewPhoto')?.files?.[0];
+    if (photo) {
+      if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 4 * 1024 * 1024) {
+        throw new Error('Choose a JPG, PNG or WEBP photo smaller than 4 MB.');
+      }
+      const extension = photo.type === 'image/jpeg' ? 'jpg' : photo.type.split('/')[1];
+      const path = 'reviews/' + crypto.randomUUID() + '.' + extension;
+      const upload = await supabase.storage.from('review-photos').upload(path, photo, {cacheControl:'86400',upsert:false,contentType:photo.type});
+      if (upload.error) throw upload.error;
+      photoUrl = supabase.storage.from('review-photos').getPublicUrl(path).data.publicUrl;
+    }
     const { data, error } = await supabase.functions.invoke('submit-product-review', {
       body: {
+        photoUrl,
         productId: product.id,
         reviewerName: $('reviewerName').value.trim(),
         rating: Number($('reviewRating').value),
@@ -316,6 +351,32 @@ $('reviewForm')?.addEventListener('submit', async event => {
   }
 });
 
+
+$('restockForm')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!product) return;
+  const button = $('restockSubmit');
+  const output = $('restockMessage');
+  button.disabled = true;
+  output.textContent = 'Saving your request…';
+  try {
+    const {data,error} = await supabase.functions.invoke('restock-request', {
+      body:{productId:product.id,email:$('restockEmail').value.trim(),size:$('restockSize')?.value || ''}
+    });
+    if (error || !data?.success) {
+      let detail=data?.error || error?.message || 'We could not save your request.';
+      if(error?.context && typeof error.context.json==='function'){try{const body=await error.context.json();detail=body?.error||detail;}catch{}}
+      throw new Error(detail);
+    }
+    output.textContent=data.message || 'You’re on the list!';
+    $('restockForm').reset();
+  } catch(error) {
+    output.textContent=error.message || 'Please try again.';
+  } finally {
+    button.disabled=false;
+  }
+});
+
 $('quantityMinus')?.addEventListener('click', () => setQuantity(quantity - 1));
 $('quantityPlus')?.addEventListener('click', () => setQuantity(quantity + 1));
 document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
@@ -324,7 +385,7 @@ document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
     const feedback = $('addFeedback');
     if (feedback) feedback.textContent = input.value === 'pickup'
       ? 'Free pickup in Brampton selected.'
-      : 'Canada-wide shipping selected · $12.00 CAD.';
+      : 'Canada-wide shipping · $12 under $100, FREE on orders $100+.';
   });
 });
 $('mobileAddProductButton')?.addEventListener('click', () => {
