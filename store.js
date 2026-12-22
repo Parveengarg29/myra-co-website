@@ -352,6 +352,8 @@ function renderCart() {
         : 'Choose the province where your parcel will be delivered to calculate GST/HST.');
   }
 
+  const grandTotalLabel = $('cartGrandTotalLabel');
+  if (grandTotalLabel) grandTotalLabel.textContent = taxRate ? 'Total including GST/HST' : 'Total before GST/HST';
   const grandTotal = $('cartGrandTotal');
   if (grandTotal) grandTotal.textContent = taxRate
     ? money((subtotal + shipping - welcomeDiscount) + taxAmountCents / 100)
