@@ -324,15 +324,12 @@ function closeDrawer() {
   if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
 }
 
-function chooseCategory(category) {
-  selectedCategory = category || 'all';
-  document.addEventListener('click', event => {
+document.addEventListener('click', event => {
   const heart = event.target.closest('[data-wishlist-id]');
-  if (heart) {
-    event.preventDefault();
-    event.stopPropagation();
-    toggleWishlist(heart.dataset.wishlistId);
-  }
+  if (!heart) return;
+  event.preventDefault();
+  event.stopPropagation();
+  toggleWishlist(heart.dataset.wishlistId);
 });
 
 window.addEventListener('storage', event => {
@@ -342,7 +339,9 @@ window.addEventListener('storage', event => {
   }
 });
 
-document.querySelectorAll('[data-category-filter]').forEach(button => {
+function chooseCategory(category) {
+  selectedCategory = category || 'all';
+  document.querySelectorAll('[data-category-filter]').forEach(button => {
     button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory);
   });
   renderProducts();
