@@ -203,7 +203,7 @@ async function loadOrders() {
   list.innerHTML = '<p class="message">Loading orders…</p>';
   try {
     const { data, error } = await supabase.from('orders')
-      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at')
+      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents')
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) throw error;
@@ -233,6 +233,7 @@ async function loadOrders() {
         '<p class="status">' + escapeHtml(date) + ' · ' + escapeHtml(fulfilment) +
         (order.customer_email ? ' · ' + escapeHtml(order.customer_email) : '') + '</p>' +
         '<p class="status">Order status: ' + escapeHtml(order.status || 'Pending') + ' · ' + payment +
+        (order.tax_province ? ' · ' + escapeHtml(Number(order.gst_hst_rate) > 5 ? 'HST ' : 'GST ') + escapeHtml(String(order.gst_hst_rate)) + '% (' + escapeHtml(order.tax_province) + ') · Tax ' + escapeHtml(((Number(order.tax_amount_cents) || 0) / 100).toFixed(2)) + ' CAD' : '') +
         (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p></div></article>';
     }).join('');
   } catch (error) {
