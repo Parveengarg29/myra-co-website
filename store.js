@@ -4,6 +4,18 @@ const grid = document.querySelector('#productGrid');
 const status = document.querySelector('#catalogueStatus');
 const filters = document.querySelectorAll('[data-category-filter]');
 const CART_KEY = 'myraCoCart';
+const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
+function getFulfillmentMethod() {
+  return localStorage.getItem(FULFILMENT_KEY) === 'pickup' ? 'pickup' : 'shipping';
+}
+function setFulfillmentMethod(value) {
+  const method = value === 'pickup' ? 'pickup' : 'shipping';
+  localStorage.setItem(FULFILMENT_KEY, method);
+  document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
+    input.checked = input.value === method;
+  });
+  renderCart();
+}
 let selectedCategory = 'all';
 let allProducts = [];
 let cart = readCart();
@@ -57,34 +69,21 @@ function renderProducts() {
 
   grid.innerHTML = visible.map(function (product) {
     const image = safeImageUrl(product.image_url);
-    const sizes = splitOptions(product.sizes);
-    const colours = splitOptions(product.colours);
     const imageMarkup = image
       ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || 'MYRA & CO. product') + '" loading="lazy">'
       : '<div class="image-placeholder">MYRA &amp; CO.</div>';
     const price = Number(product.price);
-    const sizeSelect = sizes.length
-      ? '<select data-size-for="' + product.id + '" aria-label="Choose size"><option value="">Choose size</option>' + sizes.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('') + '</select>'
-      : '';
-    const colourSelect = colours.length
-      ? '<select data-colour-for="' + product.id + '" aria-label="Choose colour"><option value="">Choose colour</option>' + colours.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('') + '</select>'
-      : '';
-    const variants = sizeSelect || colourSelect ? '<div class="variant-selects">' + sizeSelect + colourSelect + '</div>' : '';
-    const details = [sizes.length ? 'Sizes: ' + escapeHtml(product.sizes) : '', colours.length ? 'Colours: ' + escapeHtml(product.colours) : ''].filter(Boolean).join(' · ');
-    return '<article class="product-card" data-product-card="' + product.id + '">' +
+    const detailUrl = 'product.html?id=' + encodeURIComponent(product.id);
+    return '<article class="product-card">' +
+      '<a class="product-card-link" href="' + detailUrl + '">' +
       '<div class="product-photo">' + imageMarkup + '</div>' +
       '<div class="product-info"><div class="product-category">' + escapeHtml(product.category || 'Collection') + '</div>' +
       '<h3>' + escapeHtml(product.name || 'Untitled product') + '</h3>' +
       (product.description ? '<p class="product-description">' + escapeHtml(product.description) + '</p>' : '') +
-      (details ? '<p class="product-options">' + details + '</p>' : '') +
       '<div class="product-price">' + (Number.isFinite(price) ? money(price) : 'Price available soon') + '</div></div>' +
-      '<div class="product-actions">' + variants +
-      '<button class="add-to-bag" type="button" data-add-to-cart="' + product.id + '">Add to bag</button>' +
-      '<p class="product-action-message" data-product-message="' + product.id + '" role="status" aria-live="polite"></p></div>' +
-      '</article>';
-  }).join('');
-
-  grid.querySelectorAll('[data-add-to-cart]').forEach(function (button) {
+      '<span class="view-product">VIEW PRODUCT →</span>' +
+      '</a></article>';
+  }).join('');.forEach(function (button) {
     button.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
@@ -93,60 +92,23 @@ function renderProducts() {
   });
 }
 
-function addProductToCart(button) {
-  const product = allProducts.find(p => String(p.id) === button.dataset.addToCart);
-  if (!product) return;
-  const card = button.closest('[data-product-card]');
-  const sizeControl = card?.querySelector('[data-size-for]');
-  const colourControl = card?.querySelector('[data-colour-for]');
-  const feedback = card?.querySelector('[data-product-message]');
-  const size = sizeControl?.value || '';
-  const colour = colourControl?.value || '';
-
-  if (sizeControl && !size) {
-    if (feedback) feedback.textContent = 'Please choose a size first.';
-    sizeControl.focus();
-    return;
-  }
-  if (colourControl && !colour) {
-    if (feedback) feedback.textContent = 'Please choose a colour first.';
-    colourControl.focus();
-    return;
-  }
-
-  const key = cartKey({ id: product.id, size, colour });
-  const existing = cart.find(item => cartKey(item) === key);
-  const quantityNow = existing ? existing.quantity : 0;
-  if (quantityNow >= Number(product.stock || 0)) {
-    if (feedback) feedback.textContent = 'Only ' + Number(product.stock || 0) + ' available in stock.';
-    return;
-  }
-
-  if (existing) existing.quantity += 1;
-  else cart.push({
-    id: Number(product.id),
-    name: product.name,
-    price: Number(product.price),
-    image_url: product.image_url,
-    size,
-    colour,
-    quantity: 1
-  });
-
-  saveCart();
-  if (feedback) feedback.textContent = 'Added to your bag ✓';
-  button.textContent = 'Added ✓';
-  window.setTimeout(() => {
-    if (button.isConnected) button.textContent = 'Add to bag';
-  }, 1400);
-}
-
 function renderCart() {
   const list = document.querySelector('#cartItems');
   const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   document.querySelector('#cartCount').textContent = String(count);
-  const total = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
-  document.querySelector('#cartSubtotal').textContent = money(total);
+  const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+  const method = getFulfillmentMethod();
+  const shipping = method === 'shipping' && cart.length ? 12 : 0;
+  document.querySelector('#cartSubtotal').textContent = money(subtotal);
+  const shippingLabel = document.querySelector('#cartShippingLabel');
+  if (shippingLabel) shippingLabel.textContent = method === 'pickup' ? 'Pickup' : 'Shipping';
+  const shippingValue = document.querySelector('#cartShipping');
+  if (shippingValue) shippingValue.textContent = method === 'pickup' ? '$0.00 CAD' : money(shipping);
+  const grandTotal = document.querySelector('#cartGrandTotal');
+  if (grandTotal) grandTotal.textContent = money(subtotal + shipping);
+  document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
+    input.checked = input.value === method;
+  });
   document.querySelector('#checkoutButton').disabled = cart.length === 0;
 
   if (!cart.length) {
@@ -190,6 +152,10 @@ async function loadProducts() {
 
 
 
+document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
+  input.addEventListener('change', () => setFulfillmentMethod(input.value));
+});
+
 document.querySelector('#cartItems').addEventListener('click', function (event) {
   const remove = event.target.closest('[data-remove-item]');
   if (remove) {
@@ -222,7 +188,7 @@ document.querySelector('#checkoutButton').addEventListener('click', async functi
           size: item.size,
           colour: item.colour
         })),
-        fulfillmentMethod: document.querySelector('#fulfillmentMethod').value
+        fulfillmentMethod: getFulfillmentMethod()
       }
     });
     if (error || !data?.checkoutUrl) {
@@ -254,5 +220,6 @@ filters.forEach(function (button) {
   });
 });
 
+if (!localStorage.getItem(FULFILMENT_KEY)) localStorage.setItem(FULFILMENT_KEY, 'shipping');
 renderCart();
 loadProducts();
