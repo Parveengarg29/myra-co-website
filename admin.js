@@ -136,6 +136,7 @@ async function loadWelcomeSignups() {
       '<p>Code: ' + escapeHtml(signup.promo_code) + '</p>' +
       '<p class="status">' + (signup.marketing_consent ? 'Marketing consent given' : 'Offer only · No marketing consent') +
       ' · ' + (signup.redeemed_at ? 'Redeemed' : 'Not redeemed') + ' · ' + escapeHtml(date) + '</p></div>' +
+      '<div class="actions"><button class="button danger" type="button" data-welcome-delete="' + escapeHtml(signup.id) + '">Remove</button></div>' +
       '</article>';
   }).join('');
 }
@@ -397,6 +398,26 @@ $('productList').addEventListener('click', (event) => {
 });
 $('cancelEdit').addEventListener('click', resetForm);
 $('refreshProducts').addEventListener('click', loadProducts);
+
+$('welcomeSignupList')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-welcome-delete]');
+  if (!button) return;
+  const id = button.dataset.welcomeDelete;
+  const row = button.closest('.product-row');
+  const contact = row?.querySelector('h3')?.textContent?.trim() || 'this signup';
+  if (!confirm('Remove the welcome offer signup for ' + contact + '? Its unused coupon code will stop working. Any linked order history will be kept.')) return;
+
+  button.disabled = true;
+  button.textContent = 'Removing…';
+  const { error } = await supabase.from('welcome_signups').delete().eq('id', id);
+  if (error) {
+    button.disabled = false;
+    button.textContent = 'Remove';
+    return message($('productMessage'), 'Could not remove signup: ' + error.message, true);
+  }
+  message($('productMessage'), 'Welcome offer signup removed. Linked order history was preserved.');
+  await loadWelcomeSignups();
+});
 
 $('refreshWelcomeSignups')?.addEventListener('click', loadWelcomeSignups);
 $('refreshRestockRequests')?.addEventListener('click', loadRestockRequests);
