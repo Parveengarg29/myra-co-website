@@ -1,0 +1,29 @@
+/* MYRA & CO. welcome offer */
+.welcome-backdrop[hidden],.welcome-tab[hidden],.welcome-success[hidden]{display:none!important}
+.welcome-backdrop{position:fixed;inset:0;z-index:100;background:rgba(30,23,18,.58);display:grid;place-items:center;padding:18px;opacity:0;transition:opacity .25s ease}
+.welcome-backdrop.is-open{opacity:1}
+.welcome-modal{position:relative;width:min(850px,100%);min-height:420px;background:#fffdf9;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 24px 90px rgba(0,0,0,.25);color:#4b3529;overflow:hidden}
+.welcome-visual{background:linear-gradient(160deg,rgba(59,39,27,.12),rgba(59,39,27,.38)),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1100&q=85') center/cover;min-height:420px;display:flex;align-items:flex-end;padding:28px}
+.welcome-visual span{color:#fff;font:normal 31px/1.15 Georgia,serif;max-width:270px}
+.welcome-content{padding:50px 42px 36px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.welcome-close{position:absolute;right:17px;top:14px;border:1px solid #e7ded4;background:transparent;color:#4b3529;width:34px;height:34px;font-size:22px;cursor:pointer}
+.welcome-eyebrow{font-size:9px;letter-spacing:2.2px;text-transform:uppercase;color:#806c5d}
+.welcome-title{font:normal clamp(36px,4vw,49px)/1.04 Georgia,serif;margin:12px 0 10px}
+.welcome-percent{font:normal 49px Georgia,serif;margin:0 0 11px;color:#9a7052}
+.welcome-copy{font-size:12px;line-height:1.8;color:#806c5d;margin:0 0 21px}
+.welcome-field{width:100%;border:1px solid #d9cec3;background:#fff;padding:14px 13px;font:13px Arial,sans-serif;color:#4b3529;outline:none}
+.welcome-field:focus{border-color:#4b3529}
+.welcome-consent{display:flex;align-items:flex-start;gap:9px;margin:14px 0 0;font-size:10px;line-height:1.55;color:#806c5d}
+.welcome-consent input{margin:1px 0 0;accent-color:#4b3529;flex:0 0 auto}
+.welcome-submit{width:100%;margin-top:16px;background:#4b3529;border:1px solid #4b3529;color:#fff;padding:15px 14px;font-size:10px;letter-spacing:1.7px;text-transform:uppercase;cursor:pointer}
+.welcome-submit:disabled{opacity:.55;cursor:wait}
+.welcome-legal{font-size:9px;color:#958478;line-height:1.55;margin:12px 0 0}
+.welcome-legal a{color:#4b3529;text-decoration:underline;text-underline-offset:2px}
+.welcome-error{min-height:18px;font-size:11px;color:#a13e33;margin:10px 0 0;line-height:1.5}
+.welcome-success{text-align:center}
+.welcome-success h3{font:normal 29px Georgia,serif;margin:0 0 10px}
+.welcome-code{border:1px dashed #b59a82;background:#f7f3ed;padding:15px 12px;margin:16px 0 12px;font:18px monospace;letter-spacing:1px;overflow-wrap:anywhere}
+.welcome-copy-button{background:transparent;border:1px solid #4b3529;color:#4b3529;padding:12px 16px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer}
+.welcome-tab{position:fixed;z-index:80;left:0;bottom:27px;background:#4b3529;color:#fff;border:0;padding:14px 18px 14px 16px;box-shadow:4px 5px 18px rgba(0,0,0,.16);font-size:10px;letter-spacing:1.2px;cursor:pointer}
+.welcome-tab:hover{background:#654936}
+@media(max-width:650px){.welcome-modal{grid-template-columns:1fr;max-width:440px;max-height:calc(100dvh - 30px);overflow:auto}.welcome-visual{min-height:155px;padding:18px 24px}.welcome-visual span{font-size:22px;max-width:250px}.welcome-content{padding:36px 25px 25px}.welcome-title{font-size:38px}.welcome-percent{font-size:40px}.welcome-close{top:10px;right:10px;background:#fffdf9dd}}
