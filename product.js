@@ -328,6 +328,7 @@ document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
   });
 });
 $('mobileAddProductButton')?.addEventListener('click', () => {
+  if ($('addFeedback')) $('addFeedback').textContent = '';
   $('addProductButton')?.click();
   if ($('addFeedback')?.textContent?.startsWith('Added to your bag')) {
     const sticky = $('mobileAddProductButton');
