@@ -7,6 +7,9 @@ let product = null;
 let selectedSize = '';
 let selectedColour = '';
 let quantity = 1;
+let productGalleryImages = [];
+let productGalleryIndex = 0;
+let lightboxPreviousFocus = null;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -143,6 +146,81 @@ document.addEventListener('keydown', event => {
   }
 });
 
+ 
+function updateProductGalleryImage(index) {
+  if (!productGalleryImages.length) return;
+  productGalleryIndex = (index + productGalleryImages.length) % productGalleryImages.length;
+  const imageUrl = productGalleryImages[productGalleryIndex];
+  const mainImage = $('activeProductImage');
+  const lightboxImage = $('lightboxImage');
+  if (mainImage) mainImage.src = imageUrl;
+  if (lightboxImage) {
+    lightboxImage.src = imageUrl;
+    lightboxImage.alt = (product?.name || 'Product') + ' — photo ' + (productGalleryIndex + 1);
+    lightboxImage.classList.remove('zoomed');
+  }
+  $('productGallery')?.querySelectorAll('[data-gallery-index]').forEach(button => {
+    button.classList.toggle('active', Number(button.dataset.galleryIndex) === productGalleryIndex);
+  });
+  const counter = $('lightboxCounter');
+  if (counter) counter.textContent = String(productGalleryIndex + 1).padStart(2, '0') + ' / ' + String(productGalleryImages.length).padStart(2, '0');
+  const previous = $('lightboxPrev');
+  const next = $('lightboxNext');
+  if (previous) previous.hidden = productGalleryImages.length < 2;
+  if (next) next.hidden = productGalleryImages.length < 2;
+  const zoom = $('lightboxZoom');
+  if (zoom) zoom.textContent = 'ZOOM IN ＋';
+}
+
+function openProductLightbox() {
+  const viewer = $('productLightbox');
+  if (!viewer || !productGalleryImages.length) return;
+  lightboxPreviousFocus = document.activeElement;
+  updateProductGalleryImage(productGalleryIndex);
+  viewer.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('lightboxClose')?.focus();
+}
+
+function closeProductLightbox() {
+  const viewer = $('productLightbox');
+  if (!viewer || viewer.hidden) return;
+  viewer.hidden = true;
+  document.body.style.overflow = '';
+  if (lightboxPreviousFocus && typeof lightboxPreviousFocus.focus === 'function') lightboxPreviousFocus.focus();
+}
+
+function toggleProductImageZoom() {
+  const image = $('lightboxImage');
+  const button = $('lightboxZoom');
+  if (!image || !button) return;
+  const zoomed = image.classList.toggle('zoomed');
+  button.textContent = zoomed ? 'RESET ZOOM' : 'ZOOM IN ＋';
+}
+
+$('lightboxClose')?.addEventListener('click', closeProductLightbox);
+$('lightboxPrev')?.addEventListener('click', () => updateProductGalleryImage(productGalleryIndex - 1));
+$('lightboxNext')?.addEventListener('click', () => updateProductGalleryImage(productGalleryIndex + 1));
+$('lightboxZoom')?.addEventListener('click', toggleProductImageZoom);
+$('lightboxImage')?.addEventListener('click', toggleProductImageZoom);
+$('productLightbox')?.addEventListener('click', event => {
+  if (event.target === $('productLightbox')) closeProductLightbox();
+});
+document.addEventListener('keydown', event => {
+  const viewer = $('productLightbox');
+  if (!viewer || viewer.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeProductLightbox();
+  } else if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    updateProductGalleryImage(productGalleryIndex - 1);
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    updateProductGalleryImage(productGalleryIndex + 1);
+  }
+});
+
 async function loadProduct() {
   const id = new URLSearchParams(window.location.search).get('id');
   if (!id || !/^\d+$/.test(id)) {
@@ -177,21 +255,19 @@ async function loadProduct() {
     attributes.hidden = !attributeItems.length;
     attributes.innerHTML = attributeItems.map(([label,value]) => '<div class="product-attribute"><strong>' + escapeHtml(label) + '</strong>' + escapeHtml(value) + '</div>').join('');
   }
-  const galleryImages = [...new Set([product.image_url, ...(Array.isArray(product.gallery_images) ? product.gallery_images : [])].map(safeImageUrl).filter(Boolean))];
-  const mainImage = galleryImages[0] || '';
+  productGalleryImages = [...new Set([product.image_url, ...(Array.isArray(product.gallery_images) ? product.gallery_images : [])].map(safeImageUrl).filter(Boolean))];
+  productGalleryIndex = 0;
+  const mainImage = productGalleryImages[0] || '';
   $('productGallery').innerHTML = mainImage
-    ? '<div class="gallery-main-wrap"><img id="activeProductImage" class="main-photo" src="' + escapeHtml(mainImage) + '" alt="' + escapeHtml(product.name) + '"></div>' +
-      (galleryImages.length > 1 ? '<div class="gallery-thumbnails">' + galleryImages.map((url,index) =>
+    ? '<div class="gallery-main-wrap"><button id="productImageZoom" class="gallery-image-trigger" type="button" aria-label="Open enlarged product photo"><img id="activeProductImage" class="main-photo" src="' + escapeHtml(mainImage) + '" alt="' + escapeHtml(product.name) + '"><span class="zoom-hint">VIEW LARGER <span aria-hidden="true">⤢</span></span></button></div>' +
+      (productGalleryImages.length > 1 ? '<div class="gallery-thumbnails">' + productGalleryImages.map((url,index) =>
         '<button type="button" class="gallery-thumb' + (index === 0 ? ' active' : '') + '" data-gallery-index="' + index + '" aria-label="View product photo ' + (index+1) + '"><img src="' + escapeHtml(url) + '" alt=""></button>'
       ).join('') + '</div>' : '')
     : '<div class="placeholder">MYRA &amp; CO.</div>';
 
+  $('productImageZoom')?.addEventListener('click', openProductLightbox);
   $('productGallery').querySelectorAll('[data-gallery-index]').forEach(button => {
-    button.addEventListener('click', () => {
-      const image = galleryImages[Number(button.dataset.galleryIndex)];
-      $('activeProductImage').src = image;
-      $('productGallery').querySelectorAll('.gallery-thumb').forEach(item => item.classList.toggle('active', item === button));
-    });
+    button.addEventListener('click', () => updateProductGalleryImage(Number(button.dataset.galleryIndex)));
   });
 
   loadProductReviews(product.id);
