@@ -66,6 +66,58 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 .review-form-card{max-width:860px;margin:0 auto;background:#f7f3ed;padding:28px}.review-form-card h3{font:25px Georgia,serif;margin:0 0 8px}.review-form-card>p{font-size:12px;color:#806c5d;margin:0 0 20px}.review-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.review-field{display:flex;flex-direction:column;gap:7px}.review-field.full{grid-column:1/-1}.review-field label{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#806c5d}.review-field input,.review-field select,.review-field textarea{width:100%;border:1px solid #e7ded4;background:#fff;padding:13px;font:13px Arial;color:#4b3529}.review-field textarea{min-height:110px;resize:vertical}.review-submit{margin-top:18px;background:#4b3529;color:#fff;border:1px solid #4b3529;padding:14px 22px;font-size:10px;letter-spacing:1.3px;cursor:pointer}.review-submit:disabled{opacity:.5;cursor:wait}
 @media(max-width:760px){.product-extra{margin-top:55px;padding:0 17px}.related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.extra-heading h2{font-size:30px}.review-form-card{padding:20px 16px}.gallery-thumb{width:65px;height:78px}}
 @media(max-width:480px){.review-form-grid{grid-template-columns:1fr}.review-field.full{grid-column:auto}.review-submit{width:100%}}
+
+/* Mobile-first product shopping controls */
+.header{position:sticky;top:0;z-index:10}
+.mobile-product-bar[hidden]{display:none!important}
+.mobile-product-bar{display:none}
+:focus-visible{outline:2px solid #9a7052;outline-offset:3px}
+button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  main{padding-bottom:28px}
+  .header{box-shadow:0 4px 14px rgba(44,31,23,.04)}
+  .breadcrumb{margin:4px 0 14px;font-size:10px}
+  .product-layout{gap:14px}
+  .gallery{margin:0 -17px}
+  .main-photo{width:100%;aspect-ratio:4/5;height:auto;min-height:0;max-height:none}
+  .gallery-thumbnails{padding:10px 17px 4px}
+  .details{padding:7px 0 0}
+  .price{font-size:21px;margin:10px 0 18px}
+  .description{font-size:14px;line-height:1.7;margin-bottom:22px}
+  .option-block{margin:23px 0}
+  .option-button{min-height:48px;min-width:66px;padding:11px 14px}
+  .colour-chip{min-height:44px;padding:11px 14px}
+  .fulfilment-list{gap:10px;margin:16px 0 22px}
+  .fulfilment-row{border:1px solid var(--line);padding:13px 12px;min-height:66px}
+  .fulfilment-row input{width:20px;height:20px}
+  .quantity-control button{width:44px;height:44px}
+  .add-button{min-height:54px}
+  .mobile-product-bar{position:fixed;inset:auto 0 0;z-index:19;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,249,.97);backdrop-filter:blur(14px);border-top:1px solid rgba(75,53,41,.15);box-shadow:0 -8px 24px rgba(49,34,25,.09)}
+  .mobile-product-bar-price{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .mobile-product-bar-price span{font-size:8px;letter-spacing:1.4px;color:var(--muted)}
+  .mobile-product-bar-price strong{font:normal 18px Georgia,serif;color:var(--brown);white-space:nowrap}
+  .mobile-product-bar button{flex:0 0 auto;min-width:150px;min-height:49px;padding:12px 15px;border:1px solid var(--brown);background:var(--brown);color:#fff;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+  .mobile-product-bar button:disabled{opacity:.5;cursor:not-allowed}
+  .product-extra{margin-top:42px;padding-bottom:12px}
+  .related-grid{gap:11px}
+  .related-photo{aspect-ratio:4/5;height:auto}
+  .review-form-card input,.review-form-card textarea,.review-form-card select{font-size:16px;min-height:46px}
+  .review-form-card textarea{min-height:130px}
+  .review-submit{min-height:52px}
+  .welcome-tab{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .product-nav-right{gap:8px}
+  .product-nav-right button,.navbag{font-size:8px;letter-spacing:.5px}
+  .mobile-product-bar{padding-left:10px;padding-right:10px}
+  .mobile-product-bar button{min-width:138px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">\n</head>
 <body>
@@ -124,6 +176,11 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 <div class="pickup-note">For local pickup, we'll confirm the collection details with you after your order is placed.</div>
 </div>
 </section>
+
+<div class="mobile-product-bar" id="mobileProductBar" hidden>
+  <div class="mobile-product-bar-price"><span>YOUR SELECTION</span><strong id="mobileProductPrice"></strong></div>
+  <button id="mobileAddProductButton" type="button">ADD TO BAG</button>
+</div>
 
 <section id="completeTheLook" class="product-extra" hidden>
 <div class="extra-heading"><span class="eyebrow">CURATED FOR YOU</span><h2>Complete the look</h2><p>Discover pieces that pair beautifully together.</p></div>
@@ -187,5 +244,5 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261222-5"></script>
+<script type="module" src="./product.js?v=20261222-mobile-1"></script>
 </body></html>
