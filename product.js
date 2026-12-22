@@ -24,7 +24,11 @@ function currentFulfilment() {
 }
 function setFulfilment(value) {
   const method = value === 'pickup' ? 'pickup' : 'shipping';
-  localStorage.setItem(FULFILMENT_KEY, method);
+  try {
+    localStorage.setItem(FULFILMENT_KEY, method);
+  } catch (error) {
+    console.warn('Could not save delivery preference:', error);
+  }
   document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
     input.checked = input.value === method;
   });
@@ -110,12 +114,18 @@ async function loadProduct() {
   setQuantity(1);
   $('addProductButton').disabled = Number(product.stock) < 1;
 }
-$('quantityMinus').addEventListener('click', () => setQuantity(quantity - 1));
-$('quantityPlus').addEventListener('click', () => setQuantity(quantity + 1));
+$('quantityMinus')?.addEventListener('click', () => setQuantity(quantity - 1));
+$('quantityPlus')?.addEventListener('click', () => setQuantity(quantity + 1));
 document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
-  input.addEventListener('change', () => setFulfilment(input.value));
+  input.addEventListener('change', () => {
+    setFulfilment(input.value);
+    const feedback = $('addFeedback');
+    if (feedback) feedback.textContent = input.value === 'pickup'
+      ? 'Free pickup in Brampton selected.'
+      : 'Canada-wide shipping selected · $12.00 CAD.';
+  });
 });
-$('addProductButton').addEventListener('click', () => {
+$('addProductButton')?.addEventListener('click', () => {
   if (!product) return;
   if (options(product.sizes).length && !selectedSize) {
     $('addFeedback').textContent = 'Please select a size.';
