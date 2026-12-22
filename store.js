@@ -165,6 +165,16 @@ function renderCart() {
 
   subtotalElement.textContent = money(subtotal);
 
+  let welcomeCode = '';
+  try { welcomeCode = localStorage.getItem('myraWelcomeCoupon') || ''; } catch {}
+  const welcomeDiscount = welcomeCode && cart.length
+    ? Math.round(subtotal * 100 * 0.10) / 100
+    : 0;
+  const discountRow = $('cartWelcomeDiscountRow');
+  const discountValue = $('cartWelcomeDiscount');
+  if (discountRow) discountRow.hidden = welcomeDiscount <= 0;
+  if (discountValue) discountValue.textContent = '−' + money(welcomeDiscount);
+
   const shippingLabel = $('cartShippingLabel');
   if (shippingLabel) shippingLabel.textContent = method === 'pickup' ? 'Pickup' : 'Shipping';
 
@@ -172,7 +182,7 @@ function renderCart() {
   if (shippingValue) shippingValue.textContent = method === 'pickup' ? '$0.00 CAD' : money(shipping);
 
   const grandTotal = $('cartGrandTotal');
-  if (grandTotal) grandTotal.textContent = money(subtotal + shipping);
+  if (grandTotal) grandTotal.textContent = money(subtotal + shipping - welcomeDiscount);
 
   document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
     input.checked = input.value === method;
@@ -377,7 +387,8 @@ if ($('checkoutButton')) {
             size: item.size,
             colour: item.colour
           })),
-          fulfillmentMethod: getFulfillmentMethod()
+          fulfillmentMethod: getFulfillmentMethod(),
+          welcomeCode: (localStorage.getItem('myraWelcomeCoupon') || '')
         }
       });
 
@@ -428,5 +439,6 @@ if (sortControl) sortControl.value = currentSort;
 document.querySelectorAll('[data-category-filter]').forEach(button => {
   button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory || (selectedCategory === 'new' && button.dataset.categoryFilter === 'all'));
 });
+window.addEventListener('myraWelcomeUpdated', renderCart);
 renderCart();
 loadProducts();
