@@ -54,6 +54,34 @@ $('signOut').addEventListener('click', async () => {
   message($('loginMessage'), 'You have been signed out.');
 });
 
+$('testSquare')?.addEventListener('click', async () => {
+  const button = $('testSquare');
+  const output = $('squareMessage');
+  button.disabled = true;
+  message(output, 'Checking Square Sandbox connection…');
+  try {
+    const { data, error } = await supabase.functions.invoke('square-health-check', { body: {} });
+    if (error) {
+      let detail = error.message || 'Connection check failed.';
+      if (error.context && typeof error.context.json === 'function') {
+        try {
+          const body = await error.context.json();
+          detail = body?.error || detail;
+        } catch {}
+      }
+      throw new Error(detail);
+    }
+    if (!data?.connected) {
+      throw new Error(data?.error || 'Square connection could not be verified.');
+    }
+    message(output, 'Connected successfully to Square ' + data.environment + ' · ' + data.locationName + ' · ' + data.currency + '.');
+  } catch (error) {
+    message(output, error.message || 'Unable to verify Square connection.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
