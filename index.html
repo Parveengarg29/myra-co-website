@@ -208,7 +208,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <header class="header"><nav class="nav">
 <div class="nav-left"><button id="menuOpen" class="menu-trigger" type="button" aria-controls="siteDrawer" aria-expanded="false"><span class="menu-lines" aria-hidden="true">☰</span><span>MENU</span></button></div>
 <a class="logo" href="#top">MYRA &amp; CO.<small>CLOTHING · JEWELLERY</small></a>
-<div class="nav-right"><button id="searchOpen" class="nav-action" type="button" aria-label="Search products">SEARCH</button><a class="nav-action" href="#saved">SAVED <span id="wishlistCount" class="cart-badge">0</span></a><a class="nav-action" href="#cart">BAG <span id="cartCount" class="cart-badge">0</span></a></div>
+<div class="nav-right"><button id="searchOpen" class="nav-action" type="button" aria-label="Search products">SEARCH</button><a class="nav-action" href="#saved">SAVED <span id="wishlistCount" class="cart-badge">0</span></a><a class="nav-action" href="cart.html">BAG <span id="cartCount" class="cart-badge">0</span></a></div>
 </nav></header>
 <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 <aside id="siteDrawer" class="menu-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
@@ -230,7 +230,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <p class="drawer-section-title">MORE FROM MYRA &amp; CO.</p>
 <nav class="drawer-extras" aria-label="More information">
 <a href="#about" data-drawer-link>Our story</a>
-<a href="#cart" data-drawer-link>Shopping bag</a>
+<a href="cart.html" data-drawer-link>Shopping bag</a>
 <a href="mailto:myra.thread@gmail.com">Contact &amp; support</a>
 <a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram ↗</a>
 <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok ↗</a>
@@ -277,39 +277,6 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="section-head"><span class="eyebrow">YOUR EDIT</span><h2>Saved favourites</h2><p>Pieces you've saved for later.</p></div>
 <div id="savedProductsGrid" class="products"></div>
 </section>
-<section class="section" id="cart">
-<div class="section-head"><span class="eyebrow">Your selected pieces</span><h2>Your bag</h2><p>Review your selections before secure Square checkout.</p></div>
-<div class="cart-shell">
-<div id="cartItems"><div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div></div>
-<div class="cart-summary-line"><span>Subtotal</span><strong id="cartSubtotal">$0.00 CAD</strong></div>
-<div class="cart-summary-line" id="cartWelcomeDiscountRow" hidden><span>Welcome discount (10%)</span><strong id="cartWelcomeDiscount">−$0.00 CAD</strong></div>
-<div class="cart-summary-line"><span id="cartShippingLabel">Shipping</span><strong id="cartShipping">$12.00 CAD</strong></div><p id="shippingProgress" class="shipping-progress" aria-live="polite"></p>
-<div class="cart-summary-line" id="cartTaxRow" hidden><span id="cartTaxLabel">GST/HST</span><strong id="cartTax">Choose province</strong></div>
-<p id="cartTaxNote" class="cart-help" aria-live="polite">Choose the province where your parcel will be delivered to calculate GST/HST.</p>
-<div class="cart-summary-line grand"><span id="cartGrandTotalLabel">Total before GST/HST</span><strong id="cartGrandTotal">$0.00 CAD</strong></div>
-<p class="cart-help">Canada-wide shipping is $12.00 CAD on orders under $120 and FREE on merchandise orders of $120 or more. Free pickup is available in Brampton. GST/HST is calculated from the delivery province; separate provincial sales taxes (PST/QST), where applicable, are not included.</p>
-<div class="checkout-method"><div class="eyebrow">HOW WOULD YOU LIKE TO RECEIVE YOUR ORDER?</div>
-<div class="fulfilment-options" id="cartFulfilmentOptions">
-<label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>$12.00 CAD under $120 · FREE on orders $120+. Enter your address securely at checkout.</small></span></label>
-<label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>FREE PICK UP · BRAMPTON</strong><small>Free local pickup. Collection details will be confirmed after your order.</small></span></label>
-</div></div>
-<div class="checkout-method" id="taxProvinceWrap">
-<label class="eyebrow" for="taxProvince">DELIVERY PROVINCE FOR TAX</label>
-<select id="taxProvince" class="tax-province-select" required>
-<option value="">Choose delivery province</option>
-<option value="AB">Alberta</option><option value="BC">British Columbia</option>
-<option value="MB">Manitoba</option><option value="NB">New Brunswick</option>
-<option value="NL">Newfoundland and Labrador</option><option value="NS">Nova Scotia</option>
-<option value="ON">Ontario</option><option value="PE">Prince Edward Island</option>
-<option value="QC">Quebec</option><option value="SK">Saskatchewan</option>
-<option value="NT">Northwest Territories</option><option value="NU">Nunavut</option><option value="YT">Yukon</option>
-</select>
-<p class="cart-help">Choose the province where your order will be delivered. Square collects your full shipping address on the next page.</p>
-</div>
-<button id="checkoutButton" class="checkout-button" type="button" disabled>Continue to secure checkout</button>
-<p id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></p>
-</div>
-</section>
 <section class="note" id="about"><span class="eyebrow">A note from us</span><h2>Made for your everyday moments.</h2><p>MYRA &amp; CO. brings together women's clothing and jewellery with an eye for timeless details, versatile styling and pieces that feel special.</p><a class="btn" href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Follow our journey</a></section>
 </main>
 <footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a> &nbsp;·&nbsp; <a href="https://wa.me/14379889437" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp; <a href="help.html">Shipping &amp; FAQs</a> &nbsp;·&nbsp; <a href="size-guide.html">Size guide</a></p><p class="copyright">© 2026 MYRA &amp; CO. All rights reserved.</p></footer>
@@ -329,7 +296,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <nav class="mobile-bottom-nav" aria-label="Quick navigation">
   <a href="#new"><span class="mobile-nav-icon" aria-hidden="true">⌕</span><span>SHOP</span></a>
   <a href="#saved" data-mobile-saved-link><span class="mobile-nav-icon" aria-hidden="true">♡</span><span>SAVED</span><b id="mobileSavedCount">0</b></a>
-  <a href="#cart"><span class="mobile-nav-icon" aria-hidden="true">▢</span><span>BAG</span><b id="mobileBagCount">0</b></a>
+  <a href="cart.html"><span class="mobile-nav-icon" aria-hidden="true">▢</span><span>BAG</span><b id="mobileBagCount">0</b></a>
   <button type="button" data-mobile-open-menu><span class="mobile-nav-icon" aria-hidden="true">☰</span><span>MENU</span></button>
 </nav>
 <div id="welcomeBackdrop" class="welcome-backdrop" hidden>
