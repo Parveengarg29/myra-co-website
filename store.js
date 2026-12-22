@@ -6,8 +6,17 @@ const status = $('catalogueStatus');
 const CART_KEY = 'myraCoCart';
 const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
 let selectedCategory = 'all';
+let currentSearch = '';
+let currentSort = 'newest';
 let allProducts = [];
 let cart = readCart();
+const drawer = document.getElementById('siteDrawer');
+const drawerBackdrop = document.getElementById('drawerBackdrop');
+const menuOpen = document.getElementById('menuOpen');
+const menuClose = document.getElementById('menuClose');
+const menuSearch = document.getElementById('menuSearch');
+const searchOpen = document.getElementById('searchOpen');
+let previousFocus = null;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -81,11 +90,33 @@ function saveCart() {
 function renderProducts() {
   if (!grid) return;
 
-  const visible = selectedCategory === 'all'
-    ? allProducts
-    : allProducts.filter(product =>
-        String(product.category || '').toLowerCase().includes(selectedCategory)
-      );
+  let visible = allProducts.filter(product => {
+    const category = String(product.category || '').toLowerCase();
+    const categoryMatch = selectedCategory === 'all' || selectedCategory === 'new'
+      ? true
+      : selectedCategory === 'clothing'
+        ? /clothing|cardigan|sweater|co-ord/.test(category)
+        : selectedCategory === 'cardigan'
+          ? /cardigan|sweater|knit/.test(category)
+          : selectedCategory === 'co-ord'
+            ? /co-ord|coord|matching set/.test(category)
+            : selectedCategory === 'jewellery'
+              ? /jewel|jewelry|accessor/.test(category)
+              : selectedCategory === 'sale'
+                ? /sale|clearance/.test(category)
+                : category.includes(selectedCategory);
+    const haystack = [product.name, product.category, product.description, product.colours, product.sizes]
+      .join(' ').toLowerCase();
+    return categoryMatch && (!currentSearch || haystack.includes(currentSearch));
+  });
+
+  visible = [...visible];
+  if (selectedCategory === 'new' || currentSort === 'newest') {
+    visible.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  }
+  if (currentSort === 'price-low') visible.sort((a,b) => Number(a.price) - Number(b.price));
+  if (currentSort === 'price-high') visible.sort((a,b) => Number(b.price) - Number(a.price));
+  if (currentSort === 'name') visible.sort((a,b) => String(a.name || '').localeCompare(String(b.name || '')));
 
   if (!visible.length) {
     grid.innerHTML = '<div class="empty-state"><span class="eyebrow">A new collection is taking shape</span><h3>Our pieces will be here soon.</h3><p>Follow MYRA &amp; CO. on Instagram to see the latest arrivals and announcements.</p><a class="btn" href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Follow us on Instagram</a></div>';
@@ -193,10 +224,103 @@ async function loadProducts() {
 
   allProducts = data || [];
   status.textContent = allProducts.length
-    ? 'Thoughtfully selected pieces, available now.'
+    ? allProducts.length + ' pieces in the collection' + (currentSearch ? ' · Search: “' + currentSearch + '”' : '')
     : 'We are preparing the first pieces for our online collection.';
   renderProducts();
 }
+
+function openDrawer(focusSearch = false) {
+  if (!drawer || !drawerBackdrop) return;
+  previousFocus = document.activeElement;
+  drawerBackdrop.hidden = false;
+  requestAnimationFrame(() => drawerBackdrop.classList.add('visible'));
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  menuOpen?.setAttribute('aria-expanded', 'true');
+  if (focusSearch) window.setTimeout(() => menuSearch?.focus(), 120);
+  else menuClose?.focus();
+}
+
+function closeDrawer() {
+  if (!drawer || !drawerBackdrop) return;
+  drawer.classList.remove('open');
+  drawerBackdrop.classList.remove('visible');
+  drawer.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  menuOpen?.setAttribute('aria-expanded', 'false');
+  window.setTimeout(() => { drawerBackdrop.hidden = true; }, 320);
+  if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+}
+
+function chooseCategory(category) {
+  selectedCategory = category || 'all';
+  document.querySelectorAll('[data-category-filter]').forEach(button => {
+    button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory);
+  });
+  renderProducts();
+  closeDrawer();
+  document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+menuOpen?.addEventListener('click', () => openDrawer(false));
+menuClose?.addEventListener('click', closeDrawer);
+drawerBackdrop?.addEventListener('click', closeDrawer);
+searchOpen?.addEventListener('click', () => openDrawer(true));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && drawer?.classList.contains('open')) closeDrawer();
+  if (event.key === 'Tab' && drawer?.classList.contains('open')) {
+    const focusable = [...drawer.querySelectorAll('button:not([disabled]),a[href],input,select')];
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault(); first.focus();
+    }
+  }
+});
+
+drawer?.querySelectorAll('[data-drawer-category]').forEach(button => {
+  button.addEventListener('click', () => {
+    currentSearch = '';
+    if (menuSearch) menuSearch.value = '';
+    chooseCategory(button.dataset.drawerCategory);
+  });
+});
+drawer?.querySelectorAll('[data-drawer-link]').forEach(link => {
+  link.addEventListener('click', closeDrawer);
+});
+
+menuSearch?.addEventListener('input', () => {
+  currentSearch = menuSearch.value.trim().toLowerCase();
+  selectedCategory = 'all';
+  document.querySelectorAll('[data-category-filter]').forEach(button => {
+    button.classList.toggle('active', button.dataset.categoryFilter === 'all');
+  });
+  renderProducts();
+  if (status) status.textContent = currentSearch
+    ? 'Search results for “' + menuSearch.value.trim() + '”'
+    : allProducts.length + ' pieces in the collection';
+});
+document.getElementById('clearSearch')?.addEventListener('click', () => {
+  if (menuSearch) {
+    menuSearch.value = '';
+    currentSearch = '';
+    renderProducts();
+    menuSearch.focus();
+  }
+});
+document.getElementById('sortProducts')?.addEventListener('change', event => {
+  currentSort = event.target.value || 'newest';
+  renderProducts();
+});
+document.querySelectorAll('[data-category-jump]').forEach(link => {
+  link.addEventListener('click', () => {
+    chooseCategory(link.dataset.categoryJump);
+  });
+});
 
 document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
   input.addEventListener('change', () => setFulfillmentMethod(input.value));
