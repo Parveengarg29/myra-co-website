@@ -57,7 +57,7 @@ function getAddress() {
 function saveAddress() {
   const address = getAddress();
   try {
-    localStorage.setItem(SHIPPING_ADDRESS_KEY, JSON.stringify({
+    sessionStorage.setItem(SHIPPING_ADDRESS_KEY, JSON.stringify({
       addressLine1: address.addressLine1,
       addressLine2: address.addressLine2,
       city: address.city,
@@ -72,7 +72,7 @@ function saveAddress() {
 
 function restoreAddress() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(SHIPPING_ADDRESS_KEY) || 'null'); } catch {}
+  try { saved = JSON.parse(sessionStorage.getItem(SHIPPING_ADDRESS_KEY) || 'null'); } catch {}
   if (!saved || typeof saved !== 'object') return;
   $('shippingAddressLine1').value = saved.addressLine1 || '';
   $('shippingAddressLine2').value = saved.addressLine2 || '';
