@@ -5,9 +5,11 @@ const grid = $('productGrid');
 const status = $('catalogueStatus');
 const CART_KEY = 'myraCoCart';
 const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
-let selectedCategory = 'all';
-let currentSearch = '';
-let currentSort = 'newest';
+const pageParams = new URLSearchParams(window.location.search);
+const requestedCategory = pageParams.get('category') || 'all';
+let selectedCategory = ['all','new','clothing','co-ord','cardigan','jewellery','sale'].includes(requestedCategory) ? requestedCategory : 'all';
+let currentSearch = (pageParams.get('search') || '').trim().toLowerCase();
+let currentSort = ['newest','price-low','price-high','name'].includes(pageParams.get('sort') || '') ? (pageParams.get('sort') || 'newest') : 'newest';
 let allProducts = [];
 let cart = readCart();
 const drawer = document.getElementById('siteDrawer');
@@ -232,6 +234,7 @@ async function loadProducts() {
 function openDrawer(focusSearch = false) {
   if (!drawer || !drawerBackdrop) return;
   previousFocus = document.activeElement;
+  if (menuSearch) menuSearch.value = currentSearch;
   drawerBackdrop.hidden = false;
   requestAnimationFrame(() => drawerBackdrop.classList.add('visible'));
   drawer.classList.add('open');
@@ -415,5 +418,10 @@ try {
   console.warn('Could not read delivery preference:', error);
 }
 
+if (menuSearch) menuSearch.value = currentSearch;
+document.getElementById('sortProducts')?.setAttribute('value', currentSort);
+document.querySelectorAll('[data-category-filter]').forEach(button => {
+  button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory || (selectedCategory === 'new' && button.dataset.categoryFilter === 'all'));
+});
 renderCart();
 loadProducts();
