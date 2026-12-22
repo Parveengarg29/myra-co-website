@@ -56,6 +56,16 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 [hidden]{display:none!important}
 @media(max-width:760px){.nav{grid-template-columns:1fr auto 1fr;padding:13px 16px;gap:8px}.logo{font-size:20px;letter-spacing:2px}.logo small{font-size:7px;letter-spacing:2px}.product-menu-trigger{font-size:9px;gap:7px}.product-menu-trigger span{font-size:18px}.product-nav-right{gap:12px}.product-nav-right button,.navbag{font-size:9px;letter-spacing:.8px}.product-drawer{padding:23px}.product-menu-trigger{white-space:nowrap}}
 @media(max-width:420px){.product-menu-trigger{font-size:0}.product-menu-trigger span{font-size:20px}}
+
+.product-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.product-title-row h1{margin-top:12px}
+.wishlist-button{flex:0 0 44px;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:25px;line-height:1;color:var(--brown);cursor:pointer}.wishlist-button.saved{background:#f7eee9;color:#9b4e49;border-color:#c9aaa0}
+.gallery-main-wrap{position:relative;background:#f2eee8}.main-photo{height:auto;min-height:0;max-height:820px;aspect-ratio:4/5;object-fit:cover}.gallery-thumbnails{display:flex;gap:9px;padding:12px 0;overflow-x:auto}.gallery-thumb{border:1px solid transparent;padding:0;background:#fff;width:76px;height:92px;flex:0 0 auto;cursor:pointer}.gallery-thumb.active{border-color:#4b3529;outline:1px solid #4b3529}.gallery-thumb img{width:100%;height:100%;object-fit:cover}
+.rating-summary{font-size:12px;color:#806c5d;margin:-24px 0 23px}.rating-stars{color:#a47b5c;letter-spacing:2px}.product-extra{max-width:1340px;margin:80px auto 0;padding:0 28px}.extra-heading{text-align:center;margin-bottom:28px}.extra-heading h2{font:normal 36px Georgia,serif;margin:10px 0}.extra-heading p{font-size:13px;color:#806c5d}
+.related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.related-card{display:block;color:#4b3529;text-decoration:none}.related-photo{aspect-ratio:3/4;background:#f7f3ed;overflow:hidden}.related-photo img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.related-card:hover img{transform:scale(1.035)}.related-info{padding:12px 0}.related-info small{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#806c5d}.related-info strong{display:block;font:17px Georgia,serif;margin:6px 0}.related-info span{font-size:12px}
+.review-list{max-width:860px;margin:0 auto 35px}.review-card{border-top:1px solid #e7ded4;padding:20px 0}.review-card h3{font:18px Georgia,serif;margin:8px 0}.review-card p{font-size:13px;line-height:1.8;color:#65594f;white-space:pre-line}.review-meta{font-size:10px;color:#806c5d;letter-spacing:.5px}.empty-reviews{text-align:center;color:#806c5d;font-size:13px;padding:28px 12px}
+.review-form-card{max-width:860px;margin:0 auto;background:#f7f3ed;padding:28px}.review-form-card h3{font:25px Georgia,serif;margin:0 0 8px}.review-form-card>p{font-size:12px;color:#806c5d;margin:0 0 20px}.review-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.review-field{display:flex;flex-direction:column;gap:7px}.review-field.full{grid-column:1/-1}.review-field label{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#806c5d}.review-field input,.review-field select,.review-field textarea{width:100%;border:1px solid #e7ded4;background:#fff;padding:13px;font:13px Arial;color:#4b3529}.review-field textarea{min-height:110px;resize:vertical}.review-submit{margin-top:18px;background:#4b3529;color:#fff;border:1px solid #4b3529;padding:14px 22px;font-size:10px;letter-spacing:1.3px;cursor:pointer}.review-submit:disabled{opacity:.5;cursor:wait}
+@media(max-width:760px){.product-extra{margin-top:55px;padding:0 17px}.related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.extra-heading h2{font-size:30px}.review-form-card{padding:20px 16px}.gallery-thumb{width:65px;height:78px}}
+@media(max-width:480px){.review-form-grid{grid-template-columns:1fr}.review-field.full{grid-column:auto}.review-submit{width:100%}}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">\n</head>
 <body>
@@ -95,8 +105,9 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 <div class="gallery" id="productGallery"></div>
 <div class="details">
 <div id="productCategory" class="category"></div>
-<h1 id="productName"></h1>
+<div class="product-title-row"><h1 id="productName"></h1><button id="productWishlist" class="wishlist-button" type="button" aria-label="Save to favourites" aria-pressed="false">♡</button></div>
 <div id="productPrice" class="price"></div>
+<div id="productRatingSummary" class="rating-summary"></div>
 <p id="productDescription" class="description"></p>
 <div id="sizeBlock" class="option-block" hidden><div class="option-heading">SIZE: <strong id="sizeChosen">Select a size</strong></div><div class="option-buttons" id="sizeOptions"></div></div>
 <div id="colourBlock" class="option-block" hidden><div class="option-heading">COLOUR: <strong id="colourChosen">Select a colour</strong></div><div class="colours" id="colourOptions"></div></div>
@@ -111,6 +122,30 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 <div id="addFeedback" class="feedback" role="status" aria-live="polite"></div>
 <a class="view-bag" href="index.html#cart">VIEW BAG</a>
 <div class="pickup-note">For local pickup, we'll confirm the collection details with you after your order is placed.</div>
+</div>
+</section>
+
+<section id="completeTheLook" class="product-extra" hidden>
+<div class="extra-heading"><span class="eyebrow">CURATED FOR YOU</span><h2>Complete the look</h2><p>Discover pieces that pair beautifully together.</p></div>
+<div id="relatedProducts" class="related-grid"></div>
+</section>
+
+<section id="customerReviews" class="product-extra">
+<div class="extra-heading"><span class="eyebrow">KIND WORDS</span><h2>Customer reviews</h2><p id="reviewSummary">Be the first to share your experience.</p></div>
+<div id="reviewList" class="review-list"><p class="empty-reviews">Loading reviews…</p></div>
+<div class="review-form-card">
+<h3>Write a review</h3>
+<p>Your review will be published after it has been checked by MYRA &amp; CO.</p>
+<form id="reviewForm">
+<div class="review-form-grid">
+<div class="review-field"><label for="reviewerName">Your name</label><input id="reviewerName" maxlength="60" required placeholder="Name"></div>
+<div class="review-field"><label for="reviewRating">Your rating</label><select id="reviewRating" required><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select></div>
+<div class="review-field full"><label for="reviewTitle">Review title (optional)</label><input id="reviewTitle" maxlength="100" placeholder="Sum up your experience"></div>
+<div class="review-field full"><label for="reviewText">Your review</label><textarea id="reviewText" maxlength="1200" minlength="10" required placeholder="Tell others what you liked about this product…"></textarea></div>
+</div>
+<button id="submitReview" class="review-submit" type="submit">SUBMIT REVIEW</button>
+<p id="reviewMessage" class="feedback" role="status" aria-live="polite"></p>
+</form>
 </div>
 </section>
 </main>
@@ -152,5 +187,5 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261222-4"></script>
+<script type="module" src="./product.js?v=20261222-5"></script>
 </body></html>
