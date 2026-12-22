@@ -6,7 +6,6 @@ const status = $('catalogueStatus');
 const CART_KEY = 'myraCoCart';
 const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
 const FREE_SHIPPING_MIN_CAD = 120;
-const TAX_PROVINCE_KEY = 'myraCoTaxProvince';
 const GST_HST_RATES = {
   AB:5, BC:5, MB:5, NB:15, NL:15, NS:14, ON:13,
   PE:15, QC:5, SK:5, NT:5, NU:5, YT:5
@@ -17,11 +16,18 @@ const PROVINCE_NAMES = {
   PE:'Prince Edward Island', QC:'Quebec', SK:'Saskatchewan',
   NT:'Northwest Territories', NU:'Nunavut', YT:'Yukon'
 };
-function getTaxProvince() {
-  try {
-    const value = localStorage.getItem(TAX_PROVINCE_KEY) || '';
-    return Object.prototype.hasOwnProperty.call(GST_HST_RATES, value) ? value : '';
-  } catch { return ''; }
+function getShippingAddress() {
+  const addressLine1 = String($('shippingAddressLine1')?.value || '').trim();
+  const addressLine2 = String($('shippingAddressLine2')?.value || '').trim();
+  const city = String($('shippingCity')?.value || '').trim();
+  const province = String($('shippingProvince')?.value || '').trim().toUpperCase();
+  const postalCode = String($('shippingPostalCode')?.value || '').trim().toUpperCase().replace(/\\s+/g, ' ');
+  const validPostalCode = /^[A-Z]\\d[A-Z][ -]?\\d[A-Z]\\d$/.test(postalCode);
+  const complete = addressLine1.length >= 3 &&
+    city.length >= 2 &&
+    Object.prototype.hasOwnProperty.call(GST_HST_RATES, province) &&
+    validPostalCode;
+  return { addressLine1, addressLine2, city, province, postalCode, country: 'CA', complete };
 }
 function getTaxRate(province) {
   return Object.prototype.hasOwnProperty.call(GST_HST_RATES, province) ? GST_HST_RATES[province] : 0;
@@ -305,7 +311,8 @@ function renderCart() {
     0
   );
   const method = getFulfillmentMethod();
-  const selectedProvince = method === 'pickup' ? 'ON' : getTaxProvince();
+  const shippingAddress = getShippingAddress();
+  const selectedProvince = method === 'pickup' ? 'ON' : (shippingAddress.complete ? shippingAddress.province : '');
   const taxRate = getTaxRate(selectedProvince);
   const shipping = method === 'shipping' && cart.length && subtotal < FREE_SHIPPING_MIN_CAD ? 12 : 0;
 
@@ -329,13 +336,8 @@ function renderCart() {
   const shippingValue = $('cartShipping');
   if (shippingValue) shippingValue.textContent = method === 'pickup' ? '$0.00 CAD' : money(shipping);
 
-  const provinceSelect = $('taxProvince');
-  const provinceWrap = $('taxProvinceWrap');
-  if (provinceSelect) {
-    provinceSelect.value = selectedProvince;
-    provinceSelect.disabled = method === 'pickup';
-  }
-  if (provinceWrap) provinceWrap.hidden = method === 'pickup';
+  const addressWrap = $('shippingAddressWrap');
+  if (addressWrap) addressWrap.hidden = method === 'pickup';
   const taxRow = $('cartTaxRow');
   const taxLabel = $('cartTaxLabel');
   const taxValue = $('cartTax');
@@ -344,13 +346,13 @@ function renderCart() {
   const taxAmountCents = Math.round(taxBaseCents * taxRate / 100);
   if (taxRow) taxRow.hidden = !cart.length;
   if (taxLabel) taxLabel.textContent = taxRate ? taxName(taxRate) + ' (' + taxRate + '%)' : 'GST/HST';
-  if (taxValue) taxValue.textContent = taxRate ? money(taxAmountCents / 100) : 'Choose province';
+  if (taxValue) taxValue.textContent = taxRate ? money(taxAmountCents / 100) : 'Enter shipping address';
   if (taxNote) {
     taxNote.textContent = method === 'pickup'
-      ? 'Brampton pickup · Ontario HST 13%.'
-      : (selectedProvince
-        ? 'GST/HST based on delivery to ' + PROVINCE_NAMES[selectedProvince] + '. Square will collect your full address next.'
-        : 'Choose the province where your parcel will be delivered to calculate GST/HST.');
+      ? 'Brampton pickup · Ontario HST 13% added to your order.'
+      : (shippingAddress.complete
+        ? 'GST/HST calculated for delivery to ' + PROVINCE_NAMES[selectedProvince] + '.'
+        : 'Enter your complete Canadian shipping address below to calculate GST/HST.');
   }
 
   const grandTotalLabel = $('cartGrandTotalLabel');
@@ -364,7 +366,7 @@ function renderCart() {
     input.checked = input.value === method;
   });
 
-  checkoutButton.disabled = cart.length === 0 || (method === 'shipping' && !selectedProvince);
+  checkoutButton.disabled = cart.length === 0 || (method === 'shipping' && !shippingAddress.complete);
 
   if (!cart.length) {
     list.innerHTML = '<div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div>';
@@ -570,23 +572,28 @@ if ($('cartItems')) {
   });
 }
 
-$('taxProvince')?.addEventListener('change', event => {
-  const province = String(event.target.value || '').toUpperCase();
-  try {
-    if (Object.prototype.hasOwnProperty.call(GST_HST_RATES, province)) {
-      localStorage.setItem(TAX_PROVINCE_KEY, province);
-    } else {
-      localStorage.removeItem(TAX_PROVINCE_KEY);
-    }
-  } catch (error) {
-    console.warn('Could not save delivery province:', error);
-  }
-  renderCart();
+['shippingAddressLine1','shippingAddressLine2','shippingCity','shippingProvince','shippingPostalCode'].forEach(id => {
+  const field = $(id);
+  if (!field) return;
+  field.addEventListener('input', () => {
+    if (id === 'shippingPostalCode') field.value = field.value.toUpperCase();
+    renderCart();
+  });
+  field.addEventListener('change', renderCart);
 });
 
 if ($('checkoutButton')) {
   $('checkoutButton').addEventListener('click', async () => {
     if (!cart.length) return;
+
+    const method = getFulfillmentMethod();
+    const shippingAddress = getShippingAddress();
+    if (method === 'shipping' && !shippingAddress.complete) {
+      const message = $('checkoutMessage');
+      if (message) message.textContent = 'Please complete your Canadian shipping address to calculate GST/HST.';
+      $('shippingAddressLine1')?.focus();
+      return;
+    }
 
     const button = $('checkoutButton');
     const message = $('checkoutMessage');
@@ -604,7 +611,14 @@ if ($('checkoutButton')) {
             colour: item.colour
           })),
           fulfillmentMethod: getFulfillmentMethod(),
-          taxProvince: getFulfillmentMethod() === 'pickup' ? 'ON' : getTaxProvince(),
+          shippingAddress: getFulfillmentMethod() === 'shipping' ? {
+            addressLine1: getShippingAddress().addressLine1,
+            addressLine2: getShippingAddress().addressLine2,
+            city: getShippingAddress().city,
+            province: getShippingAddress().province,
+            postalCode: getShippingAddress().postalCode,
+            country: 'CA'
+          } : null,
           welcomeCode: (localStorage.getItem('myraWelcomeCoupon') || '')
         }
       });
