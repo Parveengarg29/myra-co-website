@@ -58,7 +58,7 @@ $('testSquare')?.addEventListener('click', async () => {
   const button = $('testSquare');
   const output = $('squareMessage');
   button.disabled = true;
-  message(output, 'Checking Square Sandbox connection…');
+  message(output, 'Checking Square payment connection…');
   try {
     const { data, error } = await supabase.functions.invoke('square-health-check', { body: {} });
     if (error) {
