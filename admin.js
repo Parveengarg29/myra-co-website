@@ -26,7 +26,7 @@ function setSignedIn(user) {
     supabase.auth.signOut();
     message($('loginMessage'), 'This account is not authorised for store administration.', true);
   }
-  if (allowed) { loadProducts(); loadWelcomeSignups(); }
+  if (allowed) { loadProducts(); loadWelcomeSignups(); loadReviews(); }
 }
 supabase.auth.getSession().then(({ data }) => setSignedIn(data.session?.user || null));
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session?.user || null));
@@ -140,10 +140,43 @@ async function loadWelcomeSignups() {
   }).join('');
 }
 
+async function loadReviews() {
+  const list = $('reviewModerationList');
+  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  list.innerHTML = '<p class="message">Loading reviews…</p>';
+  const { data, error } = await supabase.from('product_reviews')
+    .select('id,product_id,reviewer_name,rating,review_title,review_text,created_at,is_approved,is_verified_purchase')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) {
+    list.innerHTML = '<p class="message error">Could not load reviews: ' + escapeHtml(error.message) + '</p>';
+    return;
+  }
+  if (!data || !data.length) {
+    list.innerHTML = '<p class="message">No customer reviews yet.</p>';
+    return;
+  }
+  list.innerHTML = data.map(review => {
+    const product = productCache.find(item => Number(item.id) === Number(review.product_id));
+    const status = review.is_approved ? 'Published' : 'Awaiting approval';
+    return '<article class="product-row">' +
+      '<div class="thumb" style="display:grid;place-items:center;font-size:18px;color:#a47b5c">' + '★'.repeat(Number(review.rating)) + '</div>' +
+      '<div><h3>' + escapeHtml(review.review_title || (product?.name || 'Product review')) + '</h3>' +
+      '<p>' + escapeHtml(review.review_text) + '</p>' +
+      '<p class="status">' + escapeHtml(review.reviewer_name) + ' · ' + escapeHtml(product?.name || ('Product #' + review.product_id)) + ' · ' + status +
+      (review.is_verified_purchase ? ' · Verified purchase' : ' · Not purchase-verified') + '</p></div>' +
+      '<div class="actions">' +
+      (review.is_approved
+        ? '<button class="button secondary" type="button" data-review-hide="' + review.id + '">Unpublish</button>'
+        : '<button class="button" type="button" data-review-approve="' + review.id + '">Approve</button>') +
+      '<button class="button danger" type="button" data-review-delete="' + review.id + '">Delete</button>' +
+      '</div></article>';
+  }).join('');
+}
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,is_active,created_at')
+    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at')
     .order('created_at', { ascending: false });
   if (error) {
     $('productList').textContent = error.message;
@@ -190,6 +223,12 @@ $('productForm').addEventListener('submit', async (event) => {
     const id = $('productId').value;
     const existing = id ? productCache.find(p => String(p.id) === id) : null;
     const uploadedUrl = await uploadPhoto($('photo').files[0]);
+    const selectedGalleryFiles = Array.from($('galleryPhotos').files || []);
+    if (selectedGalleryFiles.length > 7) throw new Error('Choose up to 7 additional gallery photos.');
+    const uploadedGallery = await Promise.all(selectedGalleryFiles.map(uploadPhoto));
+    const relatedIds = $('pairsWithIds').value.trim()
+      ? [...new Set($('pairsWithIds').value.split(',').map(value => Number(value.trim())).filter(value => Number.isSafeInteger(value) && value > 0))]
+      : (existing?.related_product_ids || []);
     const product = {
       name: $('name').value.trim(),
       description: $('description').value.trim() || null,
@@ -199,8 +238,11 @@ $('productForm').addEventListener('submit', async (event) => {
       colours: $('colours').value.trim() || null,
       stock: Number($('stock').value),
       image_url: uploadedUrl || existing?.image_url || null,
+      gallery_images: [...(existing?.gallery_images || []), ...uploadedGallery.filter(Boolean)],
+      related_product_ids: relatedIds,
       is_active: $('active').value === 'true'
     };
+    if (id && relatedIds.includes(Number(id))) throw new Error('A product cannot be paired with itself.');
     if (!product.name || !product.category || !Number.isFinite(product.price) || product.price < 0 || !Number.isInteger(product.stock) || product.stock < 0) {
       throw new Error('Please check the product name, category, price and stock quantity.');
     }
@@ -223,6 +265,8 @@ function resetForm() {
   $('productId').value = '';
   $('stock').value = '0';
   $('active').value = 'true';
+  $('galleryPhotos').value = '';
+  $('pairsWithIds').value = '';
   $('formTitle').textContent = 'Add a product';
   $('saveProduct').textContent = 'Save product';
   $('cancelEdit').classList.add('hidden');
@@ -240,6 +284,8 @@ function beginEdit(id) {
   $('description').value = p.description || '';
   $('active').value = String(p.is_active !== false);
   $('photo').value = '';
+  $('galleryPhotos').value = '';
+  $('pairsWithIds').value = (p.related_product_ids || []).join(', ');
   $('formTitle').textContent = 'Edit product';
   $('saveProduct').textContent = 'Update product';
   $('cancelEdit').classList.remove('hidden');
@@ -263,3 +309,22 @@ $('cancelEdit').addEventListener('click', resetForm);
 $('refreshProducts').addEventListener('click', loadProducts);
 
 $('refreshWelcomeSignups')?.addEventListener('click', loadWelcomeSignups);
+
+$('reviewModerationList')?.addEventListener('click', async event => {
+  const approve = event.target.closest('[data-review-approve]');
+  const hide = event.target.closest('[data-review-hide]');
+  const remove = event.target.closest('[data-review-delete]');
+  const target = approve || hide || remove;
+  if (!target) return;
+  const id = target.dataset.reviewApprove || target.dataset.reviewHide || target.dataset.reviewDelete;
+  if (remove) {
+    if (!confirm('Delete this customer review permanently?')) return;
+    const { error } = await supabase.from('product_reviews').delete().eq('id', id);
+    if (error) return message($('productMessage'), error.message, true);
+  } else {
+    const { error } = await supabase.from('product_reviews').update({ is_approved: Boolean(approve) }).eq('id', id);
+    if (error) return message($('productMessage'), error.message, true);
+  }
+  await loadReviews();
+});
+$('refreshReviews')?.addEventListener('click', loadReviews);
