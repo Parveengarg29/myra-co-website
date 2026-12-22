@@ -108,6 +108,67 @@
 }
 
 .product-card{position:relative}.wishlist-card-button{position:absolute;top:12px;right:12px;z-index:3;width:39px;height:39px;border:0;border-radius:50%;background:rgba(255,253,249,.94);color:#4b3529;font-size:23px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08)}.wishlist-card-button.saved{color:#a34f4b}.saved-section{padding-top:30px}.saved-empty{grid-column:1/-1;text-align:center;color:#806c5d;font-size:13px;padding:25px;background:#f7f3ed}
+
+/* Mobile-first shopping refinements */
+:focus-visible{outline:2px solid #9a7052;outline-offset:3px}
+button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .mobile-bottom-nav{position:fixed;inset:auto 0 0;z-index:19;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid rgba(75,53,41,.14);background:rgba(255,253,249,.97);backdrop-filter:blur(14px);box-shadow:0 -8px 24px rgba(49,34,25,.08)}
+  .mobile-bottom-nav a,.mobile-bottom-nav button{min-width:0;min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--brown);font:9px Arial,Helvetica,sans-serif;letter-spacing:1px;text-decoration:none;position:relative;cursor:pointer}
+  .mobile-bottom-nav .mobile-nav-icon{font:21px/1 Arial,sans-serif}
+  .mobile-bottom-nav b{position:absolute;top:1px;left:calc(50% + 10px);min-width:16px;height:16px;padding:2px 4px;border-radius:20px;background:var(--brown);color:#fff;font:9px/12px Arial,sans-serif;text-align:center}
+  .mobile-bottom-nav a:active,.mobile-bottom-nav button:active{opacity:.62}
+  .nav-right{gap:10px}
+  .nav-action{white-space:nowrap}
+  .nav-right a[href="#saved"]{display:none}
+  .hero-copy{padding:42px 22px 38px}
+  .hero h1{font-size:clamp(38px,10vw,54px);margin:13px 0 10px}
+  .hero p{font-size:13px;line-height:1.65}
+  .hero-image{min-height:clamp(230px,65vw,330px);background-position:center 38%}
+  .categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .category,.category img{height:clamp(165px,48vw,245px);min-height:0}
+  .cat-label{left:9px;right:9px;bottom:9px;min-width:0;padding:10px 11px}
+  .cat-label strong{font-size:18px}
+  .cat-label span{font-size:8px;letter-spacing:1px}
+  .filter-row{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 9px;margin:18px 0 12px;scrollbar-width:none}
+  .filter-row::-webkit-scrollbar{display:none}
+  .filter{flex:0 0 auto;min-height:42px;padding:11px 14px}
+  .store-toolbar{margin:14px 0 18px}
+  .product-photo{height:auto;aspect-ratio:4/5}
+  .product-info{padding:12px 11px 0}
+  .product-info h3{font-size:clamp(15px,4vw,18px);line-height:1.2}
+  .product-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .view-product{margin:9px 11px 14px}
+  .wishlist-card-button{width:42px;height:42px;top:8px;right:8px}
+  .cart-shell{padding:17px 13px 20px}
+  .cart-row{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:13px 0;align-items:start}
+  .cart-thumb{width:58px;height:70px}
+  .cart-row h3{font-size:16px}
+  .cart-row p{font-size:11px;line-height:1.5}
+  .cart-row .remove-item{grid-column:2;justify-self:start;min-height:38px;padding:8px 12px}
+  .qty-controls{gap:12px;margin-top:8px}
+  .qty-controls button{min-width:40px;min-height:40px;font-size:18px}
+  .fulfilment-option{min-height:68px;padding:13px 12px}
+  .fulfilment-option input{width:20px;height:20px}
+  .checkout-button{min-height:54px;max-width:none}
+  .welcome-tab{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .nav{padding-left:11px;padding-right:11px}
+  .logo{font-size:18px;letter-spacing:1.5px}
+  .nav-right{gap:8px}
+  .nav-action{font-size:8px;letter-spacing:.5px}
+  .hero-copy{padding-left:18px;padding-right:18px}
+  .section{padding-left:12px;padding-right:12px}
+  .product-info{padding-left:9px;padding-right:9px}
+  .product-info h3{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">\n</head>
 <body>
@@ -198,6 +259,12 @@
 </main>
 <footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a></p><p class="copyright">© 2026 MYRA &amp; CO. All rights reserved.</p></footer>
 
+<nav class="mobile-bottom-nav" aria-label="Quick navigation">
+  <a href="#new"><span class="mobile-nav-icon" aria-hidden="true">⌕</span><span>SHOP</span></a>
+  <a href="#saved" data-mobile-saved-link><span class="mobile-nav-icon" aria-hidden="true">♡</span><span>SAVED</span><b id="mobileSavedCount">0</b></a>
+  <a href="#cart"><span class="mobile-nav-icon" aria-hidden="true">▢</span><span>BAG</span><b id="mobileBagCount">0</b></a>
+  <button type="button" data-mobile-open-menu><span class="mobile-nav-icon" aria-hidden="true">☰</span><span>MENU</span></button>
+</nav>
 <div id="welcomeBackdrop" class="welcome-backdrop" hidden>
   <section id="welcomeModal" class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="welcome-visual"><span>A little something special for your first order.</span></div>
@@ -236,5 +303,5 @@
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-resend-1"></script>
-<script type="module" src="./store.js?v=20261222-10"></script>
+<script type="module" src="./store.js?v=20261222-mobile-1"></script>
 </body></html>
