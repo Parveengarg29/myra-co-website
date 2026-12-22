@@ -39,6 +39,15 @@ function getCart() {
     return Array.isArray(value) ? value : [];
   } catch { return []; }
 }
+
+function updateBagCount() {
+  const count = getCart().reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  if ($('bagCount')) $('bagCount').textContent = String(count);
+}
+window.addEventListener('storage', event => {
+  if (event.key === CART_KEY) updateBagCount();
+});
+
 function setQuantity(next) {
   quantity = Math.max(1, Math.min(Number(product?.stock || 1), next));
   $('quantityValue').textContent = String(quantity);
@@ -135,6 +144,8 @@ async function loadProduct() {
   $('productCategory').textContent = product.category || 'Collection';
   $('productName').textContent = product.name || 'Untitled product';
   $('productPrice').textContent = money(product.price);
+  const mobilePrice = $('mobileProductPrice');
+  if (mobilePrice) mobilePrice.textContent = money(product.price);
   $('productDescription').textContent = product.description || '';
   const galleryImages = [...new Set([product.image_url, ...(Array.isArray(product.gallery_images) ? product.gallery_images : [])].map(safeImageUrl).filter(Boolean))];
   const mainImage = galleryImages[0] || '';
@@ -174,10 +185,14 @@ async function loadProduct() {
     $('colourOptions').querySelectorAll('button').forEach(button => button.classList.remove('selected'));
     $('colourChosen').textContent = 'Select a colour';
   }
-  $('bagCount').textContent = String(getCart().reduce((sum, item) => sum + Number(item.quantity || 0), 0));
+  updateBagCount();
   setFulfilment(currentFulfilment());
   setQuantity(1);
   $('addProductButton').disabled = Number(product.stock) < 1;
+  const mobileBar = $('mobileProductBar');
+  const mobileAdd = $('mobileAddProductButton');
+  if (mobileBar) mobileBar.hidden = false;
+  if (mobileAdd) mobileAdd.disabled = Number(product.stock) < 1;
   updateProductWishlistButton();
 }
 const WISHLIST_KEY = 'myraCoWishlist';
@@ -312,6 +327,16 @@ document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
       : 'Canada-wide shipping selected · $12.00 CAD.';
   });
 });
+$('mobileAddProductButton')?.addEventListener('click', () => {
+  $('addProductButton')?.click();
+  if ($('addFeedback')?.textContent?.startsWith('Added to your bag')) {
+    const sticky = $('mobileAddProductButton');
+    if (sticky) {
+      sticky.textContent = 'ADDED TO BAG ✓';
+      window.setTimeout(() => { sticky.textContent = 'ADD TO BAG'; }, 1600);
+    }
+  }
+});
 $('addProductButton')?.addEventListener('click', () => {
   if (!product) return;
   if (options(product.sizes).length && !selectedSize) {
@@ -344,7 +369,7 @@ $('addProductButton')?.addEventListener('click', () => {
     quantity
   });
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  $('bagCount').textContent = String(cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0));
+  updateBagCount();
   $('addFeedback').textContent = 'Added to your bag ✓';
   $('addProductButton').textContent = 'ADDED TO BAG ✓';
   window.setTimeout(() => { $('addProductButton').textContent = 'ADD TO BAG'; }, 1600);
