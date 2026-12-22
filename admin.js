@@ -26,7 +26,7 @@ function setSignedIn(user) {
     supabase.auth.signOut();
     message($('loginMessage'), 'This account is not authorised for store administration.', true);
   }
-  if (allowed) { loadProducts().then(loadReviews); loadWelcomeSignups(); }
+  if (allowed) { void loadProducts(); void loadReviews(); void loadOrders(); void loadWelcomeSignups(); }
 }
 supabase.auth.getSession().then(({ data }) => setSignedIn(data.session?.user || null));
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session?.user || null));
@@ -144,35 +144,80 @@ async function loadReviews() {
   const list = $('reviewModerationList');
   if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
   list.innerHTML = '<p class="message">Loading reviews…</p>';
-  const { data, error } = await supabase.from('product_reviews')
-    .select('id,product_id,reviewer_name,rating,review_title,review_text,created_at,is_approved,is_verified_purchase')
-    .order('created_at', { ascending: false })
-    .limit(100);
-  if (error) {
-    list.innerHTML = '<p class="message error">Could not load reviews: ' + escapeHtml(error.message) + '</p>';
-    return;
+  try {
+    const { data, error } = await supabase.from('product_reviews')
+      .select('id,product_id,reviewer_name,rating,review_title,review_text,created_at,is_approved,is_verified_purchase')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    if (!data || !data.length) {
+      list.innerHTML = '<p class="message">No customer reviews yet.</p>';
+      return;
+    }
+    list.innerHTML = data.map(review => {
+      const product = productCache.find(item => Number(item.id) === Number(review.product_id));
+      const status = review.is_approved ? 'Published' : 'Awaiting approval';
+      return '<article class="product-row">' +
+        '<div class="thumb" style="display:grid;place-items:center;font-size:18px;color:#a47b5c">' + '★'.repeat(Number(review.rating)) + '</div>' +
+        '<div><h3>' + escapeHtml(review.review_title || (product?.name || 'Product review')) + '</h3>' +
+        '<p>' + escapeHtml(review.review_text) + '</p>' +
+        '<p class="status">' + escapeHtml(review.reviewer_name) + ' · ' + escapeHtml(product?.name || ('Product #' + review.product_id)) + ' · ' + status +
+        (review.is_verified_purchase ? ' · Verified purchase' : ' · Not purchase-verified') + ' · ' + escapeHtml(new Date(review.created_at).toLocaleString()) + '</p></div>' +
+        '<div class="actions">' +
+        (review.is_approved
+          ? '<button class="button secondary" type="button" data-review-hide="' + review.id + '">Unpublish</button>'
+          : '<button class="button" type="button" data-review-approve="' + review.id + '">Approve</button>') +
+        '<button class="button danger" type="button" data-review-delete="' + review.id + '">Delete</button>' +
+        '</div></article>';
+    }).join('');
+  } catch (error) {
+    list.innerHTML = '<p class="message error">Could not load reviews: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
   }
-  if (!data || !data.length) {
-    list.innerHTML = '<p class="message">No customer reviews yet.</p>';
-    return;
-  }
-  list.innerHTML = data.map(review => {
-    const product = productCache.find(item => Number(item.id) === Number(review.product_id));
-    const status = review.is_approved ? 'Published' : 'Awaiting approval';
-    return '<article class="product-row">' +
-      '<div class="thumb" style="display:grid;place-items:center;font-size:18px;color:#a47b5c">' + '★'.repeat(Number(review.rating)) + '</div>' +
-      '<div><h3>' + escapeHtml(review.review_title || (product?.name || 'Product review')) + '</h3>' +
-      '<p>' + escapeHtml(review.review_text) + '</p>' +
-      '<p class="status">' + escapeHtml(review.reviewer_name) + ' · ' + escapeHtml(product?.name || ('Product #' + review.product_id)) + ' · ' + status +
-      (review.is_verified_purchase ? ' · Verified purchase' : ' · Not purchase-verified') + '</p></div>' +
-      '<div class="actions">' +
-      (review.is_approved
-        ? '<button class="button secondary" type="button" data-review-hide="' + review.id + '">Unpublish</button>'
-        : '<button class="button" type="button" data-review-approve="' + review.id + '">Approve</button>') +
-      '<button class="button danger" type="button" data-review-delete="' + review.id + '">Delete</button>' +
-      '</div></article>';
-  }).join('');
 }
+
+async function loadOrders() {
+  const list = $('orderList');
+  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  list.innerHTML = '<p class="message">Loading orders…</p>';
+  try {
+    const { data, error } = await supabase.from('orders')
+      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    if (!data || !data.length) {
+      list.innerHTML = '<p class="message">No online orders yet.</p>';
+      return;
+    }
+    list.innerHTML = data.map(order => {
+      const items = Array.isArray(order.items) ? order.items.map(item => {
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        const details = [item.size, item.colour].filter(Boolean).join(' · ');
+        return '<li>' + quantity + ' × ' + escapeHtml(item.name || 'Item') +
+          (details ? ' <span class="status">(' + escapeHtml(details) + ')</span>' : '') + '</li>';
+      }).join('') : '<li>Item details unavailable</li>';
+      const currency = String(order.currency || 'CAD').toUpperCase();
+      let amount = ((Number(order.total_amount_cents) || 0) / 100).toFixed(2) + ' ' + currency;
+      try {
+        amount = new Intl.NumberFormat('en-CA', { style: 'currency', currency }).format((Number(order.total_amount_cents) || 0) / 100);
+      } catch {}
+      const date = order.created_at ? new Date(order.created_at).toLocaleString() : 'Date unavailable';
+      const fulfilment = order.fulfillment_method === 'shipping' ? 'Canada shipping' : 'Brampton pickup';
+      const payment = order.paid_at ? 'Payment confirmed' : 'Payment not yet verified';
+      return '<article class="product-row">' +
+        '<div class="thumb" style="display:grid;place-items:center;font-size:11px">ORDER</div>' +
+        '<div><h3>Order ' + escapeHtml(String(order.id).slice(0, 8).toUpperCase()) + ' · ' + escapeHtml(amount) + '</h3>' +
+        '<p>' + items + '</p>' +
+        '<p class="status">' + escapeHtml(date) + ' · ' + escapeHtml(fulfilment) +
+        (order.customer_email ? ' · ' + escapeHtml(order.customer_email) : '') + '</p>' +
+        '<p class="status">Order status: ' + escapeHtml(order.status || 'Pending') + ' · ' + payment +
+        (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p></div></article>';
+    }).join('');
+  } catch (error) {
+    list.innerHTML = '<p class="message error">Could not load orders: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
+  }
+}
+
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
@@ -328,3 +373,4 @@ $('reviewModerationList')?.addEventListener('click', async event => {
   await loadReviews();
 });
 $('refreshReviews')?.addEventListener('click', loadReviews);
+$('refreshOrders')?.addEventListener('click', loadOrders);
