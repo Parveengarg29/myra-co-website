@@ -27,3 +27,10 @@
 .welcome-tab{position:fixed;z-index:80;left:0;bottom:27px;background:#4b3529;color:#fff;border:0;padding:14px 18px 14px 16px;box-shadow:4px 5px 18px rgba(0,0,0,.16);font-size:10px;letter-spacing:1.2px;cursor:pointer}
 .welcome-tab:hover{background:#654936}
 @media(max-width:650px){.welcome-modal{grid-template-columns:1fr;max-width:440px;max-height:calc(100dvh - 30px);overflow:auto}.welcome-visual{min-height:155px;padding:18px 24px}.welcome-visual span{font-size:22px;max-width:250px}.welcome-content{padding:36px 25px 25px}.welcome-title{font-size:38px}.welcome-percent{font-size:40px}.welcome-close{top:10px;right:10px;background:#fffdf9dd}}
+
+/* Mobile safe-area placement for the coupon tab and modal */
+@media(max-width:760px){
+  .welcome-tab{bottom:calc(78px + env(safe-area-inset-bottom));}
+  .welcome-modal{max-height:calc(100dvh - 106px - env(safe-area-inset-bottom));}
+  .welcome-content{overscroll-behavior:contain;}
+}
