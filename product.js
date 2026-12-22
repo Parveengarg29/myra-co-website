@@ -64,6 +64,56 @@ function renderOptionButtons(container, values, type) {
     });
   });
 }
+const productDrawer = $('productDrawer');
+const productDrawerBackdrop = $('productDrawerBackdrop');
+const productMenuOpen = $('productMenuOpen');
+const productMenuClose = $('productMenuClose');
+const productMenuSearch = $('productMenuSearch');
+let productPreviousFocus = null;
+
+function openProductDrawer(focusSearch = false) {
+  if (!productDrawer || !productDrawerBackdrop) return;
+  productPreviousFocus = document.activeElement;
+  productDrawerBackdrop.hidden = false;
+  requestAnimationFrame(() => productDrawerBackdrop.classList.add('visible'));
+  productDrawer.classList.add('open');
+  productDrawer.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+  productMenuOpen?.setAttribute('aria-expanded','true');
+  if (focusSearch) window.setTimeout(() => productMenuSearch?.focus(), 120);
+  else productMenuClose?.focus();
+}
+function closeProductDrawer() {
+  if (!productDrawer || !productDrawerBackdrop) return;
+  productDrawer.classList.remove('open');
+  productDrawerBackdrop.classList.remove('visible');
+  productDrawer.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+  productMenuOpen?.setAttribute('aria-expanded','false');
+  window.setTimeout(() => { productDrawerBackdrop.hidden = true; },320);
+  if (productPreviousFocus && typeof productPreviousFocus.focus === 'function') productPreviousFocus.focus();
+}
+productMenuOpen?.addEventListener('click', () => openProductDrawer(false));
+productMenuClose?.addEventListener('click', closeProductDrawer);
+productDrawerBackdrop?.addEventListener('click', closeProductDrawer);
+$('productSearchOpen')?.addEventListener('click', () => openProductDrawer(true));
+$('productClearSearch')?.addEventListener('click', () => {
+  if (productMenuSearch) { productMenuSearch.value = ''; productMenuSearch.focus(); }
+});
+productDrawer?.querySelectorAll('a[href^="index.html"]').forEach(link => {
+  link.addEventListener('click', closeProductDrawer);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && productDrawer?.classList.contains('open')) closeProductDrawer();
+  if (event.key === 'Tab' && productDrawer?.classList.contains('open')) {
+    const items=[...productDrawer.querySelectorAll('button:not([disabled]),a[href],input')];
+    if (!items.length) return;
+    const first=items[0], last=items[items.length-1];
+    if (event.shiftKey && document.activeElement===first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first.focus(); }
+  }
+});
+
 async function loadProduct() {
   const id = new URLSearchParams(window.location.search).get('id');
   if (!id || !/^\d+$/.test(id)) {
