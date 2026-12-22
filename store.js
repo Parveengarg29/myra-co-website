@@ -325,6 +325,8 @@ document.getElementById('sortProducts')?.addEventListener('change', event => {
 });
 document.querySelectorAll('[data-category-jump]').forEach(link => {
   link.addEventListener('click', () => {
+    currentSearch = '';
+    if (menuSearch) menuSearch.value = '';
     chooseCategory(link.dataset.categoryJump);
   });
 });
@@ -402,6 +404,8 @@ if ($('checkoutButton')) {
 
 document.querySelectorAll('[data-category-filter]').forEach(button => {
   button.addEventListener('click', () => {
+    currentSearch = '';
+    if (menuSearch) menuSearch.value = '';
     selectedCategory = button.dataset.categoryFilter || 'all';
     document.querySelectorAll('[data-category-filter]').forEach(filter => {
       filter.classList.toggle('active', filter === button);
@@ -419,7 +423,8 @@ try {
 }
 
 if (menuSearch) menuSearch.value = currentSearch;
-document.getElementById('sortProducts')?.setAttribute('value', currentSort);
+const sortControl = document.getElementById('sortProducts');
+if (sortControl) sortControl.value = currentSort;
 document.querySelectorAll('[data-category-filter]').forEach(button => {
   button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory || (selectedCategory === 'new' && button.dataset.categoryFilter === 'all'));
 });
