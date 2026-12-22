@@ -311,8 +311,7 @@ function renderCart() {
     0
   );
   const method = getFulfillmentMethod();
-  const shippingAddress = getShippingAddress();
-  const selectedProvince = method === 'pickup' ? 'ON' : (shippingAddress.complete ? shippingAddress.province : '');
+  const selectedProvince = method === 'pickup' ? 'ON' : '';
   const taxRate = getTaxRate(selectedProvince);
   const shipping = method === 'shipping' && cart.length && subtotal < FREE_SHIPPING_MIN_CAD ? 12 : 0;
 
@@ -336,8 +335,6 @@ function renderCart() {
   const shippingValue = $('cartShipping');
   if (shippingValue) shippingValue.textContent = method === 'pickup' ? '$0.00 CAD' : money(shipping);
 
-  const addressWrap = $('shippingAddressWrap');
-  if (addressWrap) addressWrap.hidden = method === 'pickup';
   const taxRow = $('cartTaxRow');
   const taxLabel = $('cartTaxLabel');
   const taxValue = $('cartTax');
@@ -345,18 +342,16 @@ function renderCart() {
   const taxBaseCents = Math.max(0, Math.round((subtotal + shipping - welcomeDiscount) * 100));
   const taxAmountCents = Math.round(taxBaseCents * taxRate / 100);
   if (taxRow) taxRow.hidden = !cart.length;
-  if (taxLabel) taxLabel.textContent = taxRate ? taxName(taxRate) + ' (' + taxRate + '%)' : 'GST/HST';
-  if (taxValue) taxValue.textContent = taxRate ? money(taxAmountCents / 100) : 'Enter shipping address';
+  if (taxLabel) taxLabel.textContent = taxRate ? taxName(taxRate) + ' (' + taxRate + '%)' : 'Taxes';
+  if (taxValue) taxValue.textContent = taxRate ? money(taxAmountCents / 100) : 'Calculated next step';
   if (taxNote) {
     taxNote.textContent = method === 'pickup'
       ? 'Brampton pickup · Ontario HST 13% added to your order.'
-      : (shippingAddress.complete
-        ? 'GST/HST calculated for delivery to ' + PROVINCE_NAMES[selectedProvince] + '.'
-        : 'Enter your complete Canadian shipping address below to calculate GST/HST.');
+      : 'Enter your delivery address on the next page to calculate applicable GST/HST before payment.';
   }
 
   const grandTotalLabel = $('cartGrandTotalLabel');
-  if (grandTotalLabel) grandTotalLabel.textContent = taxRate ? 'Total including GST/HST' : 'Total before GST/HST';
+  if (grandTotalLabel) grandTotalLabel.textContent = taxRate ? 'Total including HST' : 'Total before tax';
   const grandTotal = $('cartGrandTotal');
   if (grandTotal) grandTotal.textContent = taxRate
     ? money((subtotal + shipping - welcomeDiscount) + taxAmountCents / 100)
@@ -366,7 +361,14 @@ function renderCart() {
     input.checked = input.value === method;
   });
 
-  checkoutButton.disabled = cart.length === 0 || (method === 'shipping' && !shippingAddress.complete);
+  checkoutButton.disabled = cart.length === 0;
+  checkoutButton.textContent = method === 'shipping' ? 'Continue to shipping address' : 'Continue to secure checkout';
+  const fulfillmentHelp = $('fulfillmentHelp');
+  if (fulfillmentHelp) {
+    fulfillmentHelp.textContent = method === 'shipping'
+      ? 'Next: enter your delivery address, review applicable taxes, and continue to secure payment.'
+      : 'Free Brampton pickup selected. Continue directly to secure Square payment; pickup details will be confirmed after your order.';
+  }
 
   if (!cart.length) {
     list.innerHTML = '<div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div>';
@@ -582,58 +584,36 @@ if ($('cartItems')) {
   field.addEventListener('change', renderCart);
 });
 
+
 if ($('checkoutButton')) {
   $('checkoutButton').addEventListener('click', async () => {
     if (!cart.length) return;
-
     const method = getFulfillmentMethod();
-    const shippingAddress = getShippingAddress();
-    if (method === 'shipping' && !shippingAddress.complete) {
-      const message = $('checkoutMessage');
-      if (message) message.textContent = 'Please complete your Canadian shipping address to calculate GST/HST.';
-      $('shippingAddressLine1')?.focus();
+    if (method === 'shipping') {
+      window.location.assign('shipping-address.html');
       return;
     }
-
     const button = $('checkoutButton');
     const message = $('checkoutMessage');
     button.disabled = true;
     button.textContent = 'Preparing secure checkout…';
     if (message) message.textContent = 'Checking stock and creating your Square checkout page.';
-
     try {
       const { data, error } = await supabase.functions.invoke('square-checkout', {
         body: {
-          items: cart.map(item => ({
-            id: item.id,
-            quantity: item.quantity,
-            size: item.size,
-            colour: item.colour
-          })),
-          fulfillmentMethod: getFulfillmentMethod(),
-          shippingAddress: getFulfillmentMethod() === 'shipping' ? {
-            addressLine1: getShippingAddress().addressLine1,
-            addressLine2: getShippingAddress().addressLine2,
-            city: getShippingAddress().city,
-            province: getShippingAddress().province,
-            postalCode: getShippingAddress().postalCode,
-            country: 'CA'
-          } : null,
+          items: cart.map(item => ({ id:item.id, quantity:item.quantity, size:item.size, colour:item.colour })),
+          fulfillmentMethod: 'pickup',
+          shippingAddress: null,
           welcomeCode: (localStorage.getItem('myraWelcomeCoupon') || '')
         }
       });
-
       if (error || !data?.checkoutUrl) {
         let detail = data?.error || error?.message || 'We could not start checkout.';
         if (error?.context && typeof error.context.json === 'function') {
-          try {
-            const body = await error.context.json();
-            detail = body?.error || detail;
-          } catch {}
+          try { const body = await error.context.json(); detail = body?.error || detail; } catch {}
         }
         throw new Error(detail);
       }
-
       if (message) message.textContent = 'Opening Square’s secure checkout…';
       window.location.assign(data.checkoutUrl);
     } catch (error) {

@@ -40,44 +40,23 @@
 <div class="cart-summary-line"><span id="cartShippingLabel">Shipping</span><strong id="cartShipping">$12.00 CAD</strong></div>
 <p id="shippingProgress" class="shipping-progress" aria-live="polite"></p>
 <div class="cart-summary-line" id="cartTaxRow" hidden><span id="cartTaxLabel">GST/HST</span><strong id="cartTax">Enter shipping address</strong></div>
-<p id="cartTaxNote" class="cart-help" aria-live="polite">Enter your Canadian shipping address below to calculate GST/HST. Brampton pickup uses Ontario HST at 13%.</p>
-<div class="cart-summary-line grand"><span id="cartGrandTotalLabel">Total before GST/HST</span><strong id="cartGrandTotal">$0.00 CAD</strong></div>
-<p class="cart-help">Canada-wide shipping is $12.00 CAD on orders under $120 and FREE on merchandise orders of $120 or more. Free pickup is available in Brampton. GST/HST is calculated from the shipping address entered above; Brampton pickup uses Ontario HST at 13%. Separate provincial sales taxes (PST/QST), where applicable, are not included.</p>
+<p id="cartTaxNote" class="cart-help" aria-live="polite">Choose shipping to enter your address on the next page. Brampton pickup uses Ontario HST at 13%.</p>
+<div class="cart-summary-line grand"><span id="cartGrandTotalLabel">Total before tax</span><strong id="cartGrandTotal">$0.00 CAD</strong></div>
+<p class="cart-help">Choose your delivery method below. Shipping is $12.00 CAD on orders under $120 and FREE on merchandise orders of $120 or more. Free Brampton pickup is available. Applicable taxes are confirmed before payment.</p>
 <div class="checkout-method"><div class="eyebrow">HOW WOULD YOU LIKE TO RECEIVE YOUR ORDER?</div>
 <div class="fulfilment-options" id="cartFulfilmentOptions">
-<label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>$12.00 CAD under $120 · FREE on orders $120+. Enter your shipping address below to calculate GST/HST before payment.</small></span></label>
+<label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>$12.00 CAD under $120 · FREE on orders $120+. Enter your delivery address on the next page.</small></span></label>
 <label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>FREE PICK UP · BRAMPTON</strong><small>Free local pickup. Collection details will be confirmed after your order.</small></span></label>
 </div></div>
-<div class="checkout-method shipping-address-wrap" id="shippingAddressWrap">
-<div class="eyebrow">SHIPPING ADDRESS</div>
-<p class="cart-help">Enter the address where your order will be delivered. GST/HST will be calculated from this address and shown in your total before you continue to payment.</p>
-<div class="address-autocomplete-field">
-<label class="address-autocomplete-label" for="geoapifyAddressInput">FIND YOUR ADDRESS</label>
-<div id="geoapifyAddressAutocomplete" class="geoapify-address-autocomplete"></div>
-<p id="geoapifyAddressStatus" class="cart-help address-autocomplete-status" role="status" aria-live="polite">Start typing your house number and street, then choose the matching address. You can also fill in the fields manually below.</p>
-</div>
-<div class="shipping-address-grid">
-<div class="address-field full"><label for="shippingAddressLine1">STREET ADDRESS</label><input id="shippingAddressLine1" type="text" maxlength="100" autocomplete="shipping address-line1" placeholder="Street address" required></div>
-<div class="address-field full"><label for="shippingAddressLine2">APARTMENT, UNIT OR SUITE (OPTIONAL)</label><input id="shippingAddressLine2" type="text" maxlength="100" autocomplete="shipping address-line2" placeholder="Apartment, unit or suite"></div>
-<div class="address-field"><label for="shippingCity">CITY</label><input id="shippingCity" type="text" maxlength="70" autocomplete="shipping address-level2" placeholder="City" required></div>
-<div class="address-field"><label for="shippingProvince">PROVINCE</label><select id="shippingProvince" autocomplete="shipping address-level1" required>
-<option value="">Choose province</option>
-<option value="AB">Alberta</option><option value="BC">British Columbia</option><option value="MB">Manitoba</option><option value="NB">New Brunswick</option>
-<option value="NL">Newfoundland and Labrador</option><option value="NS">Nova Scotia</option><option value="ON">Ontario</option><option value="PE">Prince Edward Island</option>
-<option value="QC">Quebec</option><option value="SK">Saskatchewan</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option><option value="YT">Yukon</option>
-</select></div>
-<div class="address-field"><label for="shippingPostalCode">POSTAL CODE</label><input id="shippingPostalCode" type="text" maxlength="7" autocomplete="shipping postal-code" autocapitalize="characters" placeholder="A1A 1A1" pattern="[A-Za-z][0-9][A-Za-z][ -]?[0-9][A-Za-z][0-9]" required></div>
-</div>
-<p class="cart-help">Your address will be pre-filled on Square’s secure payment page. Please return here to correct it before payment if anything needs changing.</p>
-</div>
-<button id="checkoutButton" class="checkout-button" type="button" disabled>Continue to secure checkout</button>
+<p id="fulfillmentHelp" class="cart-help" aria-live="polite">Choose shipping to enter your delivery address on the next page, or choose free Brampton pickup to continue directly to secure payment.</p>
+
+<button id="checkoutButton" class="checkout-button" type="button" disabled>Continue</button>
 <p id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></p>
 </div>
 <a class="continue-link" href="index.html#new">Continue shopping</a>
 </section>
 </main>
 <footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a> &nbsp;·&nbsp; <a href="https://wa.me/14379889437" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp; <a href="help.html">Shipping &amp; FAQs</a></p></footer>
-<script type="module" src="./store.js?v=20261222-address-tax-3"></script>
-<script type="module" src="./address-autocomplete.js?v=20261222-geoapify-1"></script>
+<script type="module" src="./store.js?v=20261222-checkout-choice-1"></script>
 </body>
 </html>
