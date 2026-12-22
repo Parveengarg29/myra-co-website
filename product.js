@@ -410,7 +410,7 @@ document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
 });
 $('mobileAddProductButton')?.addEventListener('click', () => {
   if (productIsInBag()) {
-    window.location.href = 'index.html#cart';
+    window.location.href = 'cart.html';
     return;
   }
   if ($('addFeedback')) $('addFeedback').textContent = '';
