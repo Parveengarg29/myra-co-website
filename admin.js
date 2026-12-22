@@ -249,6 +249,7 @@ async function loadProducts() {
     return;
   }
   productCache = data || [];
+  void loadRestockRequests();
   if (!productCache.length) {
     $('productList').innerHTML = '<p class="message">No products yet. Add your first product above.</p>';
     return;
