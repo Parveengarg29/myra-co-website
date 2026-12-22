@@ -26,7 +26,7 @@ function setSignedIn(user) {
     supabase.auth.signOut();
     message($('loginMessage'), 'This account is not authorised for store administration.', true);
   }
-  if (allowed) { void loadProducts(); void loadReviews(); void loadOrders(); void loadWelcomeSignups(); }
+  if (allowed) { void loadProducts(); void loadReviews(); void loadOrders(); void loadWelcomeSignups(); void loadRestockRequests(); }
 }
 supabase.auth.getSession().then(({ data }) => setSignedIn(data.session?.user || null));
 supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session?.user || null));
@@ -140,13 +140,33 @@ async function loadWelcomeSignups() {
   }).join('');
 }
 
+async function loadRestockRequests() {
+  const list = $('restockRequestList');
+  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  list.innerHTML = '<p class="message">Loading restock requests…</p>';
+  try {
+    const {data,error} = await supabase.from('restock_requests')
+      .select('id,product_id,email,size,status,created_at,notified_at')
+      .order('created_at',{ascending:false}).limit(150);
+    if (error) throw error;
+    if (!data || !data.length) { list.innerHTML = '<p class="message">No restock requests yet.</p>'; return; }
+    list.innerHTML = data.map(item => {
+      const product = productCache.find(p => Number(p.id) === Number(item.product_id));
+      const state = item.status === 'notified' ? 'Email sent' : item.status === 'cancelled' ? 'Cancelled' : 'Waiting';
+      return '<article class="product-row"><div class="thumb" style="display:grid;place-items:center">↗</div><div><h3>' + escapeHtml(product?.name || ('Product #' + item.product_id)) + '</h3><p>' + escapeHtml(item.email) + (item.size ? ' · Size ' + escapeHtml(item.size) : '') + '</p><p class="status">' + state + ' · ' + escapeHtml(new Date(item.created_at).toLocaleString()) + '</p></div></article>';
+    }).join('');
+  } catch (error) {
+    list.innerHTML = '<p class="message error">Could not load restock requests: ' + escapeHtml(error?.message || 'Please refresh.') + '</p>';
+  }
+}
+
 async function loadReviews() {
   const list = $('reviewModerationList');
   if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
   list.innerHTML = '<p class="message">Loading reviews…</p>';
   try {
     const { data, error } = await supabase.from('product_reviews')
-      .select('id,product_id,reviewer_name,rating,review_title,review_text,created_at,is_approved,is_verified_purchase')
+      .select('id,product_id,reviewer_name,rating,review_title,review_text,photo_url,created_at,is_approved,is_verified_purchase')
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) throw error;
@@ -161,6 +181,7 @@ async function loadReviews() {
         '<div class="thumb" style="display:grid;place-items:center;font-size:18px;color:#a47b5c">' + '★'.repeat(Number(review.rating)) + '</div>' +
         '<div><h3>' + escapeHtml(review.review_title || (product?.name || 'Product review')) + '</h3>' +
         '<p>' + escapeHtml(review.review_text) + '</p>' +
+        (safeUrl(review.photo_url) ? '<p><a href="' + escapeHtml(safeUrl(review.photo_url)) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(safeUrl(review.photo_url)) + '" alt="Customer review photo" style="max-width:140px;max-height:140px;object-fit:cover"></a></p>' : '') +
         '<p class="status">' + escapeHtml(review.reviewer_name) + ' · ' + escapeHtml(product?.name || ('Product #' + review.product_id)) + ' · ' + status +
         (review.is_verified_purchase ? ' · Verified purchase' : ' · Not purchase-verified') + ' · ' + escapeHtml(new Date(review.created_at).toLocaleString()) + '</p></div>' +
         '<div class="actions">' +
@@ -221,7 +242,7 @@ async function loadOrders() {
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at')
+    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .order('created_at', { ascending: false });
   if (error) {
     $('productList').textContent = error.message;
@@ -236,7 +257,7 @@ async function loadProducts() {
     const image = safeUrl(p.image_url);
     return '<article class="product-row">' +
       (image ? '<img class="thumb" src="' + escapeHtml(image) + '" alt="">' : '<div class="thumb"></div>') +
-      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · $' + Number(p.price || 0).toFixed(2) + ' · Stock: ' + Number(p.stock || 0) + '</p><p class="status">Product ID: #' + p.id + ' · ' + (p.gallery_images?.length || 0) + ' extra photos · ' + (p.is_active ? 'Visible' : 'Hidden') + '</p></div>' +
+      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · $' + Number(p.price || 0).toFixed(2) + ' · Stock: ' + Number(p.stock || 0) + '</p><p class="status">Product ID: #' + p.id + ' · ' + (p.gallery_images?.length || 0) + ' extra photos · ' + (p.is_active ? 'Visible' : 'Hidden') + (p.is_best_seller ? ' · Best seller' : '') + '</p></div>' +
       '<div class="actions"><button class="button secondary" type="button" data-edit="' + p.id + '">Edit</button><button class="button danger" type="button" data-delete="' + p.id + '">Delete</button></div>' +
       '</article>';
   }).join('');
@@ -277,6 +298,12 @@ $('productForm').addEventListener('submit', async (event) => {
     const product = {
       name: $('name').value.trim(),
       description: $('description').value.trim() || null,
+      material: $('material').value.trim() || null,
+      fit: $('fit').value.trim() || null,
+      measurements: $('measurements').value.trim() || null,
+      model_size: $('modelSize').value.trim() || null,
+      care_instructions: $('careInstructions').value.trim() || null,
+      is_best_seller: $('bestSeller').checked,
       price: Number($('price').value),
       category: $('category').value,
       sizes: $('sizes').value.trim() || null,
@@ -297,7 +324,17 @@ $('productForm').addEventListener('submit', async (event) => {
     if (result.error) throw result.error;
     resetForm();
     message($('productMessage'), 'Product saved successfully.');
+    if (existing && Number(existing.stock) < 1 && Number(product.stock) > 0) {
+      const notification = await supabase.functions.invoke('restock-alert', { body:{productId:Number(existing.id)} });
+      if (notification.error || notification.data?.error) {
+        message($('productMessage'), 'Product saved. Restock emails could not be sent automatically; please check the restock function.', true);
+      } else {
+        const sent = Number(notification.data?.sent || 0);
+        if (sent) message($('productMessage'), 'Product saved. Restock email sent to ' + sent + ' customer' + (sent === 1 ? '' : 's') + '.');
+      }
+    }
     await loadProducts();
+    await loadRestockRequests();
   } catch (error) {
     message($('productMessage'), error.message || 'Unable to save this product.', true);
   } finally {
@@ -310,6 +347,7 @@ function resetForm() {
   $('productId').value = '';
   $('stock').value = '0';
   $('active').value = 'true';
+  $('bestSeller').checked = false;
   $('galleryPhotos').value = '';
   $('pairsWithIds').value = '';
   $('formTitle').textContent = 'Add a product';
@@ -327,6 +365,12 @@ function beginEdit(id) {
   $('sizes').value = p.sizes || '';
   $('colours').value = p.colours || '';
   $('description').value = p.description || '';
+  $('material').value = p.material || '';
+  $('fit').value = p.fit || '';
+  $('measurements').value = p.measurements || '';
+  $('modelSize').value = p.model_size || '';
+  $('careInstructions').value = p.care_instructions || '';
+  $('bestSeller').checked = Boolean(p.is_best_seller);
   $('active').value = String(p.is_active !== false);
   $('photo').value = '';
   $('galleryPhotos').value = '';
@@ -354,6 +398,7 @@ $('cancelEdit').addEventListener('click', resetForm);
 $('refreshProducts').addEventListener('click', loadProducts);
 
 $('refreshWelcomeSignups')?.addEventListener('click', loadWelcomeSignups);
+$('refreshRestockRequests')?.addEventListener('click', loadRestockRequests);
 
 $('reviewModerationList')?.addEventListener('click', async event => {
   const approve = event.target.closest('[data-review-approve]');
