@@ -121,7 +121,7 @@ async function loadProduct() {
     return;
   }
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,is_active')
+    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active')
     .eq('id', Number(id)).eq('is_active', true).maybeSingle();
   if (error || !data) {
     $('productPageMessage').textContent = 'This product is unavailable. Please return to the collection.';
@@ -136,10 +136,25 @@ async function loadProduct() {
   $('productName').textContent = product.name || 'Untitled product';
   $('productPrice').textContent = money(product.price);
   $('productDescription').textContent = product.description || '';
-  const image = safeImageUrl(product.image_url);
-  $('productGallery').innerHTML = image
-    ? '<img class="main-photo" src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '">'
+  const galleryImages = [...new Set([product.image_url, ...(Array.isArray(product.gallery_images) ? product.gallery_images : [])].map(safeImageUrl).filter(Boolean))];
+  const mainImage = galleryImages[0] || '';
+  $('productGallery').innerHTML = mainImage
+    ? '<div class="gallery-main-wrap"><img id="activeProductImage" class="main-photo" src="' + escapeHtml(mainImage) + '" alt="' + escapeHtml(product.name) + '"></div>' +
+      (galleryImages.length > 1 ? '<div class="gallery-thumbnails">' + galleryImages.map((url,index) =>
+        '<button type="button" class="gallery-thumb' + (index === 0 ? ' active' : '') + '" data-gallery-index="' + index + '" aria-label="View product photo ' + (index+1) + '"><img src="' + escapeHtml(url) + '" alt=""></button>'
+      ).join('') + '</div>' : '')
     : '<div class="placeholder">MYRA &amp; CO.</div>';
+
+  $('productGallery').querySelectorAll('[data-gallery-index]').forEach(button => {
+    button.addEventListener('click', () => {
+      const image = galleryImages[Number(button.dataset.galleryIndex)];
+      $('activeProductImage').src = image;
+      $('productGallery').querySelectorAll('.gallery-thumb').forEach(item => item.classList.toggle('active', item === button));
+    });
+  });
+
+  loadProductReviews(product.id);
+  loadRelatedProducts(product);
   $('stockMessage').textContent = Number(product.stock) > 0
     ? Number(product.stock) + ' available'
     : 'Currently out of stock';
@@ -163,7 +178,129 @@ async function loadProduct() {
   setFulfilment(currentFulfilment());
   setQuantity(1);
   $('addProductButton').disabled = Number(product.stock) < 1;
+  updateProductWishlistButton();
 }
+const WISHLIST_KEY = 'myraCoWishlist';
+
+function getWishlist() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
+    return Array.isArray(ids) ? ids.map(Number).filter(Number.isSafeInteger) : [];
+  } catch { return []; }
+}
+function updateProductWishlistButton() {
+  const button = $('productWishlist');
+  if (!button || !product) return;
+  const saved = getWishlist().includes(Number(product.id));
+  button.classList.toggle('saved', saved);
+  button.setAttribute('aria-pressed', String(saved));
+  button.textContent = saved ? '♥' : '♡';
+  button.setAttribute('aria-label', saved ? 'Remove from favourites' : 'Save to favourites');
+}
+$('productWishlist')?.addEventListener('click', () => {
+  if (!product) return;
+  const ids = getWishlist();
+  const id = Number(product.id);
+  const next = ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id];
+  try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(next)); } catch {}
+  updateProductWishlistButton();
+});
+
+async function loadRelatedProducts(currentProduct) {
+  const section = $('completeTheLook');
+  const grid = $('relatedProducts');
+  if (!section || !grid) return;
+  let related = [];
+  const ids = Array.isArray(currentProduct.related_product_ids)
+    ? currentProduct.related_product_ids.map(Number).filter(id => Number.isSafeInteger(id) && id !== Number(currentProduct.id))
+    : [];
+
+  if (ids.length) {
+    const { data } = await supabase.from('products')
+      .select('id,name,price,category,image_url')
+      .in('id', ids).eq('is_active', true).gt('stock', 0);
+    const byId = new Map((data || []).map(item => [Number(item.id), item]));
+    related = ids.map(id => byId.get(id)).filter(Boolean);
+  } else if (currentProduct.category) {
+    const { data } = await supabase.from('products')
+      .select('id,name,price,category,image_url')
+      .eq('category', currentProduct.category).eq('is_active', true).gt('stock', 0)
+      .neq('id', Number(currentProduct.id)).order('created_at', { ascending: false }).limit(4);
+    related = data || [];
+  }
+  if (!related.length) return;
+  grid.innerHTML = related.map(item => {
+    const image = safeImageUrl(item.image_url);
+    return '<a class="related-card" href="product.html?id=' + encodeURIComponent(item.id) + '">' +
+      '<div class="related-photo">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy">' : '<div class="placeholder">MYRA &amp; CO.</div>') + '</div>' +
+      '<div class="related-info"><small>' + escapeHtml(item.category || 'Collection') + '</small><strong>' + escapeHtml(item.name) + '</strong><span>' + money(item.price) + '</span></div></a>';
+  }).join('');
+  section.hidden = false;
+}
+
+async function loadProductReviews(productId) {
+  const list = $('reviewList');
+  const summary = $('reviewSummary');
+  if (!list || !summary) return;
+  const { data, error } = await supabase.from('product_reviews')
+    .select('reviewer_name,rating,review_title,review_text,created_at,is_verified_purchase')
+    .eq('product_id', Number(productId)).eq('is_approved', true)
+    .order('created_at', { ascending: false }).limit(30);
+  if (error) {
+    list.innerHTML = '<p class="empty-reviews">Reviews are temporarily unavailable.</p>';
+    summary.textContent = 'Customer feedback';
+    return;
+  }
+  const reviews = data || [];
+  if (!reviews.length) {
+    summary.textContent = 'No reviews yet · Be the first to share your experience.';
+    list.innerHTML = '<p class="empty-reviews">There are no published reviews yet. Your feedback can help another customer.</p>';
+    return;
+  }
+  const average = reviews.reduce((sum,item) => sum + Number(item.rating),0) / reviews.length;
+  summary.innerHTML = '<span class="rating-stars">' + '★'.repeat(Math.round(average)) + '☆'.repeat(5-Math.round(average)) + '</span> ' + average.toFixed(1) + ' out of 5 · ' + reviews.length + (reviews.length === 1 ? ' review' : ' reviews');
+  list.innerHTML = reviews.map(item => {
+    const date = new Date(item.created_at).toLocaleDateString();
+    return '<article class="review-card"><div class="rating-stars">' + '★'.repeat(Number(item.rating)) + '☆'.repeat(5-Number(item.rating)) + '</div>' +
+      (item.review_title ? '<h3>' + escapeHtml(item.review_title) + '</h3>' : '') +
+      '<p>' + escapeHtml(item.review_text) + '</p>' +
+      '<div class="review-meta">' + escapeHtml(item.reviewer_name) + ' · ' + escapeHtml(date) + (item.is_verified_purchase ? ' · Verified purchase' : '') + '</div></article>';
+  }).join('');
+}
+
+$('reviewForm')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!product) return;
+  const button = $('submitReview');
+  const output = $('reviewMessage');
+  button.disabled = true;
+  output.textContent = 'Submitting your review…';
+  try {
+    const { data, error } = await supabase.functions.invoke('submit-product-review', {
+      body: {
+        productId: product.id,
+        reviewerName: $('reviewerName').value.trim(),
+        rating: Number($('reviewRating').value),
+        reviewTitle: $('reviewTitle').value.trim(),
+        reviewText: $('reviewText').value.trim()
+      }
+    });
+    if (error || !data?.success) {
+      let detail = data?.error || error?.message || 'We could not submit your review.';
+      if (error?.context && typeof error.context.json === 'function') {
+        try { const body = await error.context.json(); detail = body?.error || detail; } catch {}
+      }
+      throw new Error(detail);
+    }
+    $('reviewForm').reset();
+    output.textContent = data.message || 'Thank you. Your review is awaiting approval.';
+  } catch (error) {
+    output.textContent = error.message || 'We could not submit your review.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
 $('quantityMinus')?.addEventListener('click', () => setQuantity(quantity - 1));
 $('quantityPlus')?.addEventListener('click', () => setQuantity(quantity + 1));
 document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
