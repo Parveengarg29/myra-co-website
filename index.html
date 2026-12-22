@@ -26,6 +26,7 @@
 .empty-state{grid-column:1/-1;text-align:center;background:var(--cream);padding:45px 22px}.empty-state h3{font:30px Georgia,serif;margin:12px}.empty-state p{font-size:13px;color:var(--muted);line-height:1.8}
 .note{background:var(--cream);text-align:center;padding:65px 24px}.note h2{font:normal 34px Georgia,serif;margin:12px}.note p{font-size:13px;color:var(--muted);line-height:1.8;max-width:540px;margin:12px auto}
 .footer{background:#38291f;color:#f8f2eb;padding:40px 24px;text-align:center}.footer .logo{font-size:23px}.footer p{font-size:11px;color:#d8c8b9;line-height:1.8}.footer a{text-decoration:underline;text-underline-offset:3px}.copyright{font-size:10px!important;margin-top:28px!important;color:#bba99a!important}
+.product-actions{padding:0 14px}.add-to-bag{width:100%;margin-top:14px;border:1px solid var(--brown);background:var(--brown);color:#fff;padding:12px 14px;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;cursor:pointer}.variant-selects{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.variant-selects select{min-width:0;padding:9px 7px;border:1px solid var(--line);background:#fff;color:var(--brown);font-size:11px}.cart-shell{max-width:760px;margin:0 auto;background:var(--cream);padding:26px}.cart-row{display:grid;grid-template-columns:68px 1fr auto;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid var(--line)}.cart-thumb{width:68px;height:78px;object-fit:cover;background:#eee}.cart-row h3{font:18px Georgia,serif;margin:0 0 5px}.cart-row p{font-size:11px;color:var(--muted);margin:4px 0}.qty-controls{display:flex;align-items:center;gap:9px}.qty-controls button,.remove-item{background:transparent;border:1px solid var(--line);color:var(--brown);padding:6px 9px;cursor:pointer}.cart-total{display:flex;justify-content:space-between;align-items:center;font:22px Georgia,serif;margin:22px 0 8px}.cart-help{font-size:12px;color:var(--muted);line-height:1.6}.checkout-method{margin-top:18px;max-width:340px}.checkout-message{font-size:13px;color:var(--muted);line-height:1.6;margin-top:12px;min-height:22px}.checkout-button{display:block;width:100%;max-width:360px;margin:18px auto 0;background:var(--brown);color:#fff;border:1px solid var(--brown);padding:16px 20px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer}.checkout-button:disabled{opacity:.5;cursor:wait}.cart-empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:13px}.cart-badge{display:inline-block;min-width:20px;padding:3px 6px;border-radius:20px;background:var(--brown);color:#fff;text-align:center;font-size:10px;margin-left:4px}
 @media(max-width:700px){.nav{padding:15px;flex-wrap:wrap}.links{order:3;width:100%;justify-content:center;gap:15px;font-size:10px}.navright{font-size:11px}.hero{grid-template-columns:1fr}.hero-copy{padding:65px 25px}.hero-image{min-height:360px}.categories{grid-template-columns:1fr}.category,.category img{min-height:300px;height:300px}.products{grid-template-columns:1fr 1fr;gap:12px}.product-photo{height:220px}.section{padding:55px 15px}.section-head h2{font-size:30px}.product-info h3{font-size:16px}.announcement{font-size:9px}}
 @media(max-width:420px){.products{grid-template-columns:1fr}.product-photo{height:300px}}
 </style>
@@ -35,7 +36,7 @@
 <header class="header"><nav class="nav">
 <a class="logo" href="#top">MYRA &amp; CO.<small>CLOTHING · JEWELLERY</small></a>
 <div class="links"><a href="#top">Home</a><a href="#categories">Shop</a><a href="#new">New arrivals</a><a href="#about">Our story</a></div>
-<a class="navright" href="mailto:myra.thread@gmail.com">CONTACT</a>
+<div class="navright"><a href="#cart">BAG <span id="cartCount" class="cart-badge">0</span></a> &nbsp; · &nbsp; <a href="mailto:myra.thread@gmail.com">CONTACT</a></div>
 </nav></header>
 <main id="top">
 <section class="hero"><div class="hero-copy"><span class="eyebrow">Thoughtfully selected · Beautifully styled</span><h1>Elegance in every detail.</h1><p>Discover clothing and jewellery chosen to bring a little more beauty to your everyday wardrobe.</p><a class="btn" href="#categories">Explore the collection</a></div><div class="hero-image" role="img" aria-label="Neutral-toned fashion editorial"></div></section>
@@ -54,6 +55,17 @@
 </div>
 <p id="catalogueStatus" class="section-head" role="status" aria-live="polite">Loading the collection…</p>
 <div id="productGrid" class="products" aria-live="polite"></div>
+</section>
+<section class="section" id="cart">
+<div class="section-head"><span class="eyebrow">Your selected pieces</span><h2>Your bag</h2><p>Review your selections before secure Square checkout.</p></div>
+<div class="cart-shell">
+<div id="cartItems"><div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div></div>
+<div class="cart-total"><span>Subtotal</span><strong id="cartSubtotal">$0.00 CAD</strong></div>
+<p class="cart-help">Taxes, if applicable, are calculated by Square at checkout. For now, online checkout is set to local pickup in Brampton. Canada-wide shipping will be enabled after the shipping fee is configured.</p>
+<div class="checkout-method field"><label for="fulfillmentMethod">How would you like to receive your order?</label><select id="fulfillmentMethod"><option value="pickup">Local pickup · Brampton</option></select></div>
+<button id="checkoutButton" class="checkout-button" type="button" disabled>Continue to secure checkout</button>
+<p id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></p>
+</div>
 </section>
 <section class="note" id="about"><span class="eyebrow">A note from us</span><h2>Made for your everyday moments.</h2><p>MYRA &amp; CO. brings together women's clothing and jewellery with an eye for timeless details, versatile styling and pieces that feel special.</p><a class="btn" href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Follow our journey</a></section>
 </main>
