@@ -5,6 +5,7 @@ const grid = $('productGrid');
 const status = $('catalogueStatus');
 const CART_KEY = 'myraCoCart';
 const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
+const WISHLIST_KEY = 'myraCoWishlist';
 const pageParams = new URLSearchParams(window.location.search);
 const requestedCategory = pageParams.get('category') || 'all';
 let selectedCategory = ['all','new','clothing','co-ord','cardigan','jewellery','sale'].includes(requestedCategory) ? requestedCategory : 'all';
@@ -89,6 +90,56 @@ function saveCart() {
   renderCart();
 }
 
+function readWishlist() {
+  try {
+    const value = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
+    return Array.isArray(value) ? [...new Set(value.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))] : [];
+  } catch { return []; }
+}
+
+function saveWishlist(ids) {
+  const unique = [...new Set(ids.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
+  try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(unique)); } catch (error) { console.warn('Wishlist could not be saved:', error); }
+  renderWishlist();
+  renderProducts();
+  window.dispatchEvent(new Event('myraWishlistUpdated'));
+}
+
+function toggleWishlist(id) {
+  const ids = readWishlist();
+  const next = ids.includes(Number(id)) ? ids.filter(value => value !== Number(id)) : [...ids, Number(id)];
+  saveWishlist(next);
+}
+
+function renderWishlist() {
+  const section = $('saved');
+  const grid = $('savedProductsGrid');
+  const count = $('wishlistCount');
+  if (!section || !grid) return;
+  const ids = readWishlist();
+  if (count) count.textContent = String(ids.length);
+  if (!ids.length) {
+    section.hidden = true;
+    grid.innerHTML = '';
+    return;
+  }
+  const savedProducts = ids.map(id => allProducts.find(product => Number(product.id) === id)).filter(Boolean);
+  section.hidden = false;
+  if (!savedProducts.length) {
+    grid.innerHTML = '<div class="saved-empty">Your saved pieces will appear here when the collection loads.</div>';
+    return;
+  }
+  grid.innerHTML = savedProducts.map(product => {
+    const image = safeImageUrl(product.image_url);
+    return '<article class="product-card">' +
+      '<button class="wishlist-card-button saved" type="button" data-wishlist-id="' + product.id + '" aria-label="Remove from favourites" aria-pressed="true">♥</button>' +
+      '<a class="product-card-link" href="product.html?id=' + encodeURIComponent(product.id) + '">' +
+      '<div class="product-photo">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '" loading="lazy">' : '<div class="image-placeholder">MYRA &amp; CO.</div>') + '</div>' +
+      '<div class="product-info"><div class="product-category">' + escapeHtml(product.category || 'Collection') + '</div><h3>' + escapeHtml(product.name || '') + '</h3><div class="product-price">' + money(product.price) + '</div></div>' +
+      '<span class="view-product">VIEW PRODUCT →</span></a></article>';
+  }).join('');
+}
+
 function renderProducts() {
   if (!grid) return;
 
@@ -133,7 +184,9 @@ function renderProducts() {
     const price = Number(product.price);
     const detailUrl = 'product.html?id=' + encodeURIComponent(product.id);
 
+    const isSaved = readWishlist().includes(Number(product.id));
     return '<article class="product-card">' +
+      '<button class="wishlist-card-button' + (isSaved ? ' saved' : '') + '" type="button" data-wishlist-id="' + product.id + '" aria-label="' + (isSaved ? 'Remove from favourites' : 'Save to favourites') + '" aria-pressed="' + isSaved + '">' + (isSaved ? '♥' : '♡') + '</button>' +
       '<a class="product-card-link" href="' + detailUrl + '">' +
       '<div class="product-photo">' + imageMarkup + '</div>' +
       '<div class="product-info"><div class="product-category">' + escapeHtml(product.category || 'Collection') + '</div>' +
@@ -222,7 +275,7 @@ async function loadProducts() {
   status.textContent = 'Loading the collection…';
   const { data, error } = await supabase
     .from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,is_active,created_at')
+    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at')
     .eq('is_active', true)
     .gt('stock', 0)
     .order('created_at', { ascending: false });
@@ -239,6 +292,7 @@ async function loadProducts() {
     ? allProducts.length + ' pieces in the collection' + (currentSearch ? ' · Search: “' + currentSearch + '”' : '')
     : 'We are preparing the first pieces for our online collection.';
   renderProducts();
+  renderWishlist();
 }
 
 function openDrawer(focusSearch = false) {
@@ -268,7 +322,23 @@ function closeDrawer() {
 
 function chooseCategory(category) {
   selectedCategory = category || 'all';
-  document.querySelectorAll('[data-category-filter]').forEach(button => {
+  document.addEventListener('click', event => {
+  const heart = event.target.closest('[data-wishlist-id]');
+  if (heart) {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleWishlist(heart.dataset.wishlistId);
+  }
+});
+
+window.addEventListener('storage', event => {
+  if (event.key === WISHLIST_KEY) {
+    renderWishlist();
+    renderProducts();
+  }
+});
+
+document.querySelectorAll('[data-category-filter]').forEach(button => {
     button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory);
   });
   renderProducts();
@@ -440,5 +510,7 @@ document.querySelectorAll('[data-category-filter]').forEach(button => {
   button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory || (selectedCategory === 'new' && button.dataset.categoryFilter === 'all'));
 });
 window.addEventListener('myraWelcomeUpdated', renderCart);
+window.addEventListener('myraWishlistUpdated', renderWishlist);
 renderCart();
+renderWishlist();
 loadProducts();
