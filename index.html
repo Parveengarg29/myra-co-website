@@ -170,11 +170,38 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* New storefront shopping tools */
+.shipping-progress{font-size:12px;color:#806c5d;line-height:1.6;margin:5px 0 8px}
+.featured-section{padding-top:38px;padding-bottom:34px}
+.featured-section .section-head{margin-bottom:24px}
+.product-card{position:relative}
+.product-badge{position:absolute;z-index:2;top:12px;left:12px;background:rgba(255,253,249,.95);padding:7px 9px;font-size:8px;letter-spacing:1px;text-transform:uppercase}
+.product-card-actions{padding:0 2px 12px}
+.quick-add-card{width:100%;min-height:42px;background:transparent;border:1px solid #4b3529;color:#4b3529;font-size:9px;letter-spacing:1.4px;cursor:pointer}
+.quick-add-card:hover{background:#4b3529;color:#fff}
+.quick-add-backdrop{position:fixed;inset:0;z-index:80;background:rgba(25,19,15,.52);display:grid;place-items:center;padding:18px}
+.quick-add-backdrop[hidden]{display:none}
+.quick-add-modal{position:relative;width:min(460px,100%);max-height:90vh;overflow:auto;background:#fffdf9;padding:30px 26px;box-shadow:0 22px 70px rgba(0,0,0,.2)}
+.quick-add-close{position:absolute;right:16px;top:12px;border:0;background:transparent;font-size:28px;color:#4b3529;cursor:pointer}
+.quick-add-eyebrow{font-size:9px;letter-spacing:1.7px;color:#806c5d}
+.quick-add-modal h2{font:28px Georgia,serif;margin:12px 35px 5px 0}
+.quick-add-price{font-size:15px;margin:8px 0 20px}
+.quick-add-options{display:grid;gap:14px}
+.quick-add-field{display:grid;gap:7px}
+.quick-add-field label{font-size:9px;letter-spacing:1.3px;color:#806c5d}
+.quick-add-field select{width:100%;min-height:46px;padding:10px;border:1px solid #e7ded4;background:#fff;color:#4b3529}
+.quick-add-size-help{font-size:11px;color:#806c5d}
+.quick-add-size-help a{text-decoration:underline;text-underline-offset:3px}
+.quick-add-submit{width:100%;min-height:52px;background:#4b3529;color:#fff;border:1px solid #4b3529;font-size:10px;letter-spacing:1.4px;cursor:pointer}
+.quick-add-message{font-size:12px;color:#806c5d;min-height:18px}
+@media(max-width:760px){.featured-section{padding-top:30px;padding-bottom:24px}.quick-add-modal{padding:27px 19px}.product-badge{top:7px;left:7px}.quick-add-card{min-height:44px}}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
 <body>
-<div class="announcement">A LITTLE ELEGANCE FOR EVERY DAY · CANADA-WIDE SHIPPING</div>
+<div class="announcement">A LITTLE ELEGANCE FOR EVERY DAY · FREE CANADA-WIDE SHIPPING ON ORDERS $100+</div>
 <header class="header"><nav class="nav">
 <div class="nav-left"><button id="menuOpen" class="menu-trigger" type="button" aria-controls="siteDrawer" aria-expanded="false"><span class="menu-lines" aria-hidden="true">☰</span><span>MENU</span></button></div>
 <a class="logo" href="#top">MYRA &amp; CO.<small>CLOTHING · JEWELLERY</small></a>
@@ -214,6 +241,14 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <a class="category" href="#new" data-category-jump="clothing"><img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=1000&q=85" alt="Neutral women's clothing" loading="lazy"><div class="cat-label"><strong>Clothing</strong><span>Explore clothing →</span></div></a>
 <a class="category" href="#new" data-category-jump="jewellery"><img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1000&q=85" alt="Gold jewellery" loading="lazy"><div class="cat-label"><strong>Jewellery</strong><span>Explore jewellery →</span></div></a>
 </div></section>
+<section class="section featured-section" id="new-arrivals">
+<div class="section-head"><span class="eyebrow">FRESH FINDS</span><h2>New arrivals</h2><p>The latest additions to the MYRA &amp; CO. collection.</p></div>
+<div id="newArrivalsGrid" class="products"></div>
+</section>
+<section class="section featured-section" id="best-sellers" hidden>
+<div class="section-head"><span class="eyebrow">LOVED BY YOU</span><h2>Best sellers</h2><p>Customer favourites, selected by MYRA &amp; CO.</p></div>
+<div id="bestSellerGrid" class="products"></div>
+</section>
 <section class="section" id="new"><div class="section-head"><span class="eyebrow">Just arrived</span><h2>Our collection</h2><p>Shop thoughtfully selected pieces from MYRA &amp; CO.</p></div>
 <div class="filter-row" aria-label="Filter products">
 <button class="filter active" data-category-filter="all" type="button">All pieces</button>
@@ -245,12 +280,12 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div id="cartItems"><div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div></div>
 <div class="cart-summary-line"><span>Subtotal</span><strong id="cartSubtotal">$0.00 CAD</strong></div>
 <div class="cart-summary-line" id="cartWelcomeDiscountRow" hidden><span>Welcome discount (10%)</span><strong id="cartWelcomeDiscount">−$0.00 CAD</strong></div>
-<div class="cart-summary-line"><span id="cartShippingLabel">Shipping</span><strong id="cartShipping">$12.00 CAD</strong></div>
+<div class="cart-summary-line"><span id="cartShippingLabel">Shipping</span><strong id="cartShipping">$12.00 CAD</strong></div><p id="shippingProgress" class="shipping-progress" aria-live="polite"></p>
 <div class="cart-summary-line grand"><span>Total before applicable taxes</span><strong id="cartGrandTotal">$12.00 CAD</strong></div>
-<p class="cart-help">Choose free local pickup in Brampton or Canada-wide shipping for a flat $12.00 CAD. For shipping, Square securely collects your delivery address at checkout and shows the shipping fee before payment.</p>
+<p class="cart-help">Canada-wide shipping is $12.00 CAD on orders under $100 and FREE on merchandise orders of $100 or more. Free pickup is available in Brampton. Square securely collects your delivery address at checkout.</p>
 <div class="checkout-method"><div class="eyebrow">HOW WOULD YOU LIKE TO RECEIVE YOUR ORDER?</div>
 <div class="fulfilment-options" id="cartFulfilmentOptions">
-<label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>Canada-wide delivery · $12.00 CAD flat fee. Enter your address securely at checkout.</small></span></label>
+<label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>$12.00 CAD under $100 · FREE on orders $100+. Enter your address securely at checkout.</small></span></label>
 <label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>FREE PICK UP · BRAMPTON</strong><small>Free local pickup. Collection details will be confirmed after your order.</small></span></label>
 </div></div>
 <button id="checkoutButton" class="checkout-button" type="button" disabled>Continue to secure checkout</button>
@@ -259,8 +294,20 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </section>
 <section class="note" id="about"><span class="eyebrow">A note from us</span><h2>Made for your everyday moments.</h2><p>MYRA &amp; CO. brings together women's clothing and jewellery with an eye for timeless details, versatile styling and pieces that feel special.</p><a class="btn" href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Follow our journey</a></section>
 </main>
-<footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a></p><p class="copyright">© 2026 MYRA &amp; CO. All rights reserved.</p></footer>
+<footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a> &nbsp;·&nbsp; <a href="https://wa.me/14379889437" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp; <a href="help.html">Shipping &amp; FAQs</a> &nbsp;·&nbsp; <a href="size-guide.html">Size guide</a></p><p class="copyright">© 2026 MYRA &amp; CO. All rights reserved.</p></footer>
 
+<div id="quickAddBackdrop" class="quick-add-backdrop" hidden>
+<section class="quick-add-modal" role="dialog" aria-modal="true" aria-labelledby="quickAddName">
+<button id="quickAddClose" class="quick-add-close" type="button" aria-label="Close quick add">×</button>
+<div class="quick-add-eyebrow">QUICK ADD</div>
+<h2 id="quickAddName">Add to your bag</h2>
+<p id="quickAddPrice" class="quick-add-price"></p>
+<div id="quickAddOptions" class="quick-add-options"></div>
+<p class="quick-add-size-help"><a href="size-guide.html">View Indian &amp; international size guide</a></p>
+<button id="quickAddSubmit" class="quick-add-submit" type="button">ADD TO BAG</button>
+<p id="quickAddMessage" class="quick-add-message" role="status" aria-live="polite"></p>
+</section>
+</div>
 <nav class="mobile-bottom-nav" aria-label="Quick navigation">
   <a href="#new"><span class="mobile-nav-icon" aria-hidden="true">⌕</span><span>SHOP</span></a>
   <a href="#saved" data-mobile-saved-link><span class="mobile-nav-icon" aria-hidden="true">♡</span><span>SAVED</span><b id="mobileSavedCount">0</b></a>
