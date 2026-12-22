@@ -82,6 +82,35 @@ $('testSquare')?.addEventListener('click', async () => {
   }
 });
 
+$('auditSquareCheckout')?.addEventListener('click', async () => {
+  const button = $('auditSquareCheckout');
+  const output = $('checkoutAuditMessage');
+  button.disabled = true;
+  message(output, 'Checking the latest pickup and shipping payment links in Square Sandbox…');
+  try {
+    const { data, error } = await supabase.functions.invoke('square-checkout-audit', { body: {} });
+    if (error) {
+      let detail = error.message || 'Checkout audit failed.';
+      if (error.context && typeof error.context.json === 'function') {
+        try {
+          const body = await error.context.json();
+          detail = body?.error || detail;
+        } catch {}
+      }
+      throw new Error(detail);
+    }
+    if (!data || !Array.isArray(data.checks)) throw new Error('The audit returned an unexpected response.');
+    const lines = data.checks.map(item =>
+      (item.ok ? '✓ ' : '✕ ') + (item.method === 'pickup' ? 'Brampton pickup' : 'Canada shipping') + ': ' + (item.message || 'No details returned.')
+    );
+    message(output, lines.join('  |  '), data.checks.some(item => !item.ok));
+  } catch (error) {
+    message(output, error.message || 'Unable to audit Square checkout.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
