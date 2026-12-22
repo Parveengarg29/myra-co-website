@@ -292,12 +292,13 @@ function renderCart() {
   const subtotalElement = $('cartSubtotal');
   const checkoutButton = $('checkoutButton');
 
-  if (!list || !countElement || !subtotalElement || !checkoutButton) return;
-
   const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
-  countElement.textContent = String(count);
+  if (countElement) countElement.textContent = String(count);
   const mobileBagCount = $('mobileBagCount');
   if (mobileBagCount) mobileBagCount.textContent = String(count);
+
+  // The cart summary lives on cart.html; other pages only need the bag count.
+  if (!list || !subtotalElement || !checkoutButton) return;
 
   const subtotal = cart.reduce(
     (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
