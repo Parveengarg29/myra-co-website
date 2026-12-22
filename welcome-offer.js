@@ -3,6 +3,7 @@ import { supabase } from './supabase-client.js';
 const $ = id => document.getElementById(id);
 const CODE_KEY = 'myraWelcomeCoupon';
 const SEEN_KEY = 'myraWelcomeSeen';
+const DELIVERY_KEY = 'myraWelcomeDeliveryMessage';
 const backdrop = $('welcomeBackdrop');
 const modal = $('welcomeModal');
 const formView = $('welcomeFormView');
@@ -36,10 +37,15 @@ function closeWelcome() {
   tab.hidden = Boolean(getSavedCode());
   if (previousFocus?.focus) previousFocus.focus();
 }
-function showSuccess(code) {
+function getSavedDeliveryMessage() {
+  try { return localStorage.getItem(DELIVERY_KEY) || ''; } catch { return ''; }
+}
+function showSuccess(code, deliveryMessage) {
   formView.hidden = true;
   successView.hidden = false;
   $('welcomeCode').textContent = code;
+  const status = $('welcomeDeliveryMessage');
+  if (status) status.textContent = deliveryMessage || getSavedDeliveryMessage() || 'Your unique welcome code is ready below.';
   tab.hidden = true;
 }
 $('welcomeClose')?.addEventListener('click', closeWelcome);
@@ -86,8 +92,10 @@ $('welcomeSignupForm')?.addEventListener('submit', async event => {
     try {
       localStorage.setItem(CODE_KEY, data.promoCode);
       localStorage.setItem(SEEN_KEY, 'true');
+      const deliveryMessage = data.message || (contact.includes('@') ? 'Your code is ready below.' : 'Your code is ready below. Text-message delivery is not set up yet.');
+      localStorage.setItem(DELIVERY_KEY, deliveryMessage);
     } catch {}
-    showSuccess(data.promoCode);
+    showSuccess(data.promoCode, data.message);
     window.dispatchEvent(new Event('myraWelcomeUpdated'));
   } catch (err) {
     errorBox.textContent = err.message || 'Please try again.';
