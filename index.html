@@ -108,7 +108,7 @@
 }
 
 </style>
-</head>
+<link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">\n</head>
 <body>
 <div class="announcement">A LITTLE ELEGANCE FOR EVERY DAY · CANADA-WIDE SHIPPING</div>
 <header class="header"><nav class="nav">
@@ -176,6 +176,7 @@
 <div class="cart-shell">
 <div id="cartItems"><div class="cart-empty">Your bag is empty. Add a piece from the collection above.</div></div>
 <div class="cart-summary-line"><span>Subtotal</span><strong id="cartSubtotal">$0.00 CAD</strong></div>
+<div class="cart-summary-line" id="cartWelcomeDiscountRow" hidden><span>Welcome discount (10%)</span><strong id="cartWelcomeDiscount">−$0.00 CAD</strong></div>
 <div class="cart-summary-line"><span id="cartShippingLabel">Shipping</span><strong id="cartShipping">$12.00 CAD</strong></div>
 <div class="cart-summary-line grand"><span>Total before applicable taxes</span><strong id="cartGrandTotal">$12.00 CAD</strong></div>
 <p class="cart-help">Choose free local pickup in Brampton or Canada-wide shipping for a flat $12.00 CAD. For shipping, Square securely collects your delivery address at checkout and shows the shipping fee before payment.</p>
@@ -191,5 +192,43 @@
 <section class="note" id="about"><span class="eyebrow">A note from us</span><h2>Made for your everyday moments.</h2><p>MYRA &amp; CO. brings together women's clothing and jewellery with an eye for timeless details, versatile styling and pieces that feel special.</p><a class="btn" href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Follow our journey</a></section>
 </main>
 <footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a></p><p class="copyright">© 2026 MYRA &amp; CO. All rights reserved.</p></footer>
-<script type="module" src="./store.js?v=20261222-8"></script>
+
+<div id="welcomeBackdrop" class="welcome-backdrop" hidden>
+  <section id="welcomeModal" class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-visual"><span>A little something special for your first order.</span></div>
+    <div class="welcome-content">
+      <button id="welcomeClose" class="welcome-close" type="button" aria-label="Close welcome offer">×</button>
+      <div id="welcomeFormView">
+        <div class="welcome-eyebrow">A welcome gift from MYRA &amp; CO.</div>
+        <h2 id="welcomeTitle" class="welcome-title">Your first order, with a little extra.</h2>
+        <div class="welcome-percent">10% OFF</div>
+        <p class="welcome-copy">Sign up with your email address or mobile number to unlock 10% off your first order.</p>
+        <form id="welcomeSignupForm">
+          <label class="welcome-eyebrow" for="welcomeContact">EMAIL OR MOBILE NUMBER</label>
+          <input id="welcomeContact" class="welcome-field" type="text" maxlength="254" autocomplete="email" placeholder="Enter email or phone number" required>
+          <label class="welcome-consent">
+            <input id="welcomeMarketingConsent" type="checkbox">
+            <span>Yes, I’d also like to receive occasional news and special offers from MYRA &amp; CO. by email or text. I can unsubscribe at any time. (Optional)</span>
+          </label>
+          <button id="welcomeSubmit" class="welcome-submit" type="submit">UNLOCK MY 10% DISCOUNT</button>
+          <p id="welcomeError" class="welcome-error" role="status" aria-live="polite"></p>
+          <p class="welcome-legal">Your contact is recorded to register this one-time offer. Marketing messages are optional. See our <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</p>
+        </form>
+      </div>
+      <div id="welcomeSuccessView" class="welcome-success" hidden>
+        <div class="welcome-eyebrow">Your welcome offer is ready</div>
+        <h3>Enjoy 10% off your first order.</h3>
+        <p class="welcome-copy">Your unique code is ready. It will be applied at checkout from this browser.</p>
+        <div id="welcomeCode" class="welcome-code"></div>
+        <button id="welcomeCopyCode" class="welcome-copy-button" type="button">COPY CODE</button>
+        <p id="welcomeCopyMessage" class="welcome-legal" role="status"></p>
+        <p class="welcome-legal">One welcome offer per contact. Discount applies to merchandise before applicable taxes; shipping is not discounted.</p>
+        <button id="welcomeDone" class="welcome-submit" type="button">CONTINUE SHOPPING</button>
+      </div>
+    </div>
+  </section>
+</div>
+<button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
+<script type="module" src="./welcome-offer.js?v=20261222-1"></script>
+<script type="module" src="./store.js?v=20261222-9"></script>
 </body></html>
