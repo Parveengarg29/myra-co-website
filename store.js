@@ -120,7 +120,8 @@ function productCardMarkup(product) {
     : '<div class="image-placeholder">MYRA &amp; CO.</div>';
   const isSaved = readWishlist().includes(Number(product.id));
   const isNew = product.created_at && (Date.now() - new Date(product.created_at).getTime()) < 45 * 24 * 60 * 60 * 1000;
-  const badge = product.is_best_seller ? 'BEST SELLER' : (isNew ? 'NEW ARRIVAL' : '');
+  const soldOut = Number(product.stock || 0) < 1;
+  const badge = soldOut ? 'SOLD OUT' : (product.is_best_seller ? 'BEST SELLER' : (isNew ? 'NEW ARRIVAL' : ''));
   return '<article class="product-card">' +
     (badge ? '<span class="product-badge">' + badge + '</span>' : '') +
     '<button class="wishlist-card-button' + (isSaved ? ' saved' : '') + '" type="button" data-wishlist-id="' + product.id + '" aria-label="' + (isSaved ? 'Remove from favourites' : 'Save to favourites') + '" aria-pressed="' + isSaved + '">' + (isSaved ? '♥' : '♡') + '</button>' +
@@ -130,7 +131,7 @@ function productCardMarkup(product) {
     '<h3>' + escapeHtml(product.name || 'Untitled product') + '</h3>' +
     (product.description ? '<p class="product-description">' + escapeHtml(product.description) + '</p>' : '') +
     '<div class="product-price">' + money(product.price) + '</div></div><span class="view-product">VIEW DETAILS →</span></a>' +
-    '<div class="product-card-actions"><button class="quick-add-card" type="button" data-quick-add="' + product.id + '">QUICK ADD</button></div></article>';
+    '<div class="product-card-actions"><button class="quick-add-card" type="button" data-quick-add="' + product.id + '"' + (soldOut ? ' disabled' : '') + '>' + (soldOut ? 'SOLD OUT' : 'QUICK ADD') + '</button></div></article>';
 }
 
 function openQuickAdd(id) {
@@ -347,7 +348,6 @@ async function loadProducts() {
     .from('products')
     .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .eq('is_active', true)
-    .gt('stock', 0)
     .order('created_at', { ascending: false });
 
   if (error) {
