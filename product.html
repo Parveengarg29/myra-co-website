@@ -57,7 +57,7 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 @media(max-width:760px){.nav{grid-template-columns:1fr auto 1fr;padding:13px 16px;gap:8px}.logo{font-size:20px;letter-spacing:2px}.logo small{font-size:7px;letter-spacing:2px}.product-menu-trigger{font-size:9px;gap:7px}.product-menu-trigger span{font-size:18px}.product-nav-right{gap:12px}.product-nav-right button,.navbag{font-size:9px;letter-spacing:.8px}.product-drawer{padding:23px}.product-menu-trigger{white-space:nowrap}}
 @media(max-width:420px){.product-menu-trigger{font-size:0}.product-menu-trigger span{font-size:20px}}
 </style>
-</head>
+<link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">\n</head>
 <body>
 <div class="announcement">A LITTLE ELEGANCE FOR EVERY DAY · CANADA-WIDE SHIPPING</div>
 <header class="header"><nav class="nav">
@@ -114,5 +114,43 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 </div>
 </section>
 </main>
-<script type="module" src="./product.js?v=20261222-3"></script>
+
+<div id="welcomeBackdrop" class="welcome-backdrop" hidden>
+  <section id="welcomeModal" class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-visual"><span>A little something special for your first order.</span></div>
+    <div class="welcome-content">
+      <button id="welcomeClose" class="welcome-close" type="button" aria-label="Close welcome offer">×</button>
+      <div id="welcomeFormView">
+        <div class="welcome-eyebrow">A welcome gift from MYRA &amp; CO.</div>
+        <h2 id="welcomeTitle" class="welcome-title">Your first order, with a little extra.</h2>
+        <div class="welcome-percent">10% OFF</div>
+        <p class="welcome-copy">Sign up with your email address or mobile number to unlock 10% off your first order.</p>
+        <form id="welcomeSignupForm">
+          <label class="welcome-eyebrow" for="welcomeContact">EMAIL OR MOBILE NUMBER</label>
+          <input id="welcomeContact" class="welcome-field" type="text" maxlength="254" autocomplete="email" placeholder="Enter email or phone number" required>
+          <label class="welcome-consent">
+            <input id="welcomeMarketingConsent" type="checkbox">
+            <span>Yes, I’d also like to receive occasional news and special offers from MYRA &amp; CO. by email or text. I can unsubscribe at any time. (Optional)</span>
+          </label>
+          <button id="welcomeSubmit" class="welcome-submit" type="submit">UNLOCK MY 10% DISCOUNT</button>
+          <p id="welcomeError" class="welcome-error" role="status" aria-live="polite"></p>
+          <p class="welcome-legal">Your contact is recorded to register this one-time offer. Marketing messages are optional. See our <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a>.</p>
+        </form>
+      </div>
+      <div id="welcomeSuccessView" class="welcome-success" hidden>
+        <div class="welcome-eyebrow">Your welcome offer is ready</div>
+        <h3>Enjoy 10% off your first order.</h3>
+        <p class="welcome-copy">Your unique code is ready. It will be applied at checkout from this browser.</p>
+        <div id="welcomeCode" class="welcome-code"></div>
+        <button id="welcomeCopyCode" class="welcome-copy-button" type="button">COPY CODE</button>
+        <p id="welcomeCopyMessage" class="welcome-legal" role="status"></p>
+        <p class="welcome-legal">One welcome offer per contact. Discount applies to merchandise before applicable taxes; shipping is not discounted.</p>
+        <button id="welcomeDone" class="welcome-submit" type="button">CONTINUE SHOPPING</button>
+      </div>
+    </div>
+  </section>
+</div>
+<button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
+<script type="module" src="./welcome-offer.js?v=20261222-1"></script>
+<script type="module" src="./product.js?v=20261222-4"></script>
 </body></html>
