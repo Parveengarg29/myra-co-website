@@ -30,15 +30,64 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 .stock{font-size:11px;color:var(--muted);margin:14px 0}.pickup-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:8px}
 @media(max-width:900px){main{padding:18px 17px 50px}.product-layout{grid-template-columns:1fr;gap:25px}.gallery{min-height:0}.main-photo{height:72vw;min-height:360px;max-height:700px}.placeholder{height:55vw;min-height:360px}.details{position:static;padding:10px 2% 0}.price{margin-bottom:24px}.nav{padding:15px 17px}.option-button{min-width:64px;min-height:48px}}
 @media(max-width:480px){.navlinks{gap:12px;font-size:9px}.logo{font-size:21px}.main-photo{height:100vw;min-height:340px}.fulfilment-row{font-size:13px}}
+
+.nav{max-width:1440px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 28px;gap:18px}
+.product-menu-trigger,.product-nav-right button{border:0;background:transparent;color:var(--brown);font:11px Arial,sans-serif;letter-spacing:1.3px;cursor:pointer}
+.product-menu-trigger{justify-self:start;display:flex;align-items:center;gap:10px}.product-menu-trigger span{font-size:20px}
+.product-nav-right{justify-self:end;display:flex;gap:22px;align-items:center}.product-nav-right button{padding:0}
+.product-drawer-backdrop{position:fixed;inset:0;background:rgba(23,18,14,.44);z-index:30;opacity:0;transition:opacity .28s ease}
+.product-drawer-backdrop.visible{opacity:1}
+.product-drawer{position:fixed;z-index:31;inset:0 auto 0 0;width:min(430px,92vw);height:100dvh;overflow-y:auto;background:var(--paper);padding:28px 32px 25px;box-shadow:14px 0 45px rgba(30,20,12,.12);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.75,.25,1);display:flex;flex-direction:column}
+.product-drawer.open{transform:translateX(0)}
+.drawer-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.drawer-header h2{font:normal 29px Georgia,serif;margin:8px 0 0;color:var(--brown)}
+.drawer-close{border:1px solid var(--line);width:39px;height:39px;background:transparent;font-size:26px;line-height:1;color:var(--brown);cursor:pointer}
+.drawer-search-label,.drawer-section-title{font-size:9px;letter-spacing:1.7px;color:var(--muted);margin:23px 0 9px}
+.drawer-search-wrap{position:relative;display:flex;border-bottom:1px solid var(--brown);align-items:center}
+.drawer-search-wrap input{width:100%;border:0;background:transparent;padding:13px 28px 13px 0;outline:none;font:14px Arial;color:var(--brown)}
+.drawer-search-wrap button{position:absolute;right:0;border:0;background:transparent;font-size:20px;color:var(--muted);cursor:pointer}
+.drawer-apply-search{width:100%;margin-top:12px;padding:13px 16px;background:var(--brown);border:1px solid var(--brown);color:#fff;font-size:10px;letter-spacing:1.4px;cursor:pointer}
+.drawer-navigation{display:grid}
+.drawer-navigation a{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:transparent;padding:15px 0;text-align:left;color:var(--brown);font:19px Georgia,serif;text-decoration:none}
+.drawer-navigation a span:last-child{font:16px Arial;color:var(--muted)}
+.drawer-divider{height:1px;background:var(--line);margin-top:26px}
+.drawer-extras{display:grid;gap:13px;padding:5px 0 24px}.drawer-extras a{font-size:12px;color:var(--muted);text-decoration:none}
+.drawer-footer{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:7px;font-size:10px;letter-spacing:.4px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:760px){.nav{grid-template-columns:1fr auto 1fr;padding:13px 16px;gap:8px}.logo{font-size:20px;letter-spacing:2px}.logo small{font-size:7px;letter-spacing:2px}.product-menu-trigger{font-size:9px;gap:7px}.product-menu-trigger span{font-size:18px}.product-nav-right{gap:12px}.product-nav-right button,.navbag{font-size:9px;letter-spacing:.8px}.product-drawer{padding:23px}.product-menu-trigger{white-space:nowrap}}
+@media(max-width:420px){.product-menu-trigger{font-size:0}.product-menu-trigger span{font-size:20px}}
 </style>
 </head>
 <body>
 <div class="announcement">A LITTLE ELEGANCE FOR EVERY DAY · CANADA-WIDE SHIPPING</div>
 <header class="header"><nav class="nav">
+<button id="productMenuOpen" class="product-menu-trigger" type="button" aria-controls="productDrawer" aria-expanded="false"><span aria-hidden="true">☰</span> MENU</button>
 <a class="logo" href="index.html">MYRA &amp; CO.<small>CLOTHING · JEWELLERY</small></a>
-<div class="navlinks"><a href="index.html#new">Shop</a><a href="index.html#about">Our story</a></div>
-<a class="navbag" href="index.html#cart">BAG <span id="bagCount">0</span></a>
+<div class="product-nav-right"><button id="productSearchOpen" type="button">SEARCH</button><a class="navbag" href="index.html#cart">BAG <span id="bagCount">0</span></a></div>
 </nav></header>
+<div id="productDrawerBackdrop" class="product-drawer-backdrop" hidden></div>
+<aside id="productDrawer" class="product-drawer" role="dialog" aria-modal="true" aria-labelledby="productDrawerTitle" aria-hidden="true">
+<div class="drawer-header"><div><span class="eyebrow">MYRA &amp; CO.</span><h2 id="productDrawerTitle">Explore the collection</h2></div><button id="productMenuClose" class="drawer-close" type="button" aria-label="Close menu">×</button></div>
+<label class="drawer-search-label" for="productMenuSearch">SEARCH THE STORE</label>
+<form class="drawer-search-form" action="index.html" method="get">
+<div class="drawer-search-wrap"><input id="productMenuSearch" name="search" type="search" placeholder="Search cardigans, co-ord sets, jewellery…"><button id="productClearSearch" type="button" aria-label="Clear search">×</button></div>
+<button class="drawer-apply-search" type="submit">VIEW SEARCH RESULTS</button>
+</form>
+<p class="drawer-section-title">SHOP BY CATEGORY</p>
+<nav class="drawer-navigation" aria-label="Shop categories">
+<a href="index.html?category=all#new"><span>Shop all</span><span>→</span></a>
+<a href="index.html?category=new#new"><span>New arrivals</span><span>→</span></a>
+<a href="index.html?category=clothing#new"><span>Clothing</span><span>→</span></a>
+<a href="index.html?category=co-ord#new"><span>Co-ord sets</span><span>→</span></a>
+<a href="index.html?category=cardigan#new"><span>Cardigans &amp; sweaters</span><span>→</span></a>
+<a href="index.html?category=jewellery#new"><span>Jewellery</span><span>→</span></a>
+<a href="index.html?category=sale#new"><span>Sale</span><span>→</span></a>
+</nav>
+<div class="drawer-divider"></div>
+<p class="drawer-section-title">MORE FROM MYRA &amp; CO.</p>
+<nav class="drawer-extras"><a href="index.html#about">Our story</a><a href="index.html#cart">Shopping bag</a><a href="mailto:myra.thread@gmail.com">Contact &amp; support</a><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok ↗</a></nav>
+<div class="drawer-footer"><span>Canada-wide shipping · $12 CAD</span><span>Free local pickup in Brampton</span></div>
+</aside>
 <main>
 <div class="breadcrumb"><a href="index.html">Home</a> / <a href="index.html#new">Collection</a> / <span id="breadcrumbName">Product</span></div>
 <div id="productPageMessage" class="feedback">Loading product…</div>
@@ -65,5 +114,5 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 </div>
 </section>
 </main>
-<script type="module" src="./product.js?v=20261222-2"></script>
+<script type="module" src="./product.js?v=20261222-3"></script>
 </body></html>
