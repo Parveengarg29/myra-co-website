@@ -5,6 +5,7 @@ const grid = $('productGrid');
 const status = $('catalogueStatus');
 const CART_KEY = 'myraCoCart';
 const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
+const FREE_SHIPPING_MIN_CAD = 100;
 const WISHLIST_KEY = 'myraCoWishlist';
 const pageParams = new URLSearchParams(window.location.search);
 const requestedCategory = pageParams.get('category') || 'all';
@@ -20,6 +21,7 @@ const menuClose = document.getElementById('menuClose');
 const menuSearch = document.getElementById('menuSearch');
 const searchOpen = document.getElementById('searchOpen');
 let previousFocus = null;
+let quickAddProduct = null;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -111,6 +113,81 @@ function toggleWishlist(id) {
   saveWishlist(next);
 }
 
+function productCardMarkup(product) {
+  const image = safeImageUrl(product.image_url);
+  const imageMarkup = image
+    ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || 'MYRA & CO. product') + '" loading="lazy">'
+    : '<div class="image-placeholder">MYRA &amp; CO.</div>';
+  const isSaved = readWishlist().includes(Number(product.id));
+  const isNew = product.created_at && (Date.now() - new Date(product.created_at).getTime()) < 45 * 24 * 60 * 60 * 1000;
+  const badge = product.is_best_seller ? 'BEST SELLER' : (isNew ? 'NEW ARRIVAL' : '');
+  return '<article class="product-card">' +
+    (badge ? '<span class="product-badge">' + badge + '</span>' : '') +
+    '<button class="wishlist-card-button' + (isSaved ? ' saved' : '') + '" type="button" data-wishlist-id="' + product.id + '" aria-label="' + (isSaved ? 'Remove from favourites' : 'Save to favourites') + '" aria-pressed="' + isSaved + '">' + (isSaved ? '♥' : '♡') + '</button>' +
+    '<a class="product-card-link" href="product.html?id=' + encodeURIComponent(product.id) + '">' +
+    '<div class="product-photo">' + imageMarkup + '</div>' +
+    '<div class="product-info"><div class="product-category">' + escapeHtml(product.category || 'Collection') + '</div>' +
+    '<h3>' + escapeHtml(product.name || 'Untitled product') + '</h3>' +
+    (product.description ? '<p class="product-description">' + escapeHtml(product.description) + '</p>' : '') +
+    '<div class="product-price">' + money(product.price) + '</div></div><span class="view-product">VIEW DETAILS →</span></a>' +
+    '<div class="product-card-actions"><button class="quick-add-card" type="button" data-quick-add="' + product.id + '">QUICK ADD</button></div></article>';
+}
+
+function openQuickAdd(id) {
+  const item = allProducts.find(product => Number(product.id) === Number(id));
+  if (!item || Number(item.stock) < 1) return;
+  quickAddProduct = item;
+  $('quickAddName').textContent = item.name || 'Add to your bag';
+  $('quickAddPrice').textContent = money(item.price);
+  $('quickAddMessage').textContent = '';
+  const sizeValues = String(item.sizes || '').split(',').map(value => value.trim()).filter(Boolean);
+  const colourValues = String(item.colours || '').split(',').map(value => value.trim()).filter(Boolean);
+  $('quickAddOptions').innerHTML =
+    (sizeValues.length ? '<div class="quick-add-field"><label for="quickAddSize">SIZE</label><select id="quickAddSize"><option value="">Choose a size</option>' + sizeValues.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>').join('') + '</select></div>' : '') +
+    (colourValues.length ? '<div class="quick-add-field"><label for="quickAddColour">COLOUR</label><select id="quickAddColour"><option value="">Choose a colour</option>' + colourValues.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>').join('') + '</select></div>' : '') +
+    (!sizeValues.length && !colourValues.length ? '<p class="cart-help">One tap to add this piece to your bag.</p>' : '');
+  $('quickAddBackdrop').hidden = false;
+  $('quickAddSubmit').focus();
+}
+
+function closeQuickAdd() {
+  $('quickAddBackdrop').hidden = true;
+  quickAddProduct = null;
+}
+
+$('quickAddClose')?.addEventListener('click', closeQuickAdd);
+$('quickAddBackdrop')?.addEventListener('click', event => {
+  if (event.target === $('quickAddBackdrop')) closeQuickAdd();
+});
+$('quickAddSubmit')?.addEventListener('click', () => {
+  if (!quickAddProduct) return;
+  const size = $('quickAddSize')?.value || '';
+  const colour = $('quickAddColour')?.value || '';
+  if (String(quickAddProduct.sizes || '').split(',').map(v => v.trim()).filter(Boolean).length && !size) {
+    $('quickAddMessage').textContent = 'Please choose a size.';
+    $('quickAddSize')?.focus();
+    return;
+  }
+  if (String(quickAddProduct.colours || '').split(',').map(v => v.trim()).filter(Boolean).length && !colour) {
+    $('quickAddMessage').textContent = 'Please choose a colour.';
+    $('quickAddColour')?.focus();
+    return;
+  }
+  const key = [quickAddProduct.id, size, colour].join('|');
+  const existing = cart.find(item => cartKey(item) === key);
+  const quantity = cart.filter(item => Number(item.id) === Number(quickAddProduct.id)).reduce((sum,item) => sum + Number(item.quantity || 0),0);
+  if (quantity >= Number(quickAddProduct.stock || 0)) {
+    $('quickAddMessage').textContent = 'Only ' + Number(quickAddProduct.stock || 0) + ' available in stock.';
+    return;
+  }
+  if (existing) existing.quantity += 1;
+  else cart.push({id:Number(quickAddProduct.id),name:quickAddProduct.name,price:Number(quickAddProduct.price),image_url:quickAddProduct.image_url,size,colour,quantity:1});
+  saveCart();
+  $('quickAddMessage').textContent = 'Added to your bag ✓';
+  $('quickAddSubmit').textContent = 'ADDED ✓';
+  window.setTimeout(() => { closeQuickAdd(); $('quickAddSubmit').textContent = 'ADD TO BAG'; }, 850);
+});
+
 function renderWishlist() {
   const section = $('saved');
   const grid = $('savedProductsGrid');
@@ -131,15 +208,7 @@ function renderWishlist() {
     grid.innerHTML = '<div class="saved-empty">Your saved pieces will appear here when the collection loads.</div>';
     return;
   }
-  grid.innerHTML = savedProducts.map(product => {
-    const image = safeImageUrl(product.image_url);
-    return '<article class="product-card">' +
-      '<button class="wishlist-card-button saved" type="button" data-wishlist-id="' + product.id + '" aria-label="Remove from favourites" aria-pressed="true">♥</button>' +
-      '<a class="product-card-link" href="product.html?id=' + encodeURIComponent(product.id) + '">' +
-      '<div class="product-photo">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name) + '" loading="lazy">' : '<div class="image-placeholder">MYRA &amp; CO.</div>') + '</div>' +
-      '<div class="product-info"><div class="product-category">' + escapeHtml(product.category || 'Collection') + '</div><h3>' + escapeHtml(product.name || '') + '</h3><div class="product-price">' + money(product.price) + '</div></div>' +
-      '<span class="view-product">VIEW PRODUCT →</span></a></article>';
-  }).join('');
+  grid.innerHTML = savedProducts.map(productCardMarkup).join('');
 }
 
 function renderProducts() {
@@ -178,26 +247,21 @@ function renderProducts() {
     return;
   }
 
-  grid.innerHTML = visible.map(product => {
-    const image = safeImageUrl(product.image_url);
-    const imageMarkup = image
-      ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || 'MYRA & CO. product') + '" loading="lazy">'
-      : '<div class="image-placeholder">MYRA &amp; CO.</div>';
-    const price = Number(product.price);
-    const detailUrl = 'product.html?id=' + encodeURIComponent(product.id);
+  grid.innerHTML = visible.map(productCardMarkup).join('');
+  renderStorefrontSections();
+}
 
-    const isSaved = readWishlist().includes(Number(product.id));
-    return '<article class="product-card">' +
-      '<button class="wishlist-card-button' + (isSaved ? ' saved' : '') + '" type="button" data-wishlist-id="' + product.id + '" aria-label="' + (isSaved ? 'Remove from favourites' : 'Save to favourites') + '" aria-pressed="' + isSaved + '">' + (isSaved ? '♥' : '♡') + '</button>' +
-      '<a class="product-card-link" href="' + detailUrl + '">' +
-      '<div class="product-photo">' + imageMarkup + '</div>' +
-      '<div class="product-info"><div class="product-category">' + escapeHtml(product.category || 'Collection') + '</div>' +
-      '<h3>' + escapeHtml(product.name || 'Untitled product') + '</h3>' +
-      (product.description ? '<p class="product-description">' + escapeHtml(product.description) + '</p>' : '') +
-      '<div class="product-price">' + (Number.isFinite(price) ? money(price) : 'Price available soon') + '</div></div>' +
-      '<span class="view-product">VIEW PRODUCT →</span>' +
-      '</a></article>';
-  }).join('');
+function renderStorefrontSections() {
+  const latest = [...allProducts].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0,4);
+  const latestGrid = $('newArrivalsGrid');
+  if (latestGrid) latestGrid.innerHTML = latest.map(productCardMarkup).join('');
+  const bestSellers = allProducts.filter(product => product.is_best_seller && Number(product.stock) > 0).slice(0,4);
+  const bestGrid = $('bestSellerGrid');
+  const section = $('best-sellers');
+  if (bestGrid && section) {
+    section.hidden = !bestSellers.length;
+    bestGrid.innerHTML = bestSellers.map(productCardMarkup).join('');
+  }
 }
 
 function renderCart() {
@@ -218,7 +282,7 @@ function renderCart() {
     0
   );
   const method = getFulfillmentMethod();
-  const shipping = method === 'shipping' && cart.length ? 12 : 0;
+  const shipping = method === 'shipping' && cart.length && subtotal < FREE_SHIPPING_MIN_CAD ? 12 : 0;
 
   subtotalElement.textContent = money(subtotal);
 
@@ -233,7 +297,9 @@ function renderCart() {
   if (discountValue) discountValue.textContent = '−' + money(welcomeDiscount);
 
   const shippingLabel = $('cartShippingLabel');
-  if (shippingLabel) shippingLabel.textContent = method === 'pickup' ? 'Pickup' : 'Shipping';
+  if (shippingLabel) shippingLabel.textContent = method === 'pickup' ? 'Pickup' : (shipping === 0 && cart.length ? 'Free shipping' : 'Shipping');
+  const shippingProgress = $('shippingProgress');
+  if (shippingProgress) shippingProgress.textContent = method === 'pickup' || !cart.length ? '' : (subtotal >= FREE_SHIPPING_MIN_CAD ? 'You unlocked free Canada-wide shipping!' : 'Add ' + money(FREE_SHIPPING_MIN_CAD - subtotal) + ' to unlock free Canada-wide shipping.');
 
   const shippingValue = $('cartShipping');
   if (shippingValue) shippingValue.textContent = method === 'pickup' ? '$0.00 CAD' : money(shipping);
@@ -279,7 +345,7 @@ async function loadProducts() {
   status.textContent = 'Loading the collection…';
   const { data, error } = await supabase
     .from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at')
+    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .eq('is_active', true)
     .gt('stock', 0)
     .order('created_at', { ascending: false });
@@ -297,6 +363,7 @@ async function loadProducts() {
     : 'We are preparing the first pieces for our online collection.';
   renderProducts();
   renderWishlist();
+  renderStorefrontSections();
 }
 
 function openDrawer(focusSearch = false) {
@@ -325,6 +392,8 @@ function closeDrawer() {
 }
 
 document.addEventListener('click', event => {
+  const quick = event.target.closest('[data-quick-add]');
+  if (quick) { event.preventDefault(); event.stopPropagation(); openQuickAdd(quick.dataset.quickAdd); return; }
   const heart = event.target.closest('[data-wishlist-id]');
   if (!heart) return;
   event.preventDefault();
