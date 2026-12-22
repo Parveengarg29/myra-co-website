@@ -79,9 +79,66 @@ function renderProducts() {
       (details ? '<p class="product-options">' + details + '</p>' : '') +
       '<div class="product-price">' + (Number.isFinite(price) ? money(price) : 'Price available soon') + '</div></div>' +
       '<div class="product-actions">' + variants +
-      '<button class="add-to-bag" type="button" data-add-to-cart="' + product.id + '">Add to bag</button></div>' +
+      '<button class="add-to-bag" type="button" data-add-to-cart="' + product.id + '">Add to bag</button>' +
+      '<p class="product-action-message" data-product-message="' + product.id + '" role="status" aria-live="polite"></p></div>' +
       '</article>';
   }).join('');
+
+  grid.querySelectorAll('[data-add-to-cart]').forEach(function (button) {
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      addProductToCart(button);
+    });
+  });
+}
+
+function addProductToCart(button) {
+  const product = allProducts.find(p => String(p.id) === button.dataset.addToCart);
+  if (!product) return;
+  const card = button.closest('[data-product-card]');
+  const sizeControl = card?.querySelector('[data-size-for]');
+  const colourControl = card?.querySelector('[data-colour-for]');
+  const feedback = card?.querySelector('[data-product-message]');
+  const size = sizeControl?.value || '';
+  const colour = colourControl?.value || '';
+
+  if (sizeControl && !size) {
+    if (feedback) feedback.textContent = 'Please choose a size first.';
+    sizeControl.focus();
+    return;
+  }
+  if (colourControl && !colour) {
+    if (feedback) feedback.textContent = 'Please choose a colour first.';
+    colourControl.focus();
+    return;
+  }
+
+  const key = cartKey({ id: product.id, size, colour });
+  const existing = cart.find(item => cartKey(item) === key);
+  const quantityNow = existing ? existing.quantity : 0;
+  if (quantityNow >= Number(product.stock || 0)) {
+    if (feedback) feedback.textContent = 'Only ' + Number(product.stock || 0) + ' available in stock.';
+    return;
+  }
+
+  if (existing) existing.quantity += 1;
+  else cart.push({
+    id: Number(product.id),
+    name: product.name,
+    price: Number(product.price),
+    image_url: product.image_url,
+    size,
+    colour,
+    quantity: 1
+  });
+
+  saveCart();
+  if (feedback) feedback.textContent = 'Added to your bag ✓';
+  button.textContent = 'Added ✓';
+  window.setTimeout(() => {
+    if (button.isConnected) button.textContent = 'Add to bag';
+  }, 1400);
 }
 
 function renderCart() {
@@ -131,44 +188,7 @@ async function loadProducts() {
   renderProducts();
 }
 
-grid.addEventListener('click', function (event) {
-  const button = event.target.closest('[data-add-to-cart]');
-  if (!button) return;
-  const product = allProducts.find(p => String(p.id) === button.dataset.addToCart);
-  if (!product) return;
-  const card = button.closest('[data-product-card]');
-  const sizeControl = card.querySelector('[data-size-for]');
-  const colourControl = card.querySelector('[data-colour-for]');
-  const size = sizeControl?.value || '';
-  const colour = colourControl?.value || '';
-  if (sizeControl && !size) {
-    sizeControl.focus();
-    return alert('Please choose a size first.');
-  }
-  if (colourControl && !colour) {
-    colourControl.focus();
-    return alert('Please choose a colour first.');
-  }
-  const key = cartKey({id: product.id, size, colour});
-  const existing = cart.find(item => cartKey(item) === key);
-  const quantityNow = existing ? existing.quantity : 0;
-  if (quantityNow >= Number(product.stock || 0)) {
-    return alert('Only ' + Number(product.stock || 0) + ' available in stock.');
-  }
-  if (existing) existing.quantity += 1;
-  else cart.push({
-    id: Number(product.id),
-    name: product.name,
-    price: Number(product.price),
-    image_url: product.image_url,
-    size,
-    colour,
-    quantity: 1
-  });
-  saveCart();
-  button.textContent = 'Added ✓';
-  window.setTimeout(() => { button.textContent = 'Add to bag'; }, 1200);
-});
+
 
 document.querySelector('#cartItems').addEventListener('click', function (event) {
   const remove = event.target.closest('[data-remove-item]');
