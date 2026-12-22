@@ -118,6 +118,8 @@ function renderWishlist() {
   if (!section || !grid) return;
   const ids = readWishlist();
   if (count) count.textContent = String(ids.length);
+  const mobileCount = $('mobileSavedCount');
+  if (mobileCount) mobileCount.textContent = String(ids.length);
   if (!ids.length) {
     section.hidden = true;
     grid.innerHTML = '';
@@ -208,6 +210,8 @@ function renderCart() {
 
   const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   countElement.textContent = String(count);
+  const mobileBagCount = $('mobileBagCount');
+  if (mobileBagCount) mobileBagCount.textContent = String(count);
 
   const subtotal = cart.reduce(
     (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
@@ -347,6 +351,14 @@ document.querySelectorAll('[data-category-filter]').forEach(button => {
 }
 
 menuOpen?.addEventListener('click', () => openDrawer(false));
+document.querySelector('[data-mobile-open-menu]')?.addEventListener('click', () => openDrawer(false));
+document.querySelector('[data-mobile-saved-link]')?.addEventListener('click', event => {
+  if (!readWishlist().length) {
+    event.preventDefault();
+    if (status) status.textContent = 'Save a piece with the heart icon and it will appear here.';
+    document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+});
 menuClose?.addEventListener('click', closeDrawer);
 drawerBackdrop?.addEventListener('click', closeDrawer);
 searchOpen?.addEventListener('click', () => openDrawer(true));
