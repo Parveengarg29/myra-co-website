@@ -197,6 +197,9 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 .quick-add-message{font-size:12px;color:#806c5d;min-height:18px}
 @media(max-width:760px){.featured-section{padding-top:30px;padding-bottom:24px}.quick-add-modal{padding:27px 19px}.product-badge{top:7px;left:7px}.quick-add-card{min-height:44px}}
 
+
+.tax-province-select{width:100%;max-width:360px;min-height:48px;margin-top:10px;padding:12px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:13px Arial,sans-serif}
+.tax-province-select:disabled{opacity:.65}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -281,13 +284,28 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="cart-summary-line"><span>Subtotal</span><strong id="cartSubtotal">$0.00 CAD</strong></div>
 <div class="cart-summary-line" id="cartWelcomeDiscountRow" hidden><span>Welcome discount (10%)</span><strong id="cartWelcomeDiscount">−$0.00 CAD</strong></div>
 <div class="cart-summary-line"><span id="cartShippingLabel">Shipping</span><strong id="cartShipping">$12.00 CAD</strong></div><p id="shippingProgress" class="shipping-progress" aria-live="polite"></p>
-<div class="cart-summary-line grand"><span>Total before applicable taxes</span><strong id="cartGrandTotal">$12.00 CAD</strong></div>
-<p class="cart-help">Canada-wide shipping is $12.00 CAD on orders under $120 and FREE on merchandise orders of $100 or more. Free pickup is available in Brampton. Square securely collects your delivery address at checkout.</p>
+<div class="cart-summary-line" id="cartTaxRow" hidden><span id="cartTaxLabel">GST/HST</span><strong id="cartTax">Choose province</strong></div>
+<p id="cartTaxNote" class="cart-help" aria-live="polite">Choose the province where your parcel will be delivered to calculate GST/HST.</p>
+<div class="cart-summary-line grand"><span>Total including GST/HST</span><strong id="cartGrandTotal">$0.00 CAD</strong></div>
+<p class="cart-help">Canada-wide shipping is $12.00 CAD on orders under $120 and FREE on merchandise orders of $120 or more. Free pickup is available in Brampton. GST/HST is calculated from the delivery province; separate provincial sales taxes (PST/QST), where applicable, are not included.</p>
 <div class="checkout-method"><div class="eyebrow">HOW WOULD YOU LIKE TO RECEIVE YOUR ORDER?</div>
 <div class="fulfilment-options" id="cartFulfilmentOptions">
 <label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>$12.00 CAD under $120 · FREE on orders $120+. Enter your address securely at checkout.</small></span></label>
 <label class="fulfilment-option"><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>FREE PICK UP · BRAMPTON</strong><small>Free local pickup. Collection details will be confirmed after your order.</small></span></label>
 </div></div>
+<div class="checkout-method" id="taxProvinceWrap">
+<label class="eyebrow" for="taxProvince">DELIVERY PROVINCE FOR TAX</label>
+<select id="taxProvince" class="tax-province-select" required>
+<option value="">Choose delivery province</option>
+<option value="AB">Alberta</option><option value="BC">British Columbia</option>
+<option value="MB">Manitoba</option><option value="NB">New Brunswick</option>
+<option value="NL">Newfoundland and Labrador</option><option value="NS">Nova Scotia</option>
+<option value="ON">Ontario</option><option value="PE">Prince Edward Island</option>
+<option value="QC">Quebec</option><option value="SK">Saskatchewan</option>
+<option value="NT">Northwest Territories</option><option value="NU">Nunavut</option><option value="YT">Yukon</option>
+</select>
+<p class="cart-help">Choose the province where your order will be delivered. Square collects your full shipping address on the next page.</p>
+</div>
 <button id="checkoutButton" class="checkout-button" type="button" disabled>Continue to secure checkout</button>
 <p id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></p>
 </div>
@@ -352,5 +370,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-resend-1"></script>
-<script type="module" src="./store.js?v=20261222-free-shipping-120-1"></script>
+<script type="module" src="./store.js?v=20261222-tax-province-1"></script>
 </body></html>
