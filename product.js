@@ -40,9 +40,28 @@ function getCart() {
   } catch { return []; }
 }
 
+function productIsInBag() {
+  if (!product) return false;
+  return getCart().some(item => Number(item.id) === Number(product.id));
+}
+
+function updateProductCartButtons() {
+  if (!product) return;
+  const inBag = productIsInBag();
+  const mainButton = $('addProductButton');
+  const stickyButton = $('mobileAddProductButton');
+  if (mainButton) mainButton.textContent = inBag ? 'ADD ANOTHER' : 'ADD TO BAG';
+  if (stickyButton) {
+    stickyButton.textContent = inBag ? 'VIEW BAG' : 'ADD TO BAG';
+    stickyButton.setAttribute('aria-label', inBag ? 'View your shopping bag' : 'Add this item to your bag');
+  }
+}
+
 function updateBagCount() {
-  const count = getCart().reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const cart = getCart();
+  const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   if ($('bagCount')) $('bagCount').textContent = String(count);
+  updateProductCartButtons();
 }
 window.addEventListener('storage', event => {
   if (event.key === CART_KEY) updateBagCount();
@@ -390,15 +409,12 @@ document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
   });
 });
 $('mobileAddProductButton')?.addEventListener('click', () => {
+  if (productIsInBag()) {
+    window.location.href = 'index.html#cart';
+    return;
+  }
   if ($('addFeedback')) $('addFeedback').textContent = '';
   $('addProductButton')?.click();
-  if ($('addFeedback')?.textContent?.startsWith('Added to your bag')) {
-    const sticky = $('mobileAddProductButton');
-    if (sticky) {
-      sticky.textContent = 'ADDED TO BAG ✓';
-      window.setTimeout(() => { sticky.textContent = 'ADD TO BAG'; }, 1600);
-    }
-  }
 });
 $('addProductButton')?.addEventListener('click', () => {
   if (!product) return;
@@ -432,9 +448,8 @@ $('addProductButton')?.addEventListener('click', () => {
     quantity
   });
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  window.dispatchEvent(new Event('myraCartUpdated'));
   updateBagCount();
   $('addFeedback').textContent = 'Added to your bag ✓';
-  $('addProductButton').textContent = 'ADDED TO BAG ✓';
-  window.setTimeout(() => { $('addProductButton').textContent = 'ADD TO BAG'; }, 1600);
 });
 loadProduct();
