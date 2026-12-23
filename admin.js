@@ -326,6 +326,9 @@ function addColourVariantRow(name = '', imageUrl = '') {
 function renderColourVariantEditor(coloursValue = '', colourImagesValue = {}) {
   const container = $('colourVariantList');
   if (!container) return;
+  container.querySelectorAll('.colour-variant-row').forEach(row => {
+    if (row.dataset.previewObjectUrl) URL.revokeObjectURL(row.dataset.previewObjectUrl);
+  });
   container.innerHTML = '';
   const imageMap = colourImagesValue && typeof colourImagesValue === 'object' && !Array.isArray(colourImagesValue)
     ? colourImagesValue
