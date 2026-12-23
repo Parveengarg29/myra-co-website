@@ -421,7 +421,11 @@ $('productForm').addEventListener('submit', async (event) => {
     const existing = id ? productCache.find(p => String(p.id) === id) : null;
     const uploadedUrl = await uploadPhoto($('photo').files[0]);
     const selectedGalleryFiles = Array.from($('galleryPhotos').files || []);
-    if (selectedGalleryFiles.length > 3) throw new Error('Choose up to 3 additional gallery photos. The main photo makes 4 in total.');
+    const existingGallery = Array.isArray(existing?.gallery_images) ? existing.gallery_images : [];
+    if (existingGallery.length + selectedGalleryFiles.length > 3) {
+      const remaining = Math.max(0, 3 - existingGallery.length);
+      throw new Error('This product can have up to 3 additional gallery photos (4 total including the main photo). You can add ' + remaining + ' more.');
+    }
     const uploadedGallery = await Promise.all(selectedGalleryFiles.map(uploadPhoto));
     const colourVariants = await collectColourVariants();
     const relatedIds = $('pairsWithIds').value.trim()
@@ -443,7 +447,7 @@ $('productForm').addEventListener('submit', async (event) => {
       colour_images: colourVariants.colour_images,
       stock: Number($('stock').value),
       image_url: uploadedUrl || existing?.image_url || null,
-      gallery_images: [...(existing?.gallery_images || []), ...uploadedGallery.filter(Boolean)],
+      gallery_images: [...existingGallery, ...uploadedGallery.filter(Boolean)],
       related_product_ids: relatedIds,
       is_active: $('active').value === 'true'
     };
