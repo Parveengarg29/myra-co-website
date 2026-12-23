@@ -789,12 +789,15 @@ $('orderList')?.addEventListener('click', async event => {
     archiveButton.disabled = true;
     archiveButton.textContent = isRestore ? 'Restoring…' : 'Removing…';
     try {
-      const { data, error } = await supabase.from('orders')
+      let changeQuery = supabase.from('orders')
         .update({ archived_at: isRestore ? null : new Date().toISOString() })
-        .eq('id', orderId)
-        .eq('status', 'paid')
-        .not('paid_at', 'is', null)
-        .select('id');
+        .eq('id', orderId);
+
+      changeQuery = isRestore
+        ? changeQuery.not('archived_at', 'is', null)
+        : changeQuery.eq('status', 'paid').not('paid_at', 'is', null).is('archived_at', null);
+
+      const { data, error } = await changeQuery.select('id');
       if (error) throw error;
       if (!data?.length) throw new Error('This order was not changed. Refresh and check its payment status.');
       await loadOrders();
