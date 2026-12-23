@@ -23,6 +23,81 @@ function options(value) {
   return String(value || '').split(',').map(x => x.trim()).filter(Boolean);
 }
 function money(value) { return '$' + Number(value || 0).toFixed(2) + ' CAD'; }
+
+function setSeoMeta(attribute, key, value) {
+  let element = document.head.querySelector('meta[' + attribute + '="' + key + '"]');
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.setAttribute('content', String(value || ''));
+}
+function setProductSeoMetadata(item) {
+  const name = String(item.name || 'Product').trim();
+  const category = String(item.category || "Women's collection").trim();
+  const detail = String(item.description || '').replace(/\s+/g, ' ').trim();
+  const description = (detail || 'Discover ' + name + ' from MYRA & CO. Shop thoughtfully selected women’s clothing and accessories online across Canada.').slice(0, 300);
+  const title = name + ' | ' + category + ' | MYRA & CO.';
+  const canonical = 'https://myra-co.com/product.html?id=' + encodeURIComponent(item.id);
+  const images = [...new Set([
+    item.image_url,
+    ...(Array.isArray(item.gallery_images) ? item.gallery_images : []),
+    ...Object.values(item.colour_images || {})
+  ].map(safeImageUrl).filter(Boolean))];
+  const image = images[0] || 'https://myra-co.com/assets/myra-winter-hero.webp';
+
+  document.title = title;
+  setSeoMeta('name', 'description', description);
+  setSeoMeta('name', 'robots', 'index,follow,max-image-preview:large');
+  setSeoMeta('property', 'og:locale', 'en_CA');
+  setSeoMeta('property', 'og:type', 'website');
+  setSeoMeta('property', 'og:site_name', 'MYRA & CO.');
+  setSeoMeta('property', 'og:title', title);
+  setSeoMeta('property', 'og:description', description);
+  setSeoMeta('property', 'og:url', canonical);
+  setSeoMeta('property', 'og:image', image);
+  setSeoMeta('property', 'og:image:alt', name + ' from MYRA & CO.');
+  setSeoMeta('name', 'twitter:card', 'summary_large_image');
+  setSeoMeta('name', 'twitter:title', title);
+  setSeoMeta('name', 'twitter:description', description);
+  setSeoMeta('name', 'twitter:image', image);
+
+  let canonicalLink = document.head.querySelector('link[rel="canonical"]');
+  if (!canonicalLink) {
+    canonicalLink = document.createElement('link');
+    canonicalLink.rel = 'canonical';
+    document.head.appendChild(canonicalLink);
+  }
+  canonicalLink.href = canonical;
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name,
+    description,
+    image: images.length ? images : [image],
+    category,
+    brand: { '@type': 'Brand', name: 'MYRA & CO.' },
+    color: String(item.colours || ''),
+    offers: {
+      '@type': 'Offer',
+      url: canonical,
+      priceCurrency: 'CAD',
+      price: Number(item.price || 0).toFixed(2),
+      availability: Number(item.stock || 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition'
+    }
+  };
+  let script = document.getElementById('productStructuredData');
+  if (!script) {
+    script = document.createElement('script');
+    script.id = 'productStructuredData';
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(structuredData);
+}
 function currentFulfilment() {
   return localStorage.getItem(FULFILMENT_KEY) === 'pickup' ? 'pickup' : 'shipping';
 }
@@ -341,7 +416,7 @@ async function loadProduct() {
   $('productPageMessage').hidden = true;
   $('productLayout').hidden = false;
   $('breadcrumbName').textContent = product.name || 'Product';
-  document.title = (product.name || 'Product') + ' · MYRA & CO.';
+  setProductSeoMetadata(product);
   $('productCategory').textContent = product.category || 'Collection';
   $('productName').textContent = product.name || 'Untitled product';
   $('productPrice').textContent = money(product.price);
