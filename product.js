@@ -129,6 +129,15 @@ productMenuOpen?.addEventListener('click', () => openProductDrawer(false));
 productMenuClose?.addEventListener('click', closeProductDrawer);
 productDrawerBackdrop?.addEventListener('click', closeProductDrawer);
 $('productSearchOpen')?.addEventListener('click', () => openProductDrawer(true));
+const productClothingToggle = $('productClothingToggle');
+const productClothingSubcategories = $('productClothingSubcategories');
+productClothingToggle?.addEventListener('click', () => {
+  const expanded = productClothingToggle.getAttribute('aria-expanded') === 'true';
+  productClothingToggle.setAttribute('aria-expanded', String(!expanded));
+  if (productClothingSubcategories) productClothingSubcategories.hidden = expanded;
+  const indicator = productClothingToggle.querySelector('.drawer-category-chevron');
+  if (indicator) indicator.textContent = expanded ? '＋' : '−';
+});
 $('productClearSearch')?.addEventListener('click', () => {
   if (productMenuSearch) { productMenuSearch.value = ''; productMenuSearch.focus(); }
 });
