@@ -129,12 +129,12 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 </section>
 
 <section class="card">
-<div class="topline"><h2>Recent orders</h2><button id="refreshOrders" class="button secondary" type="button">Refresh orders</button></div>
-<p class="message">Square confirms payment automatically. Update fulfilment status and add courier tracking details here so customers can follow their orders in My Account.</p>
-<div id="orderList"><p class="message">Loading orders…</p></div>
+<div class="topline"><h2>Paid orders</h2><div class="actions"><label class="admin-checkbox"><input id="showArchivedOrders" type="checkbox"> Show archived orders</label><button id="refreshOrders" class="button secondary" type="button">Refresh orders</button></div></div>
+<p class="message">Only Square-confirmed paid orders appear here. Unpaid or incomplete checkouts stay out of this list. Use “Remove from admin list” to archive an order without deleting its payment record or customer order history.</p>
+<div id="orderList"><p class="message">Loading paid orders…</p></div>
 </section>
 
 </section>
 </main>
-<script type="module" src="./admin.js?v=20261223-customer-orders-1"></script>
+<script type="module" src="./admin.js?v=20261223-paid-archive-1"></script>
 </body></html>
