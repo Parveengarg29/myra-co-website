@@ -611,6 +611,54 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   object-fit:fill;
 }
 
+
+/* Use exact screenshot category cards on desktop only; keep mobile circles intact */
+@media (min-width: 761px) {
+  .category-editorial-artwork .category-tile {
+    height: 212px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .category-editorial-artwork .category-tile-image {
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    overflow: hidden;
+  }
+  .category-editorial-artwork .category-tile-image picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .category-editorial-artwork .category-tile-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .category-editorial-artwork .category-tile-name {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .category-editorial-artwork .category-tile-image picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .category-editorial-artwork .category-tile-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
@@ -664,15 +712,15 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   </div>
   <div class="category-editorial-artwork" role="group" aria-label="Shop by category">
     <a class="category-tile" href="#new" data-category-jump="clothing" aria-label="Shop Clothing">
-      <span class="category-tile-image"><img src="./assets/category-clothing-editorial.webp" alt="Folded neutral knitwear" loading="lazy"></span>
+      <span class="category-tile-image"><picture><source media="(min-width: 761px)" srcset="./assets/myra-category-clothing-reference.webp"><img src="./assets/category-clothing-editorial.webp" alt="Folded neutral knitwear" loading="lazy"></picture></span>
       <span class="category-tile-name">Clothing <b aria-hidden="true">→</b></span>
     </a>
     <a class="category-tile" href="#new" data-category-jump="jewellery" aria-label="Shop Jewellery">
-      <span class="category-tile-image"><img src="./assets/category-jewellery-editorial.webp" alt="Gold and pearl jewellery" loading="lazy"></span>
+      <span class="category-tile-image"><picture><source media="(min-width: 761px)" srcset="./assets/myra-category-jewellery-reference.webp"><img src="./assets/category-jewellery-editorial.webp" alt="Gold and pearl jewellery" loading="lazy"></picture></span>
       <span class="category-tile-name">Jewellery <b aria-hidden="true">→</b></span>
     </a>
     <a class="category-tile" href="#new" data-category-jump="accessories" aria-label="Shop Accessories">
-      <span class="category-tile-image"><img src="./assets/category-accessories-editorial.webp" alt="Embroidered evening clutch" loading="lazy"></span>
+      <span class="category-tile-image"><picture><source media="(min-width: 761px)" srcset="./assets/myra-category-accessories-reference.webp"><img src="./assets/category-accessories-editorial.webp" alt="Embroidered evening clutch" loading="lazy"></picture></span>
       <span class="category-tile-name">Accessories <b aria-hidden="true">→</b></span>
     </a>
   </div>
