@@ -206,20 +206,18 @@ async function loadOrders() {
   list.innerHTML = '<p class="message">Loading paid orders…</p>';
   try {
     let query = supabase.from('orders')
-      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents,fulfillment_status,tracking_carrier,tracking_number,tracking_url,archived_at')
-      .eq('status', 'paid')
-      .not('paid_at', 'is', null);
+      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents,fulfillment_status,tracking_carrier,tracking_number,tracking_url,archived_at');
 
     query = showArchivedOrders
       ? query.not('archived_at', 'is', null)
-      : query.is('archived_at', null);
+      : query.eq('status', 'paid').not('paid_at', 'is', null).is('archived_at', null);
 
     const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     if (!data || !data.length) {
       list.innerHTML = showArchivedOrders
-        ? '<p class="message">No archived paid orders.</p>'
-        : '<p class="message">No active paid orders yet. Unpaid and incomplete checkouts are hidden. Select “Show archived orders” to view archived purchases.</p>';
+        ? '<p class="message">No archived orders.</p>'
+        : '<p class="message">No active paid orders yet. Unpaid and incomplete checkouts are hidden. Select “Show archived orders” to review archived records.</p>';
       return;
     }
     list.innerHTML = data.map(order => {
@@ -236,7 +234,8 @@ async function loadOrders() {
       } catch {}
       const date = order.created_at ? new Date(order.created_at).toLocaleString() : 'Date unavailable';
       const fulfilment = order.fulfillment_method === 'shipping' ? 'Canada shipping' : 'Brampton pickup';
-      const payment = 'Payment confirmed';
+      const isPaid = order.status === 'paid' && Boolean(order.paid_at);
+      const payment = isPaid ? 'Payment confirmed' : 'Payment not confirmed';
       const archiveAction = order.archived_at
         ? '<button class="button secondary" type="button" data-restore-order="' + escapeHtml(order.id) + '">Restore to orders</button>'
         : '<button class="button danger" type="button" data-archive-order="' + escapeHtml(order.id) + '">Remove from admin list</button>';
@@ -246,7 +245,7 @@ async function loadOrders() {
         '<p>' + items + '</p>' +
         '<p class="status">' + escapeHtml(date) + ' · ' + escapeHtml(fulfilment) +
         (order.customer_email ? ' · ' + escapeHtml(order.customer_email) : '') + '</p>' +
-        '<p class="status">Order status: Paid · ' + payment +
+        '<p class="status">Order status: ' + escapeHtml(order.status || 'Pending') + ' · ' + payment +
         (order.tax_province ? ' · ' + escapeHtml(Number(order.gst_hst_rate) > 5 ? 'HST ' : 'GST ') + escapeHtml(String(order.gst_hst_rate)) + '% (' + escapeHtml(order.tax_province) + ') · Tax ' + escapeHtml(((Number(order.tax_amount_cents) || 0) / 100).toFixed(2)) + ' CAD' : '') +
         (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p>' +
         '<div class="order-fulfilment-editor">' +
