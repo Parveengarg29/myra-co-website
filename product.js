@@ -9,6 +9,7 @@ let selectedColour = '';
 let quantity = 1;
 let productGalleryImages = [];
 let productGalleryIndex = 0;
+let activeProductImageUrl = '';
 let lightboxPreviousFocus = null;
 
 function escapeHtml(value) {
@@ -121,7 +122,21 @@ function renderColourOptions(container, values) {
 
       const image = safeImageUrl(colourImages[selectedColour]);
       const galleryIndex = image ? productGalleryImages.indexOf(image) : -1;
-      if (galleryIndex >= 0) updateProductGalleryImage(galleryIndex);
+      if (galleryIndex >= 0) {
+        updateProductGalleryImage(galleryIndex);
+      } else if (image) {
+        activeProductImageUrl = image;
+        const mainImage = $('activeProductImage');
+        if (mainImage) mainImage.src = image;
+        const lightboxImage = $('lightboxImage');
+        if (lightboxImage) {
+          lightboxImage.src = image;
+          lightboxImage.alt = (product?.name || 'Product') + ' — ' + selectedColour;
+          lightboxImage.classList.remove('zoomed');
+        }
+        const counter = $('lightboxCounter');
+        if (counter) counter.textContent = selectedColour.toUpperCase();
+      }
     });
   });
 }
@@ -197,6 +212,7 @@ function updateProductGalleryImage(index) {
   if (!productGalleryImages.length) return;
   productGalleryIndex = (index + productGalleryImages.length) % productGalleryImages.length;
   const imageUrl = productGalleryImages[productGalleryIndex];
+  activeProductImageUrl = imageUrl;
   const mainImage = $('activeProductImage');
   const lightboxImage = $('lightboxImage');
   if (mainImage) mainImage.src = imageUrl;
@@ -228,7 +244,13 @@ function openProductLightbox() {
   const viewer = $('productLightbox');
   if (!viewer || !productGalleryImages.length) return;
   lightboxPreviousFocus = document.activeElement;
-  updateProductGalleryImage(productGalleryIndex);
+  const lightboxImage = $('lightboxImage');
+  const imageUrl = activeProductImageUrl || productGalleryImages[productGalleryIndex];
+  if (lightboxImage && imageUrl) {
+    lightboxImage.src = imageUrl;
+    lightboxImage.alt = (product?.name || 'Product') + (selectedColour ? ' — ' + selectedColour : ' — photo ' + (productGalleryIndex + 1));
+    lightboxImage.classList.remove('zoomed');
+  }
   viewer.hidden = false;
   document.body.style.overflow = 'hidden';
   $('lightboxClose')?.focus();
@@ -307,16 +329,13 @@ async function loadProduct() {
     attributes.hidden = !attributeItems.length;
     attributes.innerHTML = attributeItems.map(([label,value]) => '<div class="product-attribute"><strong>' + escapeHtml(label) + '</strong>' + escapeHtml(value) + '</div>').join('');
   }
-  const colourImageValues = product.colour_images && typeof product.colour_images === 'object'
-    ? Object.values(product.colour_images)
-    : [];
   productGalleryImages = [...new Set([
     product.image_url,
-    ...(Array.isArray(product.gallery_images) ? product.gallery_images : []),
-    ...colourImageValues
+    ...(Array.isArray(product.gallery_images) ? product.gallery_images : [])
   ].map(safeImageUrl).filter(Boolean))];
   productGalleryIndex = 0;
   const mainImage = productGalleryImages[0] || '';
+  activeProductImageUrl = mainImage;
   $('productGallery').innerHTML = mainImage
     ? '<div class="gallery-main-wrap"><button id="productImageZoom" class="gallery-image-trigger" type="button" aria-label="Open enlarged product photo"><img id="activeProductImage" class="main-photo" src="' + escapeHtml(mainImage) + '" alt="' + escapeHtml(product.name) + '"><span class="zoom-hint">VIEW LARGER <span aria-hidden="true">⤢</span></span></button></div>' +
       (productGalleryImages.length > 1 ? '<div class="gallery-thumbnails">' + productGalleryImages.map((url,index) =>
