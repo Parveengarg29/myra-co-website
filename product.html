@@ -221,6 +221,106 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .lightbox-image.zoomed{transform:scale(1.35)}
 }
 
+
+/* Product gallery: vertical clickable thumbnail rail beside the main image */
+@media (min-width: 901px) {
+  .gallery {
+    display: grid !important;
+    grid-template-columns: 78px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    background: #f7f3ed;
+  }
+  .gallery-main-wrap {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    height: min(680px, calc(100vh - 170px));
+    min-height: 420px;
+    overflow: hidden;
+    background: #f7f3ed;
+  }
+  .gallery-image-trigger {
+    width: 100%;
+    height: 100%;
+  }
+  .gallery-thumbnails {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 78px;
+    max-height: min(680px, calc(100vh - 170px));
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: #f7f3ed;
+  }
+  .gallery-thumb {
+    display: block;
+    flex: 0 0 auto;
+    width: 76px;
+    height: 92px;
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+  .gallery-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gallery-thumb.active {
+    border: 1px solid #4b3529;
+    outline: 1px solid #4b3529;
+    outline-offset: 1px;
+  }
+}
+@media (max-width: 900px) {
+  .gallery {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .gallery-main-wrap {
+    order: 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+  .gallery-thumbnails {
+    order: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    max-height: none;
+    padding: 10px 17px 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 9px;
+  }
+  .gallery-thumb {
+    flex: 0 0 auto;
+    width: 65px;
+    height: 78px;
+    aspect-ratio: 4 / 5;
+  }
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -380,5 +480,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261223-colour-photo-swatches-1"></script>
+<script type="module" src="./product.js?v=20261223-side-gallery-thumbnails-1"></script>
 </body></html>
