@@ -442,8 +442,16 @@ function openDrawer(focusSearch = false) {
   else menuClose?.focus();
 }
 
+function setDrawerClothingExpanded(expanded) {
+  if (clothingToggle) clothingToggle.setAttribute('aria-expanded', String(expanded));
+  if (clothingSubcategories) clothingSubcategories.hidden = !expanded;
+  const indicator = clothingToggle?.querySelector('.drawer-category-chevron');
+  if (indicator) indicator.textContent = expanded ? '−' : '＋';
+}
+
 function closeDrawer() {
   if (!drawer || !drawerBackdrop) return;
+  setDrawerClothingExpanded(false);
   drawer.classList.remove('open');
   drawerBackdrop.classList.remove('visible');
   drawer.setAttribute('aria-hidden', 'true');
@@ -472,12 +480,32 @@ window.addEventListener('storage', event => {
 
 const collectionClothingMenu = $('collectionClothingMenu');
 
-// Close the clothing submenu whenever the user taps outside it.
-document.addEventListener('click', event => {
-  if (collectionClothingMenu?.open && !collectionClothingMenu.contains(event.target)) {
+// Collapse either Clothing menu on any tap outside that menu.
+function closeExpandedMenusOutside(event) {
+  const target = event.target;
+  if (!target) return;
+
+  if (collectionClothingMenu?.open && !collectionClothingMenu.contains(target)) {
     collectionClothingMenu.open = false;
   }
-});
+
+  if (
+    clothingSubcategories &&
+    !clothingSubcategories.hidden &&
+    !clothingToggle?.contains(target) &&
+    !clothingSubcategories.contains(target)
+  ) {
+    setDrawerClothingExpanded(false);
+  }
+
+  if (drawer?.classList.contains('open') && !drawer.contains(target)) {
+    closeDrawer();
+  }
+}
+
+document.addEventListener('pointerdown', closeExpandedMenusOutside, true);
+// Fallback for keyboard-generated clicks and browsers without Pointer Events.
+document.addEventListener('click', closeExpandedMenusOutside, true);
 
 function syncCollectionFilterState() {
   const clothingSelected = ['clothing', 'co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory);
@@ -531,10 +559,7 @@ const clothingToggle = $('drawerClothingToggle');
 const clothingSubcategories = $('drawerClothingSubcategories');
 clothingToggle?.addEventListener('click', () => {
   const expanded = clothingToggle.getAttribute('aria-expanded') === 'true';
-  clothingToggle.setAttribute('aria-expanded', String(!expanded));
-  if (clothingSubcategories) clothingSubcategories.hidden = expanded;
-  const indicator = clothingToggle.querySelector('.drawer-category-chevron');
-  if (indicator) indicator.textContent = expanded ? '＋' : '−';
+  setDrawerClothingExpanded(!expanded);
 });
 
 drawer?.querySelectorAll('[data-drawer-category]').forEach(button => {
