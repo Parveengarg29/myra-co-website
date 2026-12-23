@@ -121,21 +121,47 @@ function renderColourOptions(container, values) {
       updateColourOptionsSelection();
 
       const image = safeImageUrl(colourImages[selectedColour]);
-      const galleryIndex = image ? productGalleryImages.indexOf(image) : -1;
-      if (galleryIndex >= 0) {
-        updateProductGalleryImage(galleryIndex);
-      } else if (image) {
-        activeProductImageUrl = image;
-        const mainImage = $('activeProductImage');
-        if (mainImage) mainImage.src = image;
-        const lightboxImage = $('lightboxImage');
-        if (lightboxImage) {
-          lightboxImage.src = image;
-          lightboxImage.alt = (product?.name || 'Product') + ' — ' + selectedColour;
-          lightboxImage.classList.remove('zoomed');
+      if (image) {
+        let galleryIndex = productGalleryImages.indexOf(image);
+
+        if (galleryIndex < 0) {
+          productGalleryImages.push(image);
+          galleryIndex = productGalleryImages.length - 1;
+
+          const gallery = $('productGallery');
+          let thumbnails = gallery?.querySelector('.gallery-thumbnails');
+          if (gallery && !thumbnails) {
+            thumbnails = document.createElement('div');
+            thumbnails.className = 'gallery-thumbnails';
+            gallery.appendChild(thumbnails);
+          }
+          if (thumbnails) {
+            const thumbnail = document.createElement('button');
+            thumbnail.type = 'button';
+            thumbnail.className = 'gallery-thumb';
+            thumbnail.dataset.galleryIndex = String(galleryIndex);
+            thumbnail.setAttribute('aria-label', 'View ' + selectedColour + ' product photo');
+            const thumbnailImage = document.createElement('img');
+            thumbnailImage.src = image;
+            thumbnailImage.alt = selectedColour;
+            thumbnailImage.loading = 'lazy';
+            thumbnailImage.decoding = 'async';
+            thumbnail.appendChild(thumbnailImage);
+            thumbnail.addEventListener('click', () => updateProductGalleryImage(Number(thumbnail.dataset.galleryIndex)));
+            thumbnails.appendChild(thumbnail);
+          }
         }
-        const counter = $('lightboxCounter');
-        if (counter) counter.textContent = selectedColour.toUpperCase();
+
+        updateProductGalleryImage(galleryIndex);
+        const mainImage = $('activeProductImage');
+        if (mainImage) mainImage.alt = (product?.name || 'Product') + ' — ' + selectedColour;
+
+        // On phones, bring the newly selected colour photo back into view.
+        if (window.matchMedia('(max-width: 760px)').matches) {
+          requestAnimationFrame(() => {
+            $('productGallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
       }
     });
   });
@@ -215,7 +241,11 @@ function updateProductGalleryImage(index) {
   activeProductImageUrl = imageUrl;
   const mainImage = $('activeProductImage');
   const lightboxImage = $('lightboxImage');
-  if (mainImage) mainImage.src = imageUrl;
+  const colourMatch = Object.entries(product?.colour_images || {}).find(([, url]) => safeImageUrl(url) === imageUrl);
+  if (mainImage) {
+    mainImage.src = imageUrl;
+    mainImage.alt = (product?.name || 'Product') + (colourMatch ? ' — ' + colourMatch[0] : '');
+  }
   if (lightboxImage) {
     lightboxImage.src = imageUrl;
     lightboxImage.alt = (product?.name || 'Product') + ' — photo ' + (productGalleryIndex + 1);
@@ -224,7 +254,6 @@ function updateProductGalleryImage(index) {
   $('productGallery')?.querySelectorAll('[data-gallery-index]').forEach(button => {
     button.classList.toggle('active', Number(button.dataset.galleryIndex) === productGalleryIndex);
   });
-  const colourMatch = Object.entries(product?.colour_images || {}).find(([, url]) => safeImageUrl(url) === imageUrl);
   if (colourMatch) {
     selectedColour = colourMatch[0];
     if ($('colourChosen')) $('colourChosen').textContent = selectedColour;
