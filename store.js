@@ -146,9 +146,8 @@ function productCardMarkup(product) {
     ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || 'MYRA & CO. product') + '" loading="lazy">'
     : '<div class="image-placeholder">MYRA &amp; CO.</div>';
   const isSaved = readWishlist().includes(Number(product.id));
-  const isNew = product.created_at && (Date.now() - new Date(product.created_at).getTime()) < 45 * 24 * 60 * 60 * 1000;
   const soldOut = Number(product.stock || 0) < 1;
-  const badge = soldOut ? 'SOLD OUT' : (product.is_best_seller ? 'BEST SELLER' : (isNew ? 'NEW ARRIVAL' : ''));
+  const badge = soldOut ? 'SOLD OUT' : (product.is_best_seller ? 'BEST SELLER' : '');
   return '<article class="product-card">' +
     (badge ? '<span class="product-badge">' + badge + '</span>' : '') +
     '<button class="wishlist-card-button' + (isSaved ? ' saved' : '') + '" type="button" data-wishlist-id="' + product.id + '" aria-label="' + (isSaved ? 'Remove from favourites' : 'Save to favourites') + '" aria-pressed="' + isSaved + '">' + (isSaved ? '♥' : '♡') + '</button>' +
