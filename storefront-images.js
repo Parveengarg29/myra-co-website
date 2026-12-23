@@ -1,4 +1,4 @@
-// Load the supplied MYRA & CO. campaign images from lightweight text chunks.
+// Load the supplied, optimized MYRA & CO. campaign images from AVIF chunks.
 async function loadStorefrontImage(prefix, partCount) {
   const parts = await Promise.all(
     Array.from({ length: partCount }, async (_, index) => {
@@ -15,14 +15,14 @@ async function loadStorefrontImage(prefix, partCount) {
     bytes[index] = binary.charCodeAt(index);
   }
 
-  return URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+  return URL.createObjectURL(new Blob([bytes], { type: 'image/avif' }));
 }
 
 (async function applyStorefrontImages() {
   try {
     const [heroUrl, accessoriesUrl] = await Promise.all([
-      loadStorefrontImage('hero-data', 4),
-      loadStorefrontImage('clutch-data', 4)
+      loadStorefrontImage('hero-avif', 4),
+      loadStorefrontImage('clutch-avif', 3)
     ]);
 
     const hero = document.querySelector('.hero-image');
@@ -30,15 +30,16 @@ async function loadStorefrontImage(prefix, partCount) {
       const image = document.createElement('img');
       image.className = 'hero-campaign-photo';
       image.src = heroUrl;
-      image.alt = 'MYRA & CO. knitwear collection shown in multiple colours with a model wearing a coordinated set';
+      image.alt = 'MYRA & CO. knitwear collection in several colours, styled with a model in a matching set';
       image.decoding = 'async';
+      image.fetchPriority = 'high';
       hero.replaceChildren(image);
     }
 
     const accessories = document.querySelector('.accessories-coming-soon img.accessories-full-photo');
     if (accessories) {
       accessories.src = accessoriesUrl;
-      accessories.alt = 'Embroidered evening clutches in black, blush, burgundy and ivory';
+      accessories.alt = 'Full view of embroidered evening clutches in black, blush, burgundy and ivory';
       accessories.decoding = 'async';
     }
   } catch (error) {
