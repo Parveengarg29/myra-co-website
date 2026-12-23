@@ -304,18 +304,17 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 }
 
 
-/* Mobile category panels sized like the previous three-card layout */
+
+/* Standalone high-resolution category cards; no triptych background cropping */
 .category-editorial-section{width:100%;max-width:1440px!important;margin:0 auto!important;padding:54px 24px 34px;background:var(--paper)}
 .category-editorial-heading{text-align:center;margin:0 0 30px}
 .category-editorial-heading h2{font:normal 40px Georgia,serif;margin:11px 0;color:var(--brown)}
 .category-editorial-heading p{font:14px Arial,sans-serif;color:var(--muted);margin:0}
 .category-editorial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-.category-editorial-card{display:block;position:relative;width:100%;aspect-ratio:2/3;background-image:url('./assets/category-editorial.avif');background-repeat:no-repeat;background-size:450% 100%;border:1px solid rgba(75,53,41,.08);border-radius:2px;overflow:hidden;text-decoration:none;box-shadow:0 3px 14px rgba(69,44,28,.08);filter:brightness(1.035) contrast(1.045) saturate(1.08)}
-.category-editorial-clothing{background-position:7% 50%}
-.category-editorial-jewellery{background-position:29% 50%}
-.category-editorial-accessories{background-position:93% 50%;cursor:default}
-.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.category-editorial-card{display:block;position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;border:1px solid rgba(75,53,41,.08);border-radius:2px;background:none!important;text-decoration:none;box-shadow:0 3px 14px rgba(69,44,28,.08)}
+.category-editorial-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .category-editorial-card:focus-visible{outline:2px solid #593b2c;outline-offset:3px}
+.category-editorial-accessories{cursor:default}
 .category-editorial-clothing-links{max-width:920px;margin:32px auto 0;padding:22px 0 0;border-top:1px solid var(--line)}
 .category-editorial-clothing-heading{text-align:center;margin-bottom:18px}
 .category-editorial-clothing-heading h3{font:normal 28px Georgia,serif;margin:8px 0;color:var(--brown)}
@@ -392,9 +391,15 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
     <p>Pieces to wear, love and make your own.</p>
   </div>
   <div class="category-editorial-grid">
-    <a class="category-editorial-card category-editorial-clothing" href="#new" data-category-jump="clothing" aria-label="Clothing — Shop Clothing"><span class="sr-only">Clothing — Shop Clothing</span></a>
-    <a class="category-editorial-card category-editorial-jewellery" href="#new" data-category-jump="jewellery" aria-label="Jewellery — Shop Jewellery"><span class="sr-only">Jewellery — Shop Jewellery</span></a>
-    <div class="category-editorial-card category-editorial-accessories" role="img" aria-label="Accessories — Coming Soon"><span class="sr-only">Accessories — Coming Soon</span></div>
+    <a class="category-editorial-card category-editorial-clothing" href="#new" data-category-jump="clothing" aria-label="Shop Clothing">
+      <img src="./assets/category-clothing-editorial.webp" alt="Clothing — Shop Clothing" fetchpriority="high">
+    </a>
+    <a class="category-editorial-card category-editorial-jewellery" href="#new" data-category-jump="jewellery" aria-label="Shop Jewellery">
+      <img src="./assets/category-jewellery-editorial.webp" alt="Jewellery — Shop Jewellery" loading="lazy">
+    </a>
+    <div class="category-editorial-card category-editorial-accessories" role="img" aria-label="Accessories — Coming Soon">
+      <img src="./assets/category-accessories-editorial.webp" alt="Accessories — Coming Soon" loading="lazy">
+    </div>
   </div>
   <div class="category-editorial-clothing-links">
     <div class="category-editorial-clothing-heading">
