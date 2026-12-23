@@ -583,6 +583,34 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
  .category-tile-name b{display:none}
 }
 
+
+/* Exact user-approved winter hero photo, reconstructed from lossless image strips */
+@media(min-width:761px){
+  .hero{grid-template-columns:minmax(320px,.68fr) minmax(0,1.32fr);height:525px;min-height:525px}
+}
+.hero-image{position:relative;overflow:hidden}
+.hero-photo-slices{
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  height:100%;
+  width:auto;
+  min-width:100%;
+  aspect-ratio:1036/525;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.hero-photo-slices img{
+  display:block;
+  flex:0 0 calc(100% / 14);
+  width:100%;
+  height:calc(100% / 14);
+  min-height:0;
+  object-fit:fill;
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
@@ -627,7 +655,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="drawer-footer"><span>Free Canada-wide shipping on orders $120+</span><span>$12 shipping under $120 · Free Brampton pickup</span></div>
 </aside>
 <main id="top">
-<section class="hero"><div class="hero-copy"><span class="eyebrow">WOMEN’S COLLECTION</span><h1>Winter<br>Edit</h1><p>Timeless pieces for a warm and elegant season.</p><a class="btn" href="#new">Shop the Collection <span aria-hidden="true">→</span></a></div><div class="hero-image"><img id="homepageHeroPhoto" src="./assets/myra-winter-hero.webp" alt="MYRA &amp; CO. winter knitwear collection" fetchpriority="high"></div></section>
+<section class="hero"><div class="hero-copy"><span class="eyebrow">WOMEN’S COLLECTION</span><h1>Winter<br>Edit</h1><p>Timeless pieces for a warm and elegant season.</p><a class="btn" href="#new">Shop the Collection <span aria-hidden="true">→</span></a></div><div class="hero-image"><div class="hero-photo-slices" role="img" aria-label="Winter Edit campaign photo featuring a model in cream knitwear and a brown embroidered shawl"><img src="./assets/myra-home-hero-strip-01.webp" alt="" aria-hidden="true" fetchpriority="high"><img src="./assets/myra-home-hero-strip-02.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-03.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-04.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-05.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-06.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-07.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-08.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-09.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-10.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-11.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-12.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-13.webp" alt="" aria-hidden="true" loading="eager"><img src="./assets/myra-home-hero-strip-14.webp" alt="" aria-hidden="true" loading="eager"></div></div></section>
 <section class="category-editorial-section" id="categories" aria-label="Shop MYRA &amp; CO. categories">
   <div class="category-editorial-heading">
     
@@ -756,7 +784,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-resend-1"></script>
 <script type="module" src="./store.js?v=20261223-clothing-toggle-1"></script>
-<script defer src="./homepage-hero-loader.js?v=20261223-winter-editorial-1"></script>
+
 
 
 </body></html>
