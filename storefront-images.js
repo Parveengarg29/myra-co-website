@@ -1,4 +1,4 @@
-// Load the supplied, optimized MYRA & CO. campaign images from AVIF chunks.
+// Load the supplied, optimized MYRA & CO. accessories campaign image from AVIF chunks.
 async function loadStorefrontImage(prefix, partCount) {
   const parts = await Promise.all(
     Array.from({ length: partCount }, async (_, index) => {
@@ -14,28 +14,12 @@ async function loadStorefrontImage(prefix, partCount) {
   for (let index = 0; index < binary.length; index += 1) {
     bytes[index] = binary.charCodeAt(index);
   }
-
   return URL.createObjectURL(new Blob([bytes], { type: 'image/avif' }));
 }
 
 (async function applyStorefrontImages() {
   try {
-    const [heroUrl, accessoriesUrl] = await Promise.all([
-      loadStorefrontImage('hero-avif', 4),
-      loadStorefrontImage('clutch-avif', 3)
-    ]);
-
-    const hero = document.querySelector('.hero-image');
-    if (hero) {
-      const image = document.createElement('img');
-      image.className = 'hero-campaign-photo';
-      image.src = heroUrl;
-      image.alt = 'MYRA & CO. knitwear collection in several colours, styled with a model in a matching set';
-      image.decoding = 'async';
-      image.fetchPriority = 'high';
-      hero.replaceChildren(image);
-    }
-
+    const accessoriesUrl = await loadStorefrontImage('clutch-avif', 3);
     const accessories = document.querySelector('.accessories-coming-soon img.accessories-full-photo');
     if (accessories) {
       accessories.src = accessoriesUrl;
@@ -43,6 +27,6 @@ async function loadStorefrontImage(prefix, partCount) {
       accessories.decoding = 'async';
     }
   } catch (error) {
-    console.error('MYRA & CO. campaign images could not be loaded:', error);
+    console.error('MYRA & CO. accessories image could not be loaded:', error);
   }
 })();
