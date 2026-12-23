@@ -20,7 +20,14 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 .option-block{margin:28px 0}.option-heading{font-size:13px;margin-bottom:13px}.option-heading strong{font-weight:500}
 .option-buttons{display:flex;gap:0;flex-wrap:wrap;border:1px solid #cfcac4;width:max-content;max-width:100%}.option-button{min-width:74px;min-height:54px;padding:12px 18px;border:0;border-right:1px solid #cfcac4;background:white;color:#171513;font-size:13px;cursor:pointer}.option-button:last-child{border-right:0}.option-button.selected{outline:1px solid #111;outline-offset:-2px;background:#faf8f5}
 .option-button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
-.colours{display:flex;gap:9px;flex-wrap:wrap}.colour-chip{border:1px solid #d8d1c9;background:white;padding:10px 14px;font-size:12px;cursor:pointer}.colour-chip.selected{outline:1px solid #111;outline-offset:1px;border-color:#111}
+.colours{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.colour-chip{border:1px solid #d8d1c9;background:white;padding:10px 14px;font-size:12px;cursor:pointer}
+.colour-chip.selected{outline:1px solid #111;outline-offset:1px;border-color:#111}
+.colour-photo-option{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:6px;width:76px;padding:4px;border:1px solid transparent;background:transparent;color:#4b3529;cursor:pointer}
+.colour-photo-option img{display:block;width:66px;height:78px;object-fit:cover;border:1px solid #e7ded4;border-radius:5px;background:#f7f3ed}
+.colour-photo-option.selected{outline:1px solid #4b3529;outline-offset:1px;border-color:#4b3529;border-radius:6px}
+.colour-photo-label{max-width:100%;font-size:10px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.colour-photo-placeholder{display:grid;place-items:center;width:66px;height:58px;border:1px dashed #cfcac4;background:#faf8f5;color:#806c5d;font:10px Arial,sans-serif}
 .fulfilment-title{font-size:13px;letter-spacing:1.1px;margin-bottom:13px}.fulfilment-list{display:grid;gap:17px;margin:22px 0 32px}
 .fulfilment-row{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;cursor:pointer;font-size:14px;line-height:1.5}
 .fulfilment-row input{width:17px;height:17px;margin:3px 0 0;accent-color:#111}.fulfilment-row strong{font-weight:500;display:block}.fulfilment-row small{display:block;color:#777;font-size:12px;margin-top:2px}
@@ -373,5 +380,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261223-clothing-toggle-1"></script>
+<script type="module" src="./product.js?v=20261223-colour-photo-swatches-1"></script>
 </body></html>
