@@ -241,10 +241,135 @@ async function loadOrders() {
   }
 }
 
+function addColourVariantRow(name = '', imageUrl = '') {
+  const container = $('colourVariantList');
+  if (!container) return;
+
+  const row = document.createElement('div');
+  row.className = 'colour-variant-row';
+  row.dataset.existingImage = safeUrl(imageUrl);
+
+  const nameWrap = document.createElement('div');
+  nameWrap.className = 'colour-variant-name';
+  const nameLabel = document.createElement('label');
+  nameLabel.textContent = 'Colour name';
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.maxLength = 40;
+  nameInput.placeholder = 'e.g. Chocolate Brown';
+  nameInput.value = name;
+  nameInput.dataset.colourName = 'true';
+  nameLabel.append(nameInput);
+  nameWrap.append(nameLabel);
+
+  const photoWrap = document.createElement('div');
+  photoWrap.className = 'colour-variant-photo';
+  const photoLabel = document.createElement('label');
+  photoLabel.textContent = 'Colour photo';
+  const photoInput = document.createElement('input');
+  photoInput.type = 'file';
+  photoInput.accept = 'image/jpeg,image/png,image/webp,image/avif';
+  photoInput.dataset.colourPhoto = 'true';
+  const photoHelp = document.createElement('span');
+  photoHelp.className = 'message';
+  photoHelp.textContent = 'JPG, PNG, WEBP or AVIF · under 8 MB';
+  photoLabel.append(photoInput);
+  photoWrap.append(photoLabel, photoHelp);
+
+  let preview;
+  if (row.dataset.existingImage) {
+    preview = document.createElement('img');
+    preview.className = 'colour-variant-preview';
+    preview.alt = name ? name + ' colour preview' : 'Colour preview';
+    preview.src = row.dataset.existingImage;
+  } else {
+    preview = document.createElement('div');
+    preview.className = 'colour-variant-empty';
+    preview.textContent = 'No photo yet';
+  }
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'colour-variant-remove';
+  remove.textContent = '×';
+  remove.setAttribute('aria-label', 'Remove this colour option');
+  remove.addEventListener('click', () => {
+    if (row.dataset.previewObjectUrl) URL.revokeObjectURL(row.dataset.previewObjectUrl);
+    row.remove();
+  });
+
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    if (row.dataset.previewObjectUrl) URL.revokeObjectURL(row.dataset.previewObjectUrl);
+    const objectUrl = URL.createObjectURL(file);
+    row.dataset.previewObjectUrl = objectUrl;
+    const image = document.createElement('img');
+    image.className = 'colour-variant-preview';
+    image.alt = (nameInput.value.trim() || 'Colour') + ' selected photo preview';
+    image.src = objectUrl;
+    preview.replaceWith(image);
+    preview = image;
+  });
+
+  nameInput.addEventListener('input', () => {
+    if (preview instanceof HTMLImageElement && row.dataset.existingImage) {
+      preview.alt = (nameInput.value.trim() || 'Colour') + ' colour preview';
+    }
+  });
+
+  row.append(nameWrap, photoWrap, preview, remove);
+  container.append(row);
+  return nameInput;
+}
+
+function renderColourVariantEditor(coloursValue = '', colourImagesValue = {}) {
+  const container = $('colourVariantList');
+  if (!container) return;
+  container.innerHTML = '';
+  const imageMap = colourImagesValue && typeof colourImagesValue === 'object' && !Array.isArray(colourImagesValue)
+    ? colourImagesValue
+    : {};
+  const names = String(coloursValue || '').split(',').map(value => value.trim()).filter(Boolean);
+  const allNames = [...new Set([...names, ...Object.keys(imageMap)])];
+  allNames.forEach(name => addColourVariantRow(name, imageMap[name] || ''));
+}
+
+async function collectColourVariants() {
+  const rows = [...($('colourVariantList')?.querySelectorAll('.colour-variant-row') || [])];
+  const names = [];
+  const imageMap = {};
+  const seen = new Set();
+
+  for (const row of rows) {
+    const name = row.querySelector('[data-colour-name]')?.value.trim() || '';
+    const file = row.querySelector('[data-colour-photo]')?.files?.[0] || null;
+    if (!name && !file) continue;
+    if (!name) throw new Error('Please enter a colour name for each uploaded photo.');
+    const normalized = name.toLocaleLowerCase();
+    if (seen.has(normalized)) throw new Error('Each colour must have a unique name: "' + name + '" is listed more than once.');
+    seen.add(normalized);
+    names.push(name);
+
+    const uploadedUrl = file ? await uploadPhoto(file) : null;
+    const existingUrl = safeUrl(row.dataset.existingImage || '');
+    const url = uploadedUrl || existingUrl;
+    if (url) imageMap[name] = url;
+  }
+
+  $('colours').value = names.join(', ');
+  return { colours: names.join(', ') || null, colour_images: imageMap };
+}
+
+$('addColourVariant')?.addEventListener('click', () => {
+  const input = addColourVariantRow();
+  input?.focus();
+});
+
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,colours,colour_images,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .order('created_at', { ascending: false });
   if (error) {
     $('productList').textContent = error.message;
@@ -295,6 +420,7 @@ $('productForm').addEventListener('submit', async (event) => {
     const selectedGalleryFiles = Array.from($('galleryPhotos').files || []);
     if (selectedGalleryFiles.length > 7) throw new Error('Choose up to 7 additional gallery photos.');
     const uploadedGallery = await Promise.all(selectedGalleryFiles.map(uploadPhoto));
+    const colourVariants = await collectColourVariants();
     const relatedIds = $('pairsWithIds').value.trim()
       ? [...new Set($('pairsWithIds').value.split(',').map(value => Number(value.trim())).filter(value => Number.isSafeInteger(value) && value > 0))]
       : (existing?.related_product_ids || []);
@@ -310,7 +436,8 @@ $('productForm').addEventListener('submit', async (event) => {
       price: Number($('price').value),
       category: $('category').value,
       sizes: $('sizes').value.trim() || null,
-      colours: $('colours').value.trim() || null,
+      colours: colourVariants.colours,
+      colour_images: colourVariants.colour_images,
       stock: Number($('stock').value),
       image_url: uploadedUrl || existing?.image_url || null,
       gallery_images: [...(existing?.gallery_images || []), ...uploadedGallery.filter(Boolean)],
@@ -353,6 +480,7 @@ function resetForm() {
   $('bestSeller').checked = false;
   $('galleryPhotos').value = '';
   $('pairsWithIds').value = '';
+  renderColourVariantEditor('', {});
   $('formTitle').textContent = 'Add a product';
   $('saveProduct').textContent = 'Save product';
   $('cancelEdit').classList.add('hidden');
@@ -367,6 +495,7 @@ function beginEdit(id) {
   $('stock').value = p.stock ?? 0;
   $('sizes').value = p.sizes || '';
   $('colours').value = p.colours || '';
+  renderColourVariantEditor(p.colours || '', p.colour_images || {});
   $('description').value = p.description || '';
   $('material').value = p.material || '';
   $('fit').value = p.fit || '';
