@@ -250,7 +250,7 @@ function renderProducts() {
       ? true
       : selectedCategory === 'clothing'
         ? isClothing
-        : selectedCategory === 'cord-set'
+        : selectedCategory === 'co-ord'
           ? /cord\s*sets?|co[\s-]?ord|matching\s*sets?/.test(categoryText)
           : selectedCategory === 'cardigan'
             ? /cardigan|sweater|knit/.test(categoryText)
