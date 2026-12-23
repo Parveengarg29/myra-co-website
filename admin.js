@@ -198,18 +198,28 @@ async function loadReviews() {
   }
 }
 
+let showArchivedOrders = false;
+
 async function loadOrders() {
   const list = $('orderList');
   if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
-  list.innerHTML = '<p class="message">Loading orders…</p>';
+  list.innerHTML = '<p class="message">Loading paid orders…</p>';
   try {
-    const { data, error } = await supabase.from('orders')
-      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents,fulfillment_status,tracking_carrier,tracking_number,tracking_url')
-      .order('created_at', { ascending: false })
-      .limit(100);
+    let query = supabase.from('orders')
+      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents,fulfillment_status,tracking_carrier,tracking_number,tracking_url,archived_at')
+      .eq('status', 'paid')
+      .not('paid_at', 'is', null);
+
+    query = showArchivedOrders
+      ? query.not('archived_at', 'is', null)
+      : query.is('archived_at', null);
+
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     if (!data || !data.length) {
-      list.innerHTML = '<p class="message">No online orders yet.</p>';
+      list.innerHTML = showArchivedOrders
+        ? '<p class="message">No archived paid orders.</p>'
+        : '<p class="message">No active paid orders yet. Unpaid and incomplete checkouts are hidden. Select “Show archived orders” to view archived purchases.</p>';
       return;
     }
     list.innerHTML = data.map(order => {
@@ -226,14 +236,17 @@ async function loadOrders() {
       } catch {}
       const date = order.created_at ? new Date(order.created_at).toLocaleString() : 'Date unavailable';
       const fulfilment = order.fulfillment_method === 'shipping' ? 'Canada shipping' : 'Brampton pickup';
-      const payment = order.paid_at ? 'Payment confirmed' : 'Payment not yet verified';
+      const payment = 'Payment confirmed';
+      const archiveAction = order.archived_at
+        ? '<button class="button secondary" type="button" data-restore-order="' + escapeHtml(order.id) + '">Restore to orders</button>'
+        : '<button class="button danger" type="button" data-archive-order="' + escapeHtml(order.id) + '">Remove from admin list</button>';
       return '<article class="product-row">' +
         '<div class="thumb" style="display:grid;place-items:center;font-size:11px">ORDER</div>' +
         '<div><h3>Order ' + escapeHtml(String(order.id).slice(0, 8).toUpperCase()) + ' · ' + escapeHtml(amount) + '</h3>' +
         '<p>' + items + '</p>' +
         '<p class="status">' + escapeHtml(date) + ' · ' + escapeHtml(fulfilment) +
         (order.customer_email ? ' · ' + escapeHtml(order.customer_email) : '') + '</p>' +
-        '<p class="status">Order status: ' + escapeHtml(order.status || 'Pending') + ' · ' + payment +
+        '<p class="status">Order status: Paid · ' + payment +
         (order.tax_province ? ' · ' + escapeHtml(Number(order.gst_hst_rate) > 5 ? 'HST ' : 'GST ') + escapeHtml(String(order.gst_hst_rate)) + '% (' + escapeHtml(order.tax_province) + ') · Tax ' + escapeHtml(((Number(order.tax_amount_cents) || 0) / 100).toFixed(2)) + ' CAD' : '') +
         (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p>' +
         '<div class="order-fulfilment-editor">' +
@@ -245,13 +258,14 @@ async function loadOrders() {
         '<label>Tracking link<input type="url" maxlength="500" data-order-tracking-url="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_url || '') + '" placeholder="https://…"></label>' +
         '<button class="button secondary" type="button" data-save-order-fulfilment="' + escapeHtml(order.id) + '">Save customer update</button>' +
         '<span class="message" data-order-feedback="' + escapeHtml(order.id) + '" role="status" aria-live="polite"></span>' +
-        '</div></div></article>';
+        '</div>' +
+        '<div class="actions">' + archiveAction + '</div>' +
+        '</div></article>';
     }).join('');
   } catch (error) {
-    list.innerHTML = '<p class="message error">Could not load orders: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
+    list.innerHTML = '<p class="message error">Could not load paid orders: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
   }
 }
-
 function addColourVariantRow(name = '', imageUrl = '') {
   const container = $('colourVariantList');
   if (!container) return;
@@ -762,8 +776,39 @@ $('reviewModerationList')?.addEventListener('click', async event => {
 });
 $('refreshReviews')?.addEventListener('click', loadReviews);
 $('orderList')?.addEventListener('click', async event => {
+  if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+
+  const archiveButton = event.target.closest('[data-archive-order],[data-restore-order]');
+  if (archiveButton) {
+    const isRestore = archiveButton.hasAttribute('data-restore-order');
+    const orderId = isRestore ? archiveButton.dataset.restoreOrder : archiveButton.dataset.archiveOrder;
+    const prompt = isRestore
+      ? 'Restore this paid order to the active admin order list?'
+      : 'Remove this paid order from the active admin list? Its payment record and the customer’s order history will be preserved.';
+    if (!confirm(prompt)) return;
+
+    archiveButton.disabled = true;
+    archiveButton.textContent = isRestore ? 'Restoring…' : 'Removing…';
+    try {
+      const { data, error } = await supabase.from('orders')
+        .update({ archived_at: isRestore ? null : new Date().toISOString() })
+        .eq('id', orderId)
+        .eq('status', 'paid')
+        .not('paid_at', 'is', null)
+        .select('id');
+      if (error) throw error;
+      if (!data?.length) throw new Error('This order was not changed. Refresh and check its payment status.');
+      await loadOrders();
+    } catch (error) {
+      archiveButton.disabled = false;
+      archiveButton.textContent = isRestore ? 'Restore to orders' : 'Remove from admin list';
+      window.alert(error.message || 'Could not update this order.');
+    }
+    return;
+  }
+
   const button = event.target.closest('[data-save-order-fulfilment]');
-  if (!button || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  if (!button) return;
   const orderId = button.dataset.saveOrderFulfilment;
   const status = $('orderList').querySelector('[data-order-status="' + orderId + '"]')?.value || 'unfulfilled';
   const carrier = $('orderList').querySelector('[data-order-carrier="' + orderId + '"]')?.value.trim() || '';
@@ -800,5 +845,9 @@ $('orderList')?.addEventListener('click', async event => {
   } finally {
     button.disabled = false;
   }
+});
+$('showArchivedOrders')?.addEventListener('change', event => {
+  showArchivedOrders = event.target.checked;
+  loadOrders();
 });
 $('refreshOrders')?.addEventListener('click', loadOrders);
