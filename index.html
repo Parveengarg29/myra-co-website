@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Discover thoughtfully selected women's clothing and jewellery at MYRA & CO.">
-<title>MYRA &amp; CO. — Clothing &amp; Jewellery</title>
+<meta name="description" content="Discover thoughtfully selected women's clothing, jewellery and accessories at MYRA & CO.">
+<title>MYRA &amp; CO. — Clothing, Jewellery &amp; Accessories</title>
 <style>
 :root{--cream:#f7f3ed;--paper:#fffdf9;--brown:#4b3529;--muted:#806c5d;--line:#e7ded4;--accent:#a47b5c}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--brown);font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}
@@ -200,6 +200,31 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 
 .tax-province-select{width:100%;max-width:360px;min-height:48px;margin-top:10px;padding:12px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);font:13px Arial,sans-serif}
 .tax-province-select:disabled{opacity:.65}
+
+/* Clear top-level categories and nested clothing navigation */
+.categories{grid-template-columns:repeat(3,minmax(0,1fr))}
+.clothing-subcategory-block{max-width:920px;margin:30px auto 0;padding:22px 24px 0;border-top:1px solid var(--line)}
+.clothing-subcategory-heading{text-align:center;margin-bottom:16px}
+.clothing-subcategory-heading h3{font:normal 25px Georgia,serif;margin:7px 0;color:var(--brown)}
+.clothing-subcategory-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.clothing-subcategory-link{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;border:1px solid var(--line);background:var(--paper);font-size:11px;letter-spacing:.6px;color:var(--brown);transition:background .2s,color .2s,border-color .2s}
+.clothing-subcategory-link span{color:var(--muted)}
+.clothing-subcategory-link:hover{background:var(--brown);color:#fff;border-color:var(--brown)}
+.clothing-subcategory-link:hover span{color:#fff}
+.drawer-subcategories{display:grid;padding:0 0 8px 18px;border-bottom:1px solid var(--line)}
+.drawer-subcategories button{display:flex;justify-content:space-between;align-items:center;border:0;background:transparent;padding:10px 0;text-align:left;color:var(--muted);font:12px Arial,Helvetica,sans-serif;letter-spacing:.4px;cursor:pointer}
+.drawer-subcategories button span{font:13px Arial;color:var(--muted)}
+.drawer-subcategories button:hover{color:var(--brown)}
+@media(max-width:760px){
+  .categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .category,.category img{height:clamp(155px,43vw,225px);min-height:0}
+  .cat-label{left:7px;right:7px;bottom:8px;min-width:0;padding:9px 8px}
+  .cat-label strong{font-size:clamp(13px,3.8vw,17px)}
+  .cat-label span{font-size:7px;letter-spacing:.6px}
+  .clothing-subcategory-block{margin-top:22px;padding:18px 0 0}
+  .clothing-subcategory-links{grid-template-columns:1fr;gap:8px}
+  .clothing-subcategory-link{padding:13px 14px}
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -220,10 +245,14 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <nav class="drawer-navigation" aria-label="Shop categories">
 <button type="button" data-drawer-category="all"><span>Shop all</span><span>→</span></button>
 <button type="button" data-drawer-category="new"><span>New arrivals</span><span>→</span></button>
-<button type="button" data-drawer-category="clothing"><span>Clothing</span><span>→</span></button>
-<button type="button" data-drawer-category="co-ord"><span>Co-ord sets</span><span>→</span></button>
-<button type="button" data-drawer-category="cardigan"><span>Cardigans &amp; sweaters</span><span>→</span></button>
+<button type="button" data-drawer-category="clothing"><span>Clothing</span><span>−</span></button>
+<div class="drawer-subcategories" aria-label="Clothing subcategories">
+<button type="button" data-drawer-category="cord-set">Cord Sets <span>→</span></button>
+<button type="button" data-drawer-category="cardigan">Cardigans &amp; Sweaters <span>→</span></button>
+<button type="button" data-drawer-category="three-piece-suit">3-Piece Suits <span>→</span></button>
+</div>
 <button type="button" data-drawer-category="jewellery"><span>Jewellery</span><span>→</span></button>
+<button type="button" data-drawer-category="accessories"><span>Accessories</span><span>→</span></button>
 <button type="button" data-drawer-category="sale"><span>Sale</span><span>→</span></button>
 </nav>
 <div class="drawer-divider"></div>
@@ -238,11 +267,20 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="drawer-footer"><span>Free Canada-wide shipping on orders $120+</span><span>$12 shipping under $120 · Free Brampton pickup</span></div>
 </aside>
 <main id="top">
-<section class="hero"><div class="hero-copy"><span class="eyebrow">Thoughtfully selected · Beautifully styled</span><h1>Elegance in every detail.</h1><p>Discover clothing and jewellery chosen to bring a little more beauty to your everyday wardrobe.</p><a class="btn" href="#categories">Explore the collection</a></div><div class="hero-image" role="img" aria-label="Neutral-toned fashion editorial"></div></section>
+<section class="hero"><div class="hero-copy"><span class="eyebrow">Thoughtfully selected · Beautifully styled</span><h1>Elegance in every detail.</h1><p>Discover clothing, jewellery and accessories chosen to bring a little more beauty to your everyday wardrobe.</p><a class="btn" href="#categories">Explore the collection</a></div><div class="hero-image" role="img" aria-label="Neutral-toned fashion editorial"></div></section>
 <section class="section" id="categories"><div class="section-head"><span class="eyebrow">Find your favourites</span><h2>Shop by category</h2><p>Pieces to wear, love and make your own.</p></div>
 <div class="categories">
 <a class="category" href="#new" data-category-jump="clothing"><img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=1000&q=85" alt="Neutral women's clothing" loading="lazy"><div class="cat-label"><strong>Clothing</strong><span>Explore clothing →</span></div></a>
 <a class="category" href="#new" data-category-jump="jewellery"><img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1000&q=85" alt="Gold jewellery" loading="lazy"><div class="cat-label"><strong>Jewellery</strong><span>Explore jewellery →</span></div></a>
+<a class="category" href="#new" data-category-jump="accessories"><img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1000&q=85" alt="Fashion accessories and handbags" loading="lazy"><div class="cat-label"><strong>Accessories</strong><span>Explore accessories →</span></div></a>
+</div>
+<div class="clothing-subcategory-block">
+<div class="clothing-subcategory-heading"><span class="eyebrow">UNDER CLOTHING</span><h3>Shop clothing by style</h3></div>
+<div class="clothing-subcategory-links" aria-label="Clothing subcategories">
+<a class="clothing-subcategory-link" href="#new" data-category-jump="cord-set">Cord Sets <span>→</span></a>
+<a class="clothing-subcategory-link" href="#new" data-category-jump="cardigan">Cardigans &amp; Sweaters <span>→</span></a>
+<a class="clothing-subcategory-link" href="#new" data-category-jump="three-piece-suit">3-Piece Suits <span>→</span></a>
+</div>
 </div></section>
 <section class="section featured-section" id="new-arrivals">
 <div class="section-head"><span class="eyebrow">FRESH FINDS</span><h2>New arrivals</h2><p>The latest additions to the MYRA &amp; CO. collection.</p></div>
@@ -256,9 +294,11 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="filter-row" aria-label="Filter products">
 <button class="filter active" data-category-filter="all" type="button">All pieces</button>
 <button class="filter" data-category-filter="clothing" type="button">Clothing</button>
-<button class="filter" data-category-filter="co-ord" type="button">Co-ord sets</button>
-<button class="filter" data-category-filter="cardigan" type="button">Cardigans &amp; sweaters</button>
+<button class="filter" data-category-filter="cord-set" type="button">Cord Sets</button>
+<button class="filter" data-category-filter="cardigan" type="button">Cardigans &amp; Sweaters</button>
+<button class="filter" data-category-filter="three-piece-suit" type="button">3-Piece Suits</button>
 <button class="filter" data-category-filter="jewellery" type="button">Jewellery</button>
+<button class="filter" data-category-filter="accessories" type="button">Accessories</button>
 </div>
 <div class="store-toolbar">
 <span id="catalogueStatus" class="store-results" role="status" aria-live="polite">Loading the collection…</span>
@@ -279,7 +319,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </section>
 <section class="note" id="about"><span class="eyebrow">A note from us</span><h2>Made for your everyday moments.</h2><p>MYRA &amp; CO. brings together women's clothing and jewellery with an eye for timeless details, versatile styling and pieces that feel special.</p><a class="btn" href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Follow our journey</a></section>
 </main>
-<footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a> &nbsp;·&nbsp; <a href="https://wa.me/14379889437" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp; <a href="help.html">Shipping &amp; FAQs</a> &nbsp;·&nbsp; <a href="size-guide.html">Size guide</a></p><p class="copyright">© 2026 MYRA &amp; CO. All rights reserved.</p></footer>
+<footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY · ACCESSORIES</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a> &nbsp;·&nbsp; <a href="https://wa.me/14379889437" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp; <a href="help.html">Shipping &amp; FAQs</a> &nbsp;·&nbsp; <a href="size-guide.html">Size guide</a></p><p class="copyright">© 2026 MYRA &amp; CO. All rights reserved.</p></footer>
 
 <div id="quickAddBackdrop" class="quick-add-backdrop" hidden>
 <section class="quick-add-modal" role="dialog" aria-modal="true" aria-labelledby="quickAddName">
