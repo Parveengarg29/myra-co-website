@@ -35,7 +35,7 @@ async function loadStorefrontImage(prefix, partCount) {
       hero.replaceChildren(image);
     }
 
-    const accessories = document.querySelector('[data-category-jump="accessories"] img');
+    const accessories = document.querySelector('.accessories-coming-soon img.accessories-full-photo');
     if (accessories) {
       accessories.src = accessoriesUrl;
       accessories.alt = 'Embroidered evening clutches in black, blush, burgundy and ivory';
