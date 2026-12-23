@@ -525,16 +525,75 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .home-benefit{font-size:10px}
 }
 
+
+/* Desktop layout matched to supplied MYRA & CO. winter reference */
+@media(min-width:761px){
+ .announcement{display:flex;align-items:center;justify-content:center;gap:14px;min-height:44px;padding:8px 20px;background:#4b2417;color:#fffaf4;font-size:15px;letter-spacing:.25px;text-transform:none}
+ .announcement svg{width:34px;height:24px;flex:0 0 auto}
+ .announcement i{font-style:normal;opacity:.75;padding:0 13px}
+ .header{position:relative;background:#fffaf4;border-bottom:1px solid #eadfd4}
+ .nav{width:100%;max-width:1440px;min-height:100px;padding:16px 38px;margin:0 auto;display:grid;grid-template-columns:auto minmax(280px,1fr) auto;align-items:center;gap:32px}
+ .nav-left{display:none}
+ .logo{justify-self:start;text-align:left;padding-right:36px;border-right:1px solid #bba99a;font-size:38px;line-height:1;letter-spacing:1.3px}
+ .logo small{display:none}
+ .desktop-navigation{display:flex;align-items:center;justify-content:center;gap:clamp(28px,5vw,76px)}
+ .desktop-navigation a{color:var(--brown);font:normal 22px Georgia,serif;white-space:nowrap;transition:opacity .2s}
+ .desktop-navigation a:hover{opacity:.62}
+ .nav-right{display:flex;align-items:center;justify-self:end;gap:25px}
+ .nav-action{display:flex;align-items:center;justify-content:center;position:relative;padding:7px;color:var(--brown);font-size:0}
+ .nav-action-label{display:none}
+ .nav-icon{display:block;width:28px;height:28px}
+ .nav-icon-count{position:absolute;top:0;right:-5px;min-width:17px;height:17px;padding:2px 4px;border-radius:20px;background:#4b2417;color:#fff;font:9px/13px Arial,sans-serif;text-align:center}
+ .hero{display:grid;grid-template-columns:minmax(320px,.78fr) minmax(0,1.22fr);width:100%;max-width:1536px;min-height:525px;height:min(52vw,560px);margin:0 auto;background:#f7eadd}
+ .hero-copy{order:0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:54px clamp(38px,7vw,108px);background:#f7eadd;text-align:left}
+ .hero-copy .eyebrow{font-size:13px;letter-spacing:4px;color:#4b3529}
+ .hero-copy .eyebrow:after{content:"";display:block;width:90px;margin:25px 0 0;border-top:1px solid #ad927c}
+ .hero h1{max-width:480px;margin:24px 0 8px;font:normal clamp(64px,7vw,100px)/.91 Georgia,serif;letter-spacing:-2px;color:#3d2117}
+ .hero p{display:block;max-width:390px;margin:12px 0 0;color:#39251c;font:italic clamp(20px,2vw,28px)/1.25 Georgia,serif}
+ .hero .btn{display:inline-flex;align-items:center;gap:13px;margin-top:26px;padding:16px 23px;min-width:300px;justify-content:center;background:#4b2417;border-color:#4b2417;font:normal 18px Georgia,serif;letter-spacing:0;text-transform:none}
+ .hero .btn span{font:22px Arial,sans-serif}
+ .hero-image{order:1;display:block!important;position:relative;width:100%;height:100%;min-height:0;overflow:hidden;background:#ead6c4!important}
+ .hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+ .category-editorial-section{width:100%;max-width:1536px!important;margin:0 auto!important;padding:22px clamp(24px,4.7vw,72px) 30px;background:#fff7ef}
+ .category-editorial-heading{margin:0 0 30px;text-align:center}
+ .category-editorial-heading h2{display:flex;align-items:center;justify-content:center;gap:30px;margin:0;font:normal clamp(36px,3.4vw,48px) Georgia,serif;color:#43271d}
+ .category-editorial-heading h2:before,.category-editorial-heading h2:after{content:"";width:clamp(70px,10vw,150px);height:1px;background:#bda895}
+ .category-editorial-artwork{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:1392px;margin:0 auto;background:transparent!important;box-shadow:none!important}
+ .category-tile{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-width:0;height:212px;gap:8px;padding:0 14px 0 0;overflow:hidden;border:1px solid #ead9c9;border-radius:8px;background:#f3e4d7;color:#43271d;text-decoration:none;text-align:left;box-shadow:0 2px 7px rgba(65,39,25,.06);transition:transform .2s,box-shadow .2s}
+ .category-tile:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(65,39,25,.1)}
+ .category-tile-image{display:block;flex:0 0 52%;width:52%;height:100%;max-width:none;aspect-ratio:auto;overflow:hidden;border-radius:0;background:#ead6c4}
+ .category-tile-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+ .category-tile-name{display:flex;align-items:center;justify-content:center;gap:12px;flex:1 1 auto;min-width:0;font:normal clamp(19px,1.8vw,29px)/1.15 Georgia,serif;white-space:nowrap}
+ .category-tile-name b{font:normal 25px Arial,sans-serif}
+ .home-benefits{max-width:1080px;margin:34px auto 20px}
+ .new-arrivals-section{padding-top:38px}
+}
+@media(max-width:760px){
+ .announcement{display:none!important}
+ .desktop-navigation{display:none!important}
+ .nav-left{display:block}
+ .hero-copy{order:1}
+ .hero-image{order:0}
+ .hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:38% center}
+ .category-tile{height:auto;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;flex-direction:column;gap:10px}
+ .category-tile:hover{transform:none;box-shadow:none}
+ .category-tile-image{flex:0 0 auto;width:100%;height:auto;max-width:140px;aspect-ratio:1;border-radius:50%;overflow:hidden}
+ .category-tile-image img{width:100%;height:100%;object-fit:cover}
+ .category-tile-name{display:block;flex:0 0 auto;font:normal clamp(15px,4.4vw,23px)/1.2 Georgia,serif;white-space:normal;text-align:center}
+ .category-tile-name b{display:none}
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="announcement">A LITTLE ELEGANCE FOR EVERY DAY · FREE CANADA-WIDE SHIPPING ON ORDERS $120+</div>
+<div class="announcement"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M1 4h19v13H1zM20 8h6l5 5v4H20z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="25" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Free Shipping on Orders $120+ <i aria-hidden="true">|</i> Canada-Wide</span></div>
 <header class="header"><nav class="nav">
 <div class="nav-left"><button id="menuOpen" class="menu-trigger" type="button" aria-controls="siteDrawer" aria-expanded="false"><span class="menu-lines" aria-hidden="true">☰</span><span>MENU</span></button></div>
 <a class="logo" href="#top">MYRA &amp; CO.<small>CLOTHING · JEWELLERY · ACCESSORIES</small></a>
-<div class="nav-right"><button id="searchOpen" class="nav-action" type="button" aria-label="Search products"><span class="nav-action-label">SEARCH</span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button><a class="nav-action" href="#saved">SAVED <span id="wishlistCount" class="cart-badge">0</span></a><a class="nav-action nav-bag-link" href="cart.html"><span class="nav-action-label">BAG</span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="cartCount" class="cart-badge nav-icon-count">0</span></a></div>
+<nav class="desktop-navigation" aria-label="Main navigation"><a href="#new" data-category-jump="clothing">Clothing</a><a href="#new" data-category-jump="jewellery">Jewellery</a><a href="#new" data-category-jump="accessories">Accessories</a></nav>
+<div class="nav-right"><button id="searchOpen" class="nav-action" type="button" aria-label="Search products"><span class="nav-action-label">SEARCH</span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button><a class="nav-action nav-wishlist-link" href="#saved" aria-label="Saved favourites"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11a4.6 4.6 0 0 1 8.8-1.6 4.6 4.6 0 0 1 8.8 1.6Z"/></svg><span id="wishlistCount" class="cart-badge nav-icon-count">0</span></a><a class="nav-action nav-bag-link" href="cart.html"><span class="nav-action-label">BAG</span><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="cartCount" class="cart-badge nav-icon-count">0</span></a></div>
 </nav></header>
 <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 <aside id="siteDrawer" class="menu-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
@@ -568,7 +627,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="drawer-footer"><span>Free Canada-wide shipping on orders $120+</span><span>$12 shipping under $120 · Free Brampton pickup</span></div>
 </aside>
 <main id="top">
-<section class="hero"><div class="hero-image" role="img" aria-label="Soft neutral knitwear styled with delicate spring branches"></div><div class="hero-copy"><span class="eyebrow">CURATED FOR YOU</span><h1>Clothing, Jewellery &amp; Accessories</h1><a class="btn" href="#new">SHOP NOW <span aria-hidden="true">→</span></a></div></section>
+<section class="hero"><div class="hero-copy"><span class="eyebrow">WOMEN’S COLLECTION</span><h1>Winter<br>Edit</h1><p>Timeless pieces for a warm and elegant season.</p><a class="btn" href="#new">Shop the Collection <span aria-hidden="true">→</span></a></div><div class="hero-image"><img id="homepageHeroPhoto" src="./assets/myra-winter-hero.webp" alt="MYRA &amp; CO. winter knitwear collection" fetchpriority="high"></div></section>
 <section class="category-editorial-section" id="categories" aria-label="Shop MYRA &amp; CO. categories">
   <div class="category-editorial-heading">
     
@@ -578,15 +637,15 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   <div class="category-editorial-artwork" role="group" aria-label="Shop by category">
     <a class="category-tile" href="#new" data-category-jump="clothing" aria-label="Shop Clothing">
       <span class="category-tile-image"><img src="./assets/category-clothing-editorial.webp" alt="Folded neutral knitwear" loading="lazy"></span>
-      <span class="category-tile-name">Clothing</span>
+      <span class="category-tile-name">Clothing <b aria-hidden="true">→</b></span>
     </a>
     <a class="category-tile" href="#new" data-category-jump="jewellery" aria-label="Shop Jewellery">
       <span class="category-tile-image"><img src="./assets/category-jewellery-editorial.webp" alt="Gold and pearl jewellery" loading="lazy"></span>
-      <span class="category-tile-name">Jewellery</span>
+      <span class="category-tile-name">Jewellery <b aria-hidden="true">→</b></span>
     </a>
     <a class="category-tile" href="#new" data-category-jump="accessories" aria-label="Shop Accessories">
       <span class="category-tile-image"><img src="./assets/category-accessories-editorial.webp" alt="Embroidered evening clutch" loading="lazy"></span>
-      <span class="category-tile-name">Accessories</span>
+      <span class="category-tile-name">Accessories <b aria-hidden="true">→</b></span>
     </a>
   </div>
   <section class="home-benefits" aria-label="MYRA &amp; CO. shopping benefits">
