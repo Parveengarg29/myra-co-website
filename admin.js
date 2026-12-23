@@ -421,7 +421,7 @@ $('productForm').addEventListener('submit', async (event) => {
     const existing = id ? productCache.find(p => String(p.id) === id) : null;
     const uploadedUrl = await uploadPhoto($('photo').files[0]);
     const selectedGalleryFiles = Array.from($('galleryPhotos').files || []);
-    if (selectedGalleryFiles.length > 7) throw new Error('Choose up to 7 additional gallery photos.');
+    if (selectedGalleryFiles.length > 3) throw new Error('Choose up to 3 additional gallery photos. The main photo makes 4 in total.');
     const uploadedGallery = await Promise.all(selectedGalleryFiles.map(uploadPhoto));
     const colourVariants = await collectColourVariants();
     const relatedIds = $('pairsWithIds').value.trim()
