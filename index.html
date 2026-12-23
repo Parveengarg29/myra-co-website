@@ -60,7 +60,12 @@
 .section{max-width:1180px;margin:auto;padding:75px 24px}.section-head{text-align:center;margin-bottom:35px}.section-head h2{font:normal 36px Georgia,serif;margin:10px 0}.section-head p{font-size:13px;color:var(--muted)}
 .categories{display:grid;grid-template-columns:1fr 1fr;gap:22px}.category{position:relative;min-height:380px;overflow:hidden;background:var(--cream)}.category img{width:100%;height:380px;object-fit:cover;display:block;transition:transform .5s}.category:hover img{transform:scale(1.035)}
 .cat-label{position:absolute;bottom:20px;left:20px;background:rgba(255,253,249,.94);padding:17px 22px;min-width:190px}.cat-label strong{display:block;font:24px Georgia,serif}.cat-label span{display:block;font-size:9px;letter-spacing:1.5px;margin-top:8px;text-transform:uppercase}
-.filter-row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:25px 0 32px}.filter{border:1px solid var(--line);background:transparent;color:var(--brown);padding:10px 16px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer}.filter.active,.filter:hover{background:var(--brown);color:#fff;border-color:var(--brown)}
+.collection-filter-layout{margin:25px 0 32px}.filter-row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0}.filter{border:1px solid var(--line);background:transparent;color:var(--brown);padding:10px 16px;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer}.filter.active,.filter:hover{background:var(--brown);color:#fff;border-color:var(--brown)}
+.collection-clothing-toggle .collection-chevron{display:inline-block;margin-left:8px;font:14px Arial,sans-serif;transition:transform .2s}
+.collection-clothing-toggle[aria-expanded="true"] .collection-chevron{transform:rotate(45deg)}
+.collection-clothing-subfilters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:13px auto 0;padding:13px 0 0;border-top:1px solid var(--line)}
+.collection-clothing-subfilters .filter{font-size:9px;padding:9px 14px}
+#collectionClothingSubcategories[hidden]{display:none!important}
 .products{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.product-card{border:1px solid var(--line);padding-bottom:17px;background:#fff}.product-photo{height:330px;background:var(--cream)}.product-photo img{width:100%;height:100%;object-fit:cover;display:block}.image-placeholder{height:100%;display:grid;place-items:center;color:var(--muted);font:18px Georgia,serif;letter-spacing:2px}
 .product-info{padding:15px 14px 0}.product-category{font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:var(--muted)}.product-info h3{font:19px Georgia,serif;margin:9px 0 6px}.product-description,.product-options{font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0}.product-price{font-size:13px;margin-top:12px}
 .empty-state{grid-column:1/-1;text-align:center;background:var(--cream);padding:45px 22px}.empty-state h3{font:30px Georgia,serif;margin:12px}.empty-state p{font-size:13px;color:var(--muted);line-height:1.8}
@@ -106,7 +111,7 @@
 .store-results{font-size:11px;color:var(--muted);letter-spacing:.4px}
 .store-sort{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 .store-sort select{min-width:150px;padding:10px 12px;border:1px solid var(--line);background:var(--paper);color:var(--brown);font-size:12px}
-.filter-row{margin:20px 0 18px}
+.collection-filter-layout{margin:20px 0 28px}.collection-filter-layout .filter-row{margin:0}
 .product-card{border:0;padding:0;background:transparent;box-shadow:none!important;transform:none!important}
 .product-photo{height:clamp(250px,33vw,440px);background:#f2eee8;overflow:hidden}
 .product-photo img{transition:transform .55s cubic-bezier(.2,.6,.3,1)}
@@ -172,8 +177,10 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .cat-label{left:9px;right:9px;bottom:9px;min-width:0;padding:10px 11px}
   .cat-label strong{font-size:18px}
   .cat-label span{font-size:8px;letter-spacing:1px}
-  .filter-row{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 9px;margin:18px 0 12px;scrollbar-width:none}
-  .filter-row::-webkit-scrollbar{display:none}
+  .collection-filter-layout{margin:18px 0 22px}.filter-row{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 9px;margin:0 0 8px;scrollbar-width:none}
+  .filter-row::-webkit-scrollbar,.collection-clothing-subfilters::-webkit-scrollbar{display:none}
+  .collection-clothing-subfilters{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;margin:2px 0 8px;padding:8px 1px 10px;border-top:0;scrollbar-width:none}
+  .collection-clothing-subfilters .filter{flex:0 0 auto;min-height:42px;padding:11px 14px}
   .filter{flex:0 0 auto;min-height:42px;padding:11px 14px}
   .store-toolbar{margin:14px 0 18px}
   .product-photo{height:auto;aspect-ratio:4/5}
@@ -972,13 +979,17 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div id="bestSellerGrid" class="products"></div>
 </section>
 <section class="section new-arrivals-section" id="new"><div class="section-head new-arrivals-head"><h2>Explore Our Collection</h2></div>
+<div class="collection-filter-layout">
 <div class="filter-row" aria-label="Filter products">
 <button class="filter active" data-category-filter="all" type="button">All pieces</button>
-<button class="filter" data-category-filter="clothing" type="button">Clothing</button>
+<button id="collectionClothingToggle" class="filter collection-clothing-toggle" type="button" aria-expanded="false" aria-controls="collectionClothingSubcategories">Clothing <span class="collection-chevron" aria-hidden="true">＋</span></button>
+<button class="filter" data-category-filter="jewellery" type="button">Jewellery</button>
+</div>
+<div id="collectionClothingSubcategories" class="collection-clothing-subfilters" aria-label="Clothing subcategories" hidden>
 <button class="filter" data-category-filter="co-ord" type="button">Co-ord Sets</button>
 <button class="filter" data-category-filter="cardigan" type="button">Cardigans &amp; Sweaters</button>
 <button class="filter" data-category-filter="three-piece-suit" type="button">3-Piece Suits</button>
-<button class="filter" data-category-filter="jewellery" type="button">Jewellery</button>
+</div>
 </div>
 <div class="store-toolbar">
 <span id="catalogueStatus" class="store-results" role="status" aria-live="polite">Loading the collection…</span>
