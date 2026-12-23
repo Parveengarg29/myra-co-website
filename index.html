@@ -782,12 +782,63 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   }
 }
 
+
+/* Smooth continuous announcement ticker */
+.announcement {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 11px 0;
+  background: #4b3529;
+  color: #fff;
+}
+.announcement-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: myra-announcement-scroll 30s linear infinite;
+}
+.announcement-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 clamp(24px, 4vw, 64px);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.announcement-group svg {
+  width: 30px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+.announcement-group span { display: inline-block; }
+.announcement-group i {
+  font-style: normal;
+  opacity: .75;
+  padding: 0 9px;
+}
+@keyframes myra-announcement-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.announcement:hover .announcement-track { animation-play-state: paused; }
+@media (max-width: 760px) {
+  .announcement { padding: 9px 0; }
+  .announcement-group { gap: 10px; padding: 0 24px; font-size: 11px; letter-spacing: .6px; }
+  .announcement-group svg { width: 25px; height: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track { animation: none; }
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<div class="announcement"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M1 4h19v13H1zM20 8h6l5 5v4H20z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="25" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Free Shipping on Orders $120+ <i aria-hidden="true">|</i> Canada-Wide <i aria-hidden="true">|</i> Free Local Pickup in Brampton</span></div>
+<div class="announcement" aria-label="Free shipping on orders $120 and over across Canada, and free local pickup in Brampton"><div class="announcement-track"><div class="announcement-group"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M1 4h19v13H1zM20 8h6l5 5v4H20z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="25" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Free Shipping on Orders $120+ <i aria-hidden="true">|</i> Canada-Wide <i aria-hidden="true">|</i> Free Local Pickup in Brampton</span></div><div class="announcement-group" aria-hidden="true"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M1 4h19v13H1zM20 8h6l5 5v4H20z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="25" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Free Shipping on Orders $120+ <i aria-hidden="true">|</i> Canada-Wide <i aria-hidden="true">|</i> Free Local Pickup in Brampton</span></div></div></div>
 <header class="header"><nav class="nav">
 <div class="nav-left"><button id="menuOpen" class="menu-trigger" type="button" aria-controls="siteDrawer" aria-expanded="false"><span class="menu-lines" aria-hidden="true">☰</span><span>MENU</span></button></div>
 <a class="logo" href="#top">MYRA &amp; CO.<small>CLOTHING · JEWELLERY · ACCESSORIES</small></a>
