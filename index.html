@@ -659,6 +659,56 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   }
 }
 
+
+/* Mobile: use the same complete reference panels as desktop, stacked for readability */
+@media (max-width: 760px) {
+  .category-editorial-artwork {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .category-editorial-artwork .category-tile {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 2.13 / 1;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #ead9c9;
+    border-radius: 8px;
+    background: #f3e4d7;
+    box-shadow: 0 2px 7px rgba(65,39,25,.06);
+  }
+  .category-editorial-artwork .category-tile-image {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    overflow: hidden;
+  }
+  .category-editorial-artwork .category-tile-image picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .category-editorial-artwork .category-tile-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+  .category-editorial-artwork .category-tile-name {
+    display: none;
+  }
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
@@ -712,15 +762,15 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   </div>
   <div class="category-editorial-artwork" role="group" aria-label="Shop by category">
     <a class="category-tile" href="#new" data-category-jump="clothing" aria-label="Shop Clothing">
-      <span class="category-tile-image"><picture><source media="(min-width: 761px)" srcset="./assets/myra-category-clothing-reference.webp"><img src="./assets/category-clothing-editorial.webp" alt="Folded neutral knitwear" loading="lazy"></picture></span>
+      <span class="category-tile-image"><picture><source srcset="./assets/myra-category-clothing-reference.webp"><img src="./assets/myra-category-clothing-reference.webp" alt="Clothing: folded cream, taupe and brown knitwear" loading="lazy"></picture></span>
       <span class="category-tile-name">Clothing <b aria-hidden="true">→</b></span>
     </a>
     <a class="category-tile" href="#new" data-category-jump="jewellery" aria-label="Shop Jewellery">
-      <span class="category-tile-image"><picture><source media="(min-width: 761px)" srcset="./assets/myra-category-jewellery-reference.webp"><img src="./assets/category-jewellery-editorial.webp" alt="Gold and pearl jewellery" loading="lazy"></picture></span>
+      <span class="category-tile-image"><picture><source srcset="./assets/myra-category-jewellery-reference.webp"><img src="./assets/myra-category-jewellery-reference.webp" alt="Jewellery: gold and pearl jhumka earrings" loading="lazy"></picture></span>
       <span class="category-tile-name">Jewellery <b aria-hidden="true">→</b></span>
     </a>
     <a class="category-tile" href="#new" data-category-jump="accessories" aria-label="Shop Accessories">
-      <span class="category-tile-image"><picture><source media="(min-width: 761px)" srcset="./assets/myra-category-accessories-reference.webp"><img src="./assets/category-accessories-editorial.webp" alt="Embroidered evening clutch" loading="lazy"></picture></span>
+      <span class="category-tile-image"><picture><source srcset="./assets/myra-category-accessories-reference.webp"><img src="./assets/myra-category-accessories-reference.webp" alt="Accessories: floral embroidered clutch bag" loading="lazy"></picture></span>
       <span class="category-tile-name">Accessories <b aria-hidden="true">→</b></span>
     </a>
   </div>
