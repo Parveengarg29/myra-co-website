@@ -215,6 +215,10 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 .drawer-subcategories button{display:flex;justify-content:space-between;align-items:center;border:0;background:transparent;padding:10px 0;text-align:left;color:var(--muted);font:12px Arial,Helvetica,sans-serif;letter-spacing:.4px;cursor:pointer}
 .drawer-subcategories button span{font:13px Arial;color:var(--muted)}
 .drawer-subcategories button:hover{color:var(--brown)}
+.drawer-category-toggle[aria-expanded="true"]{color:var(--brown)}
+.drawer-category-toggle .drawer-category-chevron{font:16px Arial,sans-serif;color:var(--muted);transition:transform .2s}
+.drawer-category-toggle[aria-expanded="true"] .drawer-category-chevron{transform:rotate(45deg)}
+#drawerClothingSubcategories[hidden]{display:none!important}
 @media(max-width:760px){
   .categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .category,.category img{height:clamp(155px,43vw,225px);min-height:0}
@@ -327,8 +331,8 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <nav class="drawer-navigation" aria-label="Shop categories">
 <button type="button" data-drawer-category="all"><span>Shop all</span><span>→</span></button>
 <button type="button" data-drawer-category="new"><span>New arrivals</span><span>→</span></button>
-<button type="button" data-drawer-category="clothing"><span>Clothing</span><span>−</span></button>
-<div class="drawer-subcategories" aria-label="Clothing subcategories">
+<button id="drawerClothingToggle" class="drawer-category-toggle" type="button" aria-expanded="false" aria-controls="drawerClothingSubcategories"><span>Clothing</span><span class="drawer-category-chevron" aria-hidden="true">＋</span></button>
+<div id="drawerClothingSubcategories" class="drawer-subcategories" aria-label="Clothing subcategories" hidden>
 <button type="button" data-drawer-category="co-ord">Co-ord Sets <span>→</span></button>
 <button type="button" data-drawer-category="cardigan">Cardigans &amp; Sweaters <span>→</span></button>
 <button type="button" data-drawer-category="three-piece-suit">3-Piece Suits <span>→</span></button>
