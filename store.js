@@ -470,27 +470,18 @@ window.addEventListener('storage', event => {
   }
 });
 
-const collectionClothingToggle = $('collectionClothingToggle');
-const collectionClothingSubcategories = $('collectionClothingSubcategories');
-
-function setCollectionClothingExpanded(expanded) {
-  if (!collectionClothingToggle || !collectionClothingSubcategories) return;
-  collectionClothingToggle.setAttribute('aria-expanded', String(expanded));
-  collectionClothingSubcategories.hidden = !expanded;
-  const indicator = collectionClothingToggle.querySelector('.collection-chevron');
-  if (indicator) indicator.textContent = expanded ? '−' : '＋';
-}
+const collectionClothingMenu = $('collectionClothingMenu');
 
 function syncCollectionFilterState() {
   const clothingSelected = ['clothing', 'co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory);
   document.querySelectorAll('[data-category-filter]').forEach(button => {
     button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory || (selectedCategory === 'new' && button.dataset.categoryFilter === 'all'));
   });
-  collectionClothingToggle?.classList.toggle('active', clothingSelected);
+  collectionClothingMenu?.querySelector('summary')?.classList.toggle('active', clothingSelected);
   if (['co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory)) {
-    setCollectionClothingExpanded(true);
+    if (collectionClothingMenu) collectionClothingMenu.open = true;
   } else if (!clothingSelected) {
-    setCollectionClothingExpanded(false);
+    if (collectionClothingMenu) collectionClothingMenu.open = false;
   }
 }
 
@@ -659,17 +650,6 @@ if ($('checkoutButton')) {
     }
   });
 }
-
-collectionClothingToggle?.addEventListener('click', () => {
-  const wasClothingSelected = ['clothing', 'co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory);
-  const wasExpanded = collectionClothingToggle.getAttribute('aria-expanded') === 'true';
-  currentSearch = '';
-  if (menuSearch) menuSearch.value = '';
-  selectedCategory = 'clothing';
-  setCollectionClothingExpanded(!wasClothingSelected || !wasExpanded);
-  syncCollectionFilterState();
-  renderProducts();
-});
 
 document.querySelectorAll('[data-category-filter]').forEach(button => {
   button.addEventListener('click', () => {
