@@ -104,8 +104,9 @@ async function loadOrders(user) {
   try {
     // Claims older paid orders only when their checkout email matches this
     // account's verified email. The server-side function never trusts browser input.
-    const { error: claimError } = await supabase.rpc('claim_my_orders');
+    const { data: claimData, error: claimError } = await supabase.functions.invoke('claim-customer-orders', { body: {} });
     if (claimError) console.warn('Order claim check:', claimError.message);
+    else if (claimData?.error) console.warn('Order claim check:', claimData.error);
 
     const { data, error } = await supabase.from('orders')
       .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,paid_at,fulfillment_status,tracking_carrier,tracking_number,tracking_url,fulfillment_updated_at')
