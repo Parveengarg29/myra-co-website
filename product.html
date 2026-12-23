@@ -50,6 +50,14 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 .drawer-navigation{display:grid}
 .drawer-navigation a{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:transparent;padding:15px 0;text-align:left;color:var(--brown);font:19px Georgia,serif;text-decoration:none}
 .drawer-navigation a span:last-child{font:16px Arial;color:var(--muted)}
+.drawer-navigation .drawer-category-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:15px 0;text-align:left;color:var(--brown);font:19px Georgia,serif;cursor:pointer}
+.drawer-category-toggle .drawer-category-chevron{font:16px Arial,sans-serif;color:var(--muted);transition:transform .2s}
+.drawer-category-toggle[aria-expanded="true"] .drawer-category-chevron{transform:rotate(45deg)}
+.product-drawer-subcategories{display:grid;padding:0 0 8px 18px;border-bottom:1px solid var(--line)}
+.product-drawer-subcategories a{display:flex;justify-content:space-between;align-items:center;padding:10px 0;color:var(--muted);font:12px Arial,Helvetica,sans-serif;letter-spacing:.4px;text-decoration:none}
+.product-drawer-subcategories a span:last-child{font:13px Arial;color:var(--muted)}
+.product-drawer-subcategories a:hover{color:var(--brown)}
+.product-drawer-subcategories[hidden]{display:none!important}
 .drawer-divider{height:1px;background:var(--line);margin-top:26px}
 .drawer-extras{display:grid;gap:13px;padding:5px 0 24px}.drawer-extras a{font-size:12px;color:var(--muted);text-decoration:none}
 .drawer-footer{margin-top:auto;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:7px;font-size:10px;letter-spacing:.4px;color:var(--muted)}
@@ -228,9 +236,12 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <nav class="drawer-navigation" aria-label="Shop categories">
 <a href="index.html?category=all#new"><span>Shop all</span><span>→</span></a>
 <a href="index.html?category=new#new"><span>New arrivals</span><span>→</span></a>
-<a href="index.html?category=clothing#new"><span>Clothing</span><span>→</span></a>
+<button id="productClothingToggle" class="drawer-category-toggle" type="button" aria-expanded="false" aria-controls="productClothingSubcategories"><span>Clothing</span><span class="drawer-category-chevron" aria-hidden="true">＋</span></button>
+<div id="productClothingSubcategories" class="product-drawer-subcategories" hidden>
 <a href="index.html?category=co-ord#new"><span>Co-ord Sets</span><span>→</span></a>
-<a href="index.html?category=cardigan#new"><span>Cardigans &amp; sweaters</span><span>→</span></a>
+<a href="index.html?category=cardigan#new"><span>Cardigans &amp; Sweaters</span><span>→</span></a>
+<a href="index.html?category=three-piece-suit#new"><span>3-Piece Suits</span><span>→</span></a>
+</div>
 <a href="index.html?category=jewellery#new"><span>Jewellery</span><span>→</span></a>
 <a href="index.html?category=sale#new"><span>Sale</span><span>→</span></a>
 </nav>
