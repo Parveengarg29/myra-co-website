@@ -204,7 +204,7 @@ async function loadOrders() {
   list.innerHTML = '<p class="message">Loading orders…</p>';
   try {
     const { data, error } = await supabase.from('orders')
-      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents')
+      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents,fulfillment_status,tracking_carrier,tracking_number,tracking_url')
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) throw error;
@@ -235,7 +235,17 @@ async function loadOrders() {
         (order.customer_email ? ' · ' + escapeHtml(order.customer_email) : '') + '</p>' +
         '<p class="status">Order status: ' + escapeHtml(order.status || 'Pending') + ' · ' + payment +
         (order.tax_province ? ' · ' + escapeHtml(Number(order.gst_hst_rate) > 5 ? 'HST ' : 'GST ') + escapeHtml(String(order.gst_hst_rate)) + '% (' + escapeHtml(order.tax_province) + ') · Tax ' + escapeHtml(((Number(order.tax_amount_cents) || 0) / 100).toFixed(2)) + ' CAD' : '') +
-        (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p></div></article>';
+        (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p>' +
+        '<div class="order-fulfilment-editor">' +
+        '<label>Fulfilment status<select data-order-status="' + escapeHtml(order.id) + '">' +
+        ['unfulfilled','processing','shipped','ready_for_pickup','completed','cancelled'].map(value => '<option value="' + value + '"' + ((order.fulfillment_status || 'unfulfilled') === value ? ' selected' : '') + '>' + ({unfulfilled:'Not started',processing:'Preparing',shipped:'Shipped',ready_for_pickup:'Ready for pickup',completed:'Completed',cancelled:'Cancelled'}[value]) + '</option>').join('') +
+        '</select></label>' +
+        '<label>Courier / carrier<input type="text" maxlength="80" data-order-carrier="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_carrier || '') + '" placeholder="Canada Post, UPS…"></label>' +
+        '<label>Tracking number<input type="text" maxlength="120" data-order-tracking-number="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_number || '') + '" placeholder="Tracking number"></label>' +
+        '<label>Tracking link<input type="url" maxlength="500" data-order-tracking-url="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_url || '') + '" placeholder="https://…"></label>' +
+        '<button class="button secondary" type="button" data-save-order-fulfilment="' + escapeHtml(order.id) + '">Save customer update</button>' +
+        '<span class="message" data-order-feedback="' + escapeHtml(order.id) + '" role="status" aria-live="polite"></span>' +
+        '</div></div></article>';
     }).join('');
   } catch (error) {
     list.innerHTML = '<p class="message error">Could not load orders: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
@@ -751,4 +761,44 @@ $('reviewModerationList')?.addEventListener('click', async event => {
   await loadReviews();
 });
 $('refreshReviews')?.addEventListener('click', loadReviews);
+$('orderList')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-save-order-fulfilment]');
+  if (!button || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  const orderId = button.dataset.saveOrderFulfilment;
+  const status = $('orderList').querySelector('[data-order-status="' + orderId + '"]')?.value || 'unfulfilled';
+  const carrier = $('orderList').querySelector('[data-order-carrier="' + orderId + '"]')?.value.trim() || '';
+  const trackingNumber = $('orderList').querySelector('[data-order-tracking-number="' + orderId + '"]')?.value.trim() || '';
+  const trackingUrl = $('orderList').querySelector('[data-order-tracking-url="' + orderId + '"]')?.value.trim() || '';
+  const feedback = $('orderList').querySelector('[data-order-feedback="' + orderId + '"]');
+  if (trackingUrl) {
+    try {
+      const parsed = new URL(trackingUrl);
+      if (parsed.protocol !== 'https:') throw new Error('Use a secure https tracking link.');
+    } catch (error) {
+      if (feedback) feedback.textContent = error.message || 'Enter a valid tracking URL.';
+      return;
+    }
+  }
+  button.disabled = true;
+  if (feedback) feedback.textContent = 'Saving…';
+  const now = new Date().toISOString();
+  const update = {
+    fulfillment_status: status,
+    tracking_carrier: carrier || null,
+    tracking_number: trackingNumber || null,
+    tracking_url: trackingUrl || null,
+    fulfillment_updated_at: now,
+    pickup_ready_at: status === 'ready_for_pickup' ? now : null,
+    delivered_at: status === 'completed' ? now : null
+  };
+  try {
+    const { error } = await supabase.from('orders').update(update).eq('id', orderId);
+    if (error) throw error;
+    if (feedback) feedback.textContent = 'Saved. The customer can now see this update in My Account.';
+  } catch (error) {
+    if (feedback) feedback.textContent = error.message || 'Could not save this update.';
+  } finally {
+    button.disabled = false;
+  }
+});
 $('refreshOrders')?.addEventListener('click', loadOrders);
