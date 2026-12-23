@@ -379,6 +379,7 @@ async function loadProduct() {
 
   loadProductReviews(product.id);
   loadRelatedProducts(product);
+  loadCustomersAlsoBought(product);
   $('stockMessage').textContent = Number(product.stock) > 0
     ? Number(product.stock) + ' available'
     : 'Currently out of stock';
@@ -445,35 +446,81 @@ $('productWishlist')?.addEventListener('click', () => {
   updateProductWishlistButton();
 });
 
+function recommendationCardMarkup(item) {
+  const image = safeImageUrl(item.image_url);
+  return '<a class="related-card" href="product.html?id=' + encodeURIComponent(item.id) + '">' +
+    '<div class="related-photo">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" decoding="async">' : '<div class="placeholder">MYRA &amp; CO.</div>') + '</div>' +
+    '<div class="related-info"><small>' + escapeHtml(item.category || 'Collection') + '</small><strong>' + escapeHtml(item.name) + '</strong><span>' + money(item.price) + '</span></div></a>';
+}
+
 async function loadRelatedProducts(currentProduct) {
   const section = $('completeTheLook');
   const grid = $('relatedProducts');
   if (!section || !grid) return;
+  const currentId = Number(currentProduct.id);
+  const selectFields = 'id,name,price,category,image_url,created_at,is_best_seller';
   let related = [];
   const ids = Array.isArray(currentProduct.related_product_ids)
-    ? currentProduct.related_product_ids.map(Number).filter(id => Number.isSafeInteger(id) && id !== Number(currentProduct.id))
+    ? currentProduct.related_product_ids.map(Number).filter(id => Number.isSafeInteger(id) && id !== currentId)
     : [];
 
   if (ids.length) {
     const { data } = await supabase.from('products')
-      .select('id,name,price,category,image_url')
-      .in('id', ids).eq('is_active', true).gt('stock', 0);
+      .select(selectFields).in('id', ids)
+      .eq('is_active', true).gt('stock', 0);
     const byId = new Map((data || []).map(item => [Number(item.id), item]));
     related = ids.map(id => byId.get(id)).filter(Boolean);
-  } else if (currentProduct.category) {
-    const { data } = await supabase.from('products')
-      .select('id,name,price,category,image_url')
-      .eq('category', currentProduct.category).eq('is_active', true).gt('stock', 0)
-      .neq('id', Number(currentProduct.id)).order('created_at', { ascending: false }).limit(4);
-    related = data || [];
   }
+
+  if (related.length < 4 && currentProduct.category) {
+    const { data } = await supabase.from('products')
+      .select(selectFields).eq('category', currentProduct.category)
+      .eq('is_active', true).gt('stock', 0).neq('id', currentId)
+      .order('is_best_seller', { ascending: false })
+      .order('created_at', { ascending: false }).limit(8);
+    const seen = new Set(related.map(item => Number(item.id)));
+    related = related.concat((data || []).filter(item => !seen.has(Number(item.id))));
+  }
+
+  if (related.length < 4) {
+    const { data } = await supabase.from('products')
+      .select(selectFields).eq('is_active', true).gt('stock', 0).neq('id', currentId)
+      .order('is_best_seller', { ascending: false })
+      .order('created_at', { ascending: false }).limit(8);
+    const seen = new Set(related.map(item => Number(item.id)));
+    related = related.concat((data || []).filter(item => !seen.has(Number(item.id))));
+  }
+
+  related = related.slice(0, 4);
   if (!related.length) return;
-  grid.innerHTML = related.map(item => {
-    const image = safeImageUrl(item.image_url);
-    return '<a class="related-card" href="product.html?id=' + encodeURIComponent(item.id) + '">' +
-      '<div class="related-photo">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" decoding="async">' : '<div class="placeholder">MYRA &amp; CO.</div>') + '</div>' +
-      '<div class="related-info"><small>' + escapeHtml(item.category || 'Collection') + '</small><strong>' + escapeHtml(item.name) + '</strong><span>' + money(item.price) + '</span></div></a>';
-  }).join('');
+  grid.innerHTML = related.map(recommendationCardMarkup).join('');
+  section.hidden = false;
+}
+
+async function loadCustomersAlsoBought(currentProduct) {
+  const section = $('customersAlsoBought');
+  const grid = $('customersAlsoBoughtProducts');
+  if (!section || !grid) return;
+
+  const { data: pairs, error } = await supabase
+    .from('product_purchase_pairs')
+    .select('also_bought_product_id,purchase_count')
+    .eq('product_id', Number(currentProduct.id))
+    .order('purchase_count', { ascending: false })
+    .limit(4);
+
+  if (error || !pairs?.length) return;
+  const ids = pairs.map(pair => Number(pair.also_bought_product_id)).filter(Number.isSafeInteger);
+  if (!ids.length) return;
+
+  const { data } = await supabase.from('products')
+    .select('id,name,price,category,image_url')
+    .in('id', ids).eq('is_active', true).gt('stock', 0);
+  const byId = new Map((data || []).map(item => [Number(item.id), item]));
+  const boughtTogether = ids.map(id => byId.get(id)).filter(Boolean);
+  if (!boughtTogether.length) return;
+
+  grid.innerHTML = boughtTogether.map(recommendationCardMarkup).join('');
   section.hidden = false;
 }
 
