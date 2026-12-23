@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1080">
+<defs>
+ <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#fff8ed"/><stop offset=".6" stop-color="#efdac2"/><stop offset="1" stop-color="#cfb08c"/></linearGradient>
+ <linearGradient id="bag" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset=".55" stop-color="#f0e1cb"/><stop offset="1" stop-color="#d6bea0"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff1b5"/><stop offset=".45" stop-color="#c28a36"/><stop offset="1" stop-color="#8e5e29"/></linearGradient>
+ <radialGradient id="pearl" cx=".35" cy=".25"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff0d5"/><stop offset="1" stop-color="#c6a175"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>
+ <g id="flower"><g fill="none" stroke="url(#gold)" stroke-width="7"><path d="M0 0C-60 -48 -48 -90 -12 -82C19 -74 11 -29 0 0C18 -63 57 -70 67 -40C76 -11 30 5 0 0C59 -12 86 20 62 42C37 65 9 26 0 0C9 57 -23 82 -47 58C-71 34 -35 7 0 0C-59 12 -80 -19 -57 -42C-35 -64 -8 -26 0 0Z"/></g><circle r="12" fill="url(#pearl)" stroke="#ad7b33" stroke-width="4"/></g>
+</defs>
+<rect width="720" height="1080" fill="url(#bg)"/>
+<path d="M-20 190Q170 230 340 145T760 150M-10 870Q170 820 360 890T750 855" fill="none" stroke="#fffdf7" stroke-opacity=".72" stroke-width="40"/>
+<ellipse cx="360" cy="775" rx="315" ry="165" fill="#755033" opacity=".25" filter="url(#shadow)"/>
+<!-- clutch body -->
+<g transform="translate(58 330)">
+ <rect x="0" y="0" width="604" height="435" rx="72" fill="url(#bag)" stroke="url(#gold)" stroke-width="14"/>
+ <rect x="20" y="20" width="564" height="395" rx="54" fill="none" stroke="#fff9eb" stroke-width="8"/>
+ <path d="M22 78Q302 23 582 78" fill="none" stroke="#c69c61" stroke-width="5" opacity=".55"/>
+ <path d="M25 354Q300 404 578 354" fill="none" stroke="#c69c61" stroke-width="5" opacity=".55"/>
+ <g transform="translate(302 53)"><path d="M-92 -24Q-92 -95 -46 -96H46Q92 -95 92 -24V0H-92Z" fill="none" stroke="url(#gold)" stroke-width="13"/><circle cx="-47" cy="-61" r="28" fill="url(#pearl)" stroke="url(#gold)" stroke-width="8"/><circle cx="47" cy="-61" r="28" fill="url(#pearl)" stroke="url(#gold)" stroke-width="8"/><path d="M-20 -30Q0 -7 20 -30" fill="none" stroke="#a77536" stroke-width="7"/></g>
+ <g fill="none" stroke="#c18b47" stroke-width="5" opacity=".9"><path d="M75 140Q165 80 230 140T385 140T530 140M78 290Q168 230 235 290T390 290T530 290"/><path d="M105 112L180 335M195 112L270 335M335 112L410 335M425 112L500 335"/></g>
+ <g transform="translate(165 212) scale(.58)"><use href="#flower"/></g><g transform="translate(325 212) scale(.58)"><use href="#flower"/></g><g transform="translate(485 212) scale(.58)"><use href="#flower"/></g>
+ <g transform="translate(245 316) scale(.42)"><use href="#flower"/></g><g transform="translate(405 316) scale(.42)"><use href="#flower"/></g>
+ <g fill="url(#pearl)" stroke="#b78a4b" stroke-width="3"><circle cx="75" cy="95" r="10"/><circle cx="529" cy="95" r="10"/><circle cx="74" cy="335" r="10"/><circle cx="530" cy="335" r="10"/></g>
+</g>
+<g opacity=".7" fill="none" stroke="#a3a77c" stroke-width="5" stroke-linecap="round"><path d="M580 890Q630 820 740 800M640 852Q565 842 537 782M80 940Q35 875 10 835"/></g>
+<g fill="#fffaf0" stroke="#decdb9" stroke-width="3" opacity=".9"><circle cx="650" cy="832" r="20"/><circle cx="605" cy="878" r="15"/><circle cx="74" cy="904" r="19"/></g>
+</svg>

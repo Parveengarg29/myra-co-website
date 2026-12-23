@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1080">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fbf5eb"/><stop offset=".62" stop-color="#ead8c4"/><stop offset="1" stop-color="#c9a17e"/></linearGradient>
+ <linearGradient id="cream" x2=".8" y2="1"><stop stop-color="#fffdf7"/><stop offset=".55" stop-color="#e7d8c6"/><stop offset="1" stop-color="#cbb9a3"/></linearGradient>
+ <linearGradient id="oat" x2=".8" y2="1"><stop stop-color="#ead9c5"/><stop offset=".55" stop-color="#c6a98c"/><stop offset="1" stop-color="#98765c"/></linearGradient>
+ <linearGradient id="camel" x2=".8" y2="1"><stop stop-color="#b7855d"/><stop offset=".55" stop-color="#986545"/><stop offset="1" stop-color="#6e4934"/></linearGradient>
+ <pattern id="knit" width="24" height="30" patternUnits="userSpaceOnUse"><path d="M5 3 C-1 10 11 16 5 23 M17 3 C11 10 23 16 17 23" fill="none" stroke="#fff8ef" stroke-opacity=".36" stroke-width="3" stroke-linecap="round"/><path d="M0 28H24" stroke="#8a6b52" stroke-opacity=".14" stroke-width="2"/></pattern>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="17"/></filter>
+ <g id="blossom"><path d="M0 0 Q-45 -38 -24 -62 Q-2 -80 7 -27 Q37 -73 57 -49 Q70 -25 19 1 Q78 12 56 40 Q34 60 5 18 Q-1 75 -29 60 Q-51 43 -13 10 Q-76 17 -71 -12 Q-65 -41 -9 -12Z" fill="#fffdf7" stroke="#e6d8c8" stroke-width="3"/><circle r="12" fill="#d6b47c"/></g>
+</defs>
+<rect width="720" height="1080" fill="url(#bg)"/>
+<path d="M0 830 Q160 790 330 830 T720 815V1080H0Z" fill="#eee3d6" opacity=".5"/>
+<g opacity=".55" fill="none" stroke="#8c9b73" stroke-width="5" stroke-linecap="round"><path d="M-30 250 Q95 125 185 10 M10 177 Q92 175 118 240 M52 123 Q-3 72 -15 31 M108 76 Q185 62 213 103"/><path d="M570 950 Q632 840 745 800 M639 866 Q570 845 549 797"/></g>
+<g opacity=".95"><use href="#blossom" transform="translate(84 93) scale(.66)"/><use href="#blossom" transform="translate(188 48) scale(.48)"/><use href="#blossom" transform="translate(32 245) scale(.35)"/></g>
+<ellipse cx="360" cy="904" rx="342" ry="95" fill="#573b2c" opacity=".23" filter="url(#shadow)"/>
+<!-- camel knit -->
+<g transform="translate(22 700)"><rect x="0" y="0" width="676" height="260" rx="43" fill="url(#camel)"/><rect x="0" y="0" width="676" height="260" rx="43" fill="url(#knit)" opacity=".75"/><path d="M28 22H646M28 238H646" stroke="#edc59e" stroke-opacity=".25" stroke-width="7"/><path d="M0 48Q80 89 155 47T310 48T465 48T676 48" fill="none" stroke="#593c2e" stroke-opacity=".16" stroke-width="13"/></g>
+<!-- oatmeal knit -->
+<g transform="translate(42 520)"><rect x="0" y="0" width="636" height="250" rx="40" fill="url(#oat)"/><rect x="0" y="0" width="636" height="250" rx="40" fill="url(#knit)" opacity=".8"/><path d="M18 20H618M18 228H618" stroke="#fff3e3" stroke-opacity=".43" stroke-width="8"/><path d="M36 54Q168 12 260 62T470 58T600 51" fill="none" stroke="#fff1e2" stroke-opacity=".24" stroke-width="10"/></g>
+<!-- ivory cardigan -->
+<g transform="translate(65 328)"><rect x="0" y="0" width="590" height="276" rx="42" fill="url(#cream)"/><rect x="0" y="0" width="590" height="276" rx="42" fill="url(#knit)" opacity=".88"/><path d="M230 0L295 87 360 0" fill="#f8f0e6" stroke="#c8b49e" stroke-width="7"/><path d="M295 87V246" stroke="#c2ab91" stroke-width="7"/><g fill="#c99a53" stroke="#9f7139" stroke-width="3"><circle cx="295" cy="126" r="12"/><circle cx="295" cy="174" r="12"/><circle cx="295" cy="222" r="12"/></g><path d="M25 31H565M25 247H565" stroke="#fffdf7" stroke-opacity=".78" stroke-width="8"/></g>
+<g fill="#fffdf7" opacity=".5"><circle cx="616" cy="320" r="4"/><circle cx="600" cy="338" r="3"/><circle cx="627" cy="350" r="3"/></g>
+</svg>
