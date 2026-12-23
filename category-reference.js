@@ -20,7 +20,7 @@
     const imageUrl = URL.createObjectURL(new Blob([bytes], { type: 'image/avif' }));
     image.src = imageUrl;
     document.querySelectorAll('.category-mobile-panel').forEach((panel) => {
-      panel.style.backgroundImage = 'url("' + imageUrl + '")';
+      panel.style.setProperty('--banner-source', 'url("' + imageUrl + '")');
     });
   } catch (error) {
     console.error('MYRA & CO. category banner failed to load:', error);
