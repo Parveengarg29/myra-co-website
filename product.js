@@ -110,7 +110,7 @@ function renderColourOptions(container, values) {
     }
     return '<button type="button" class="colour-photo-option" data-colour-value="' + escapeHtml(value) +
       '" aria-label="Choose ' + escapeHtml(value) + '" aria-pressed="false" title="' + escapeHtml(value) + '">' +
-      '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(value) + ' colour">' +
+      '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(value) + ' colour" loading="lazy" decoding="async">' +
       '<span class="colour-photo-label">' + escapeHtml(value) + '</span></button>';
   }).join('');
 
@@ -337,9 +337,9 @@ async function loadProduct() {
   const mainImage = productGalleryImages[0] || '';
   activeProductImageUrl = mainImage;
   $('productGallery').innerHTML = mainImage
-    ? '<div class="gallery-main-wrap"><button id="productImageZoom" class="gallery-image-trigger" type="button" aria-label="Open enlarged product photo"><img id="activeProductImage" class="main-photo" src="' + escapeHtml(mainImage) + '" alt="' + escapeHtml(product.name) + '"><span class="zoom-hint">VIEW LARGER <span aria-hidden="true">⤢</span></span></button></div>' +
+    ? '<div class="gallery-main-wrap"><button id="productImageZoom" class="gallery-image-trigger" type="button" aria-label="Open enlarged product photo"><img id="activeProductImage" class="main-photo" src="' + escapeHtml(mainImage) + '" alt="' + escapeHtml(product.name) + '" decoding="async" fetchpriority="high"><span class="zoom-hint">VIEW LARGER <span aria-hidden="true">⤢</span></span></button></div>' +
       (productGalleryImages.length > 1 ? '<div class="gallery-thumbnails">' + productGalleryImages.map((url,index) =>
-        '<button type="button" class="gallery-thumb' + (index === 0 ? ' active' : '') + '" data-gallery-index="' + index + '" aria-label="View product photo ' + (index+1) + '"><img src="' + escapeHtml(url) + '" alt=""></button>'
+        '<button type="button" class="gallery-thumb' + (index === 0 ? ' active' : '') + '" data-gallery-index="' + index + '" aria-label="View product photo ' + (index+1) + '"><img src="' + escapeHtml(url) + '" alt="" loading="lazy" decoding="async"></button>'
       ).join('') + '</div>' : '')
     : '<div class="placeholder">MYRA &amp; CO.</div>';
 
@@ -442,7 +442,7 @@ async function loadRelatedProducts(currentProduct) {
   grid.innerHTML = related.map(item => {
     const image = safeImageUrl(item.image_url);
     return '<a class="related-card" href="product.html?id=' + encodeURIComponent(item.id) + '">' +
-      '<div class="related-photo">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy">' : '<div class="placeholder">MYRA &amp; CO.</div>') + '</div>' +
+      '<div class="related-photo">' + (image ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" decoding="async">' : '<div class="placeholder">MYRA &amp; CO.</div>') + '</div>' +
       '<div class="related-info"><small>' + escapeHtml(item.category || 'Collection') + '</small><strong>' + escapeHtml(item.name) + '</strong><span>' + money(item.price) + '</span></div></a>';
   }).join('');
   section.hidden = false;
@@ -474,7 +474,7 @@ async function loadProductReviews(productId) {
     return '<article class="review-card"><div class="rating-stars">' + '★'.repeat(Number(item.rating)) + '☆'.repeat(5-Number(item.rating)) + '</div>' +
       (item.review_title ? '<h3>' + escapeHtml(item.review_title) + '</h3>' : '') +
       '<p>' + escapeHtml(item.review_text) + '</p>' +
-      (safeImageUrl(item.photo_url) ? '<img class="review-photo" src="' + escapeHtml(safeImageUrl(item.photo_url)) + '" alt="Customer photo shared in review" loading="lazy">' : '') +
+      (safeImageUrl(item.photo_url) ? '<img class="review-photo" src="' + escapeHtml(safeImageUrl(item.photo_url)) + '" alt="Customer photo shared in review" loading="lazy" decoding="async">' : '') +
       '<div class="review-meta">' + escapeHtml(item.reviewer_name) + ' · ' + escapeHtml(date) + (item.is_verified_purchase ? ' · Verified purchase' : '') + '</div></article>';
   }).join('');
 }
