@@ -469,7 +469,7 @@ async function uploadPhoto(file) {
   const extensionByType = { 'image/webp':'webp', 'image/jpeg':'jpg', 'image/png':'png', 'image/avif':'avif' };
   const extension = extensionByType[optimizedFile.type] || 'img';
   const cleaned = (optimizedFile.name || 'product-image').toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'product-image';
-  const path = currentUser.id + '/' + Date.now() + '-' + cleaned + '.' + extension;
+  const path = currentUser.id + '/' + crypto.randomUUID() + '-' + cleaned + '.' + extension;
   const { error } = await supabase.storage.from('product-images').upload(path, optimizedFile, {
     cacheControl: '31536000',
     upsert: false,
