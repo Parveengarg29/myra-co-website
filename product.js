@@ -503,11 +503,7 @@ async function loadCustomersAlsoBought(currentProduct) {
   if (!section || !grid) return;
 
   const { data: pairs, error } = await supabase
-    .from('product_purchase_pairs')
-    .select('also_bought_product_id,purchase_count')
-    .eq('product_id', Number(currentProduct.id))
-    .order('purchase_count', { ascending: false })
-    .limit(4);
+    .rpc('get_product_purchase_pairs', { p_product_id: Number(currentProduct.id) });
 
   if (error || !pairs?.length) return;
   const ids = pairs.map(pair => Number(pair.also_bought_product_id)).filter(Number.isSafeInteger);
