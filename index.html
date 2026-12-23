@@ -873,6 +873,30 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .announcement-track { animation: none; }
 }
 
+
+/* Coming soon marker on the Accessories category card */
+.accessories-coming-soon { position: relative; }
+.category-coming-soon {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border: 1px solid rgba(255,250,244,.78);
+  border-radius: 2px;
+  background: rgba(75,53,41,.94);
+  color: #fffaf4;
+  font: 600 9px/1 Arial,Helvetica,sans-serif;
+  letter-spacing: 1.35px;
+  box-shadow: 0 2px 8px rgba(40,25,17,.14);
+}
+@media (max-width: 760px) {
+  .category-coming-soon { top: 8px; right: 8px; padding: 6px 8px; font-size: 8px; }
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
@@ -933,9 +957,10 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
       <span class="category-tile-image"><picture><source srcset="./assets/myra-category-jewellery-reference.webp"><img src="./assets/myra-category-jewellery-reference.webp" alt="Jewellery: gold and pearl jhumka earrings" loading="lazy"></picture></span>
       <span class="category-tile-name">Jewellery <b aria-hidden="true">→</b></span>
     </a>
-    <a class="category-tile" href="#new" data-category-jump="accessories" aria-label="Shop Accessories">
+    <a class="category-tile accessories-coming-soon" href="#new" data-category-jump="accessories" aria-label="Accessories — Coming Soon">
       <span class="category-tile-image"><picture><source srcset="./assets/myra-category-accessories-reference.webp"><img src="./assets/myra-category-accessories-reference.webp" alt="Accessories: floral embroidered clutch bag" loading="lazy"></picture></span>
       <span class="category-tile-name">Accessories <b aria-hidden="true">→</b></span>
+      <span class="category-coming-soon">COMING SOON</span>
     </a>
   </div>
   
