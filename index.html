@@ -257,6 +257,24 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 .hero-image{background:#e8e4de!important;display:block;min-height:520px;overflow:hidden}
 .hero-image .hero-campaign-photo{display:none!important}
 @media(max-width:760px){.hero-image{min-height:420px}}
+
+/* Exact MYRA & CO. category banner supplied by the store owner. */
+.category-reference-section{width:100%;max-width:none!important;margin:0!important;padding:0!important;background:#f8eee3}
+.category-reference-viewport{width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
+.category-reference-artwork{position:relative;width:100%;min-width:1000px;max-width:2048px;margin:0 auto;line-height:0}
+.category-reference-artwork img{display:block;width:100%;height:auto;margin:0}
+.category-hotspot{position:absolute;display:block;z-index:2;background:transparent;text-decoration:none;border:0;border-radius:2px;line-height:normal}
+.category-hotspot:focus-visible{outline:2px solid #593b2c;outline-offset:2px;background:rgba(255,255,255,.08)}
+.category-clothing-panel{left:0;top:0;width:32.9%;height:100%;z-index:1}
+.category-cordsets{left:3.4%;top:32%;width:9.6%;height:11%;z-index:3}
+.category-cardigans{left:3.4%;top:47%;width:15%;height:12%;z-index:3}
+.category-three-piece{left:3.4%;top:62%;width:11%;height:12%;z-index:3}
+.category-jewellery-panel{left:33.8%;top:0;width:31.5%;height:100%;z-index:1}
+.category-jewellery-button{left:35.8%;top:64%;width:11.6%;height:17%;z-index:3}
+@media(max-width:760px){
+  .category-reference-artwork{width:1100px;min-width:1100px;margin:0}
+  .category-reference-viewport{scrollbar-color:#9a806d #f3e9df}
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -300,20 +318,19 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </aside>
 <main id="top">
 <section class="hero"><div class="hero-copy"><span class="eyebrow">Thoughtfully selected · Beautifully styled</span><h1>Elegance in every detail.</h1><p>Discover clothing, jewellery and accessories chosen to bring a little more beauty to your everyday wardrobe.</p><a class="btn" href="#categories">Explore the collection</a></div><div class="hero-image" aria-hidden="true"></div></section>
-<section class="section" id="categories"><div class="section-head"><span class="eyebrow">Find your favourites</span><h2>Shop by category</h2><p>Pieces to wear, love and make your own.</p></div>
-<div class="categories">
-<a class="category" href="#new" data-category-jump="clothing"><img src="https://images.unsplash.com/photo-1760013531865-89ff324f83a6?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000" alt="Neutral women's clothing" loading="lazy"><div class="cat-label"><strong>Clothing</strong><span>Explore clothing →</span></div></a>
-<a class="category" href="#new" data-category-jump="jewellery"><img src="https://images.unsplash.com/photo-1775135946288-ab8f63edff52?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000" alt="Gold and pearl earrings arranged in a jewellery box" loading="lazy"><div class="cat-label"><strong>Jewellery</strong><span>Explore jewellery →</span></div></a>
-<div class="category accessories-coming-soon" role="group" aria-label="Accessories coming soon"><img class="accessories-full-photo" src="https://images.unsplash.com/photo-1755537131397-66ef374269de?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000" alt="Elegant white beaded clutch with pearl handle" loading="lazy"><div class="cat-label"><strong>Accessories</strong><span>COMING SOON</span><small>Our accessories collection is on its way.</small></div></div>
-</div>
-<div class="clothing-subcategory-block">
-<div class="clothing-subcategory-heading"><span class="eyebrow">UNDER CLOTHING</span><h3>Shop clothing by style</h3></div>
-<div class="clothing-subcategory-links" aria-label="Clothing subcategories">
-<a class="clothing-subcategory-link" href="#new" data-category-jump="cord-set">Cord Sets <span>→</span></a>
-<a class="clothing-subcategory-link" href="#new" data-category-jump="cardigan">Cardigans &amp; Sweaters <span>→</span></a>
-<a class="clothing-subcategory-link" href="#new" data-category-jump="three-piece-suit">3-Piece Suits <span>→</span></a>
-</div>
-</div></section>
+<section class="category-reference-section" id="categories" aria-label="Shop MYRA &amp; CO. categories">
+  <div class="category-reference-viewport" aria-label="Three category panels. On mobile, swipe horizontally to view the full banner." tabindex="0">
+    <div class="category-reference-artwork">
+      <img id="categoryReferenceImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="MYRA &amp; CO. category banner: Clothing with Cord Sets, Cardigans and Sweaters, and 3-Piece Suits; Jewellery with gold jhumka earrings; Accessories coming soon." fetchpriority="high">
+      <a class="category-hotspot category-clothing-panel" href="#new" data-category-jump="clothing" aria-label="Shop clothing"></a>
+      <a class="category-hotspot category-cordsets" href="#new" data-category-jump="cord-set" aria-label="Shop cord sets"></a>
+      <a class="category-hotspot category-cardigans" href="#new" data-category-jump="cardigan" aria-label="Shop cardigans and sweaters"></a>
+      <a class="category-hotspot category-three-piece" href="#new" data-category-jump="three-piece-suit" aria-label="Shop 3-piece suits"></a>
+      <a class="category-hotspot category-jewellery-panel" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
+      <a class="category-hotspot category-jewellery-button" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
+    </div>
+  </div>
+</section>
 <section class="section featured-section" id="new-arrivals">
 <div class="section-head"><span class="eyebrow">FRESH FINDS</span><h2>New arrivals</h2><p>The latest additions to the MYRA &amp; CO. collection.</p></div>
 <div id="newArrivalsGrid" class="products"></div>
@@ -410,4 +427,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <script type="module" src="./welcome-offer.js?v=20261222-resend-1"></script>
 <script type="module" src="./store.js?v=20261222-address-tax-3"></script>
 
+<script defer src="./category-reference.js?v=20261223-exact-reference-1"></script>
 </body></html>
