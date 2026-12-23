@@ -36,7 +36,7 @@ function taxName(rate) { return rate > 5 ? 'HST' : 'GST'; }
 const WISHLIST_KEY = 'myraCoWishlist';
 const pageParams = new URLSearchParams(window.location.search);
 const requestedCategory = pageParams.get('category') || 'all';
-let selectedCategory = ['all','new','clothing','co-ord','cardigan','jewellery','sale'].includes(requestedCategory) ? requestedCategory : 'all';
+let selectedCategory = ['all','new','clothing','co-ord','cardigan','three-piece-suit','jewellery','sale'].includes(requestedCategory) ? requestedCategory : 'all';
 let currentSearch = (pageParams.get('search') || '').trim().toLowerCase();
 let currentSort = ['newest','price-low','price-high','name'].includes(pageParams.get('sort') || '') ? (pageParams.get('sort') || 'newest') : 'newest';
 let allProducts = [];
@@ -505,6 +505,16 @@ document.addEventListener('keydown', event => {
       event.preventDefault(); first.focus();
     }
   }
+});
+
+const clothingToggle = $('drawerClothingToggle');
+const clothingSubcategories = $('drawerClothingSubcategories');
+clothingToggle?.addEventListener('click', () => {
+  const expanded = clothingToggle.getAttribute('aria-expanded') === 'true';
+  clothingToggle.setAttribute('aria-expanded', String(!expanded));
+  if (clothingSubcategories) clothingSubcategories.hidden = expanded;
+  const indicator = clothingToggle.querySelector('.drawer-category-chevron');
+  if (indicator) indicator.textContent = expanded ? '＋' : '−';
 });
 
 drawer?.querySelectorAll('[data-drawer-category]').forEach(button => {
