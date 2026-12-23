@@ -275,6 +275,30 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .category-reference-artwork{width:1100px;min-width:1100px;margin:0}
   .category-reference-viewport{scrollbar-color:#9a806d #f3e9df}
 }
+
+/* Exact MYRA & CO. category banner; phone screens stack every panel without swiping. */
+.category-reference-section{width:100%;max-width:none!important;margin:0!important;padding:0!important;background:#f8eee3}
+.category-reference-viewport{width:100%;overflow:visible}
+.category-reference-artwork{position:relative;width:100%;max-width:2048px;margin:0 auto;line-height:0}
+#categoryReferenceImage{display:block;width:100%;height:auto;margin:0}
+.category-hotspot{position:absolute;display:block;z-index:2;background:transparent;text-decoration:none;border:0;border-radius:2px;line-height:normal}
+.category-hotspot:focus-visible,.category-mobile-panel:focus-visible{outline:2px solid #593b2c;outline-offset:2px}
+.category-clothing-panel{left:0;top:0;width:32.9%;height:100%;z-index:1}
+.category-clothing-panel:after{content:"";position:absolute;pointer-events:none;left:11.5%;top:32.5%;width:43%;height:43%;background:linear-gradient(90deg,#f8e9d9 0%,#f8e9d9 77%,rgba(248,233,217,0) 100%)}
+.category-jewellery-panel{left:33.8%;top:0;width:31.5%;height:100%;z-index:1}
+.category-jewellery-button{left:35.8%;top:64%;width:11.6%;height:17%;z-index:3}
+.category-mobile-panels{display:none}
+@media(max-width:760px){
+  .category-reference-viewport{width:100%;overflow:visible}
+  .category-reference-artwork{width:100%;min-width:0;max-width:none;margin:0}
+  #categoryReferenceImage,.category-hotspot{display:none!important}
+  .category-mobile-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;padding:0 10px 14px;background:#f8eee3;box-sizing:border-box}
+  .category-mobile-panel{display:block;position:relative;width:100%;aspect-ratio:1.77;background-repeat:no-repeat;background-size:300% 100%;border-radius:3px;overflow:hidden;text-decoration:none}
+  .category-mobile-clothing{background-position:0% 50%}
+  .category-mobile-jewellery{background-position:50% 50%}
+  .category-mobile-accessories{background-position:100% 50%}
+  .category-mobile-clothing:after{content:"";position:absolute;pointer-events:none;left:11.5%;top:32.5%;width:43%;height:43%;background:linear-gradient(90deg,#f8e9d9 0%,#f8e9d9 77%,rgba(248,233,217,0) 100%)}
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -319,15 +343,17 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <main id="top">
 <section class="hero"><div class="hero-copy"><span class="eyebrow">Thoughtfully selected · Beautifully styled</span><h1>Elegance in every detail.</h1><p>Discover clothing, jewellery and accessories chosen to bring a little more beauty to your everyday wardrobe.</p><a class="btn" href="#categories">Explore the collection</a></div><div class="hero-image" aria-hidden="true"></div></section>
 <section class="category-reference-section" id="categories" aria-label="Shop MYRA &amp; CO. categories">
-  <div class="category-reference-viewport" aria-label="Three category panels. On mobile, swipe horizontally to view the full banner." tabindex="0">
+  <div class="category-reference-viewport" aria-label="Three category panels">
     <div class="category-reference-artwork">
-      <img id="categoryReferenceImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="MYRA &amp; CO. category banner: Clothing with Cord Sets, Cardigans and Sweaters, and 3-Piece Suits; Jewellery with gold jhumka earrings; Accessories coming soon." fetchpriority="high">
+      <img id="categoryReferenceImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="MYRA &amp; CO. clothing, jewellery and accessories categories." fetchpriority="high">
       <a class="category-hotspot category-clothing-panel" href="#new" data-category-jump="clothing" aria-label="Shop clothing"></a>
-      <a class="category-hotspot category-cordsets" href="#new" data-category-jump="cord-set" aria-label="Shop cord sets"></a>
-      <a class="category-hotspot category-cardigans" href="#new" data-category-jump="cardigan" aria-label="Shop cardigans and sweaters"></a>
-      <a class="category-hotspot category-three-piece" href="#new" data-category-jump="three-piece-suit" aria-label="Shop 3-piece suits"></a>
       <a class="category-hotspot category-jewellery-panel" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
       <a class="category-hotspot category-jewellery-button" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
+      <div class="category-mobile-panels" aria-label="Browse categories">
+        <a class="category-mobile-panel category-mobile-clothing" href="#new" data-category-jump="clothing" aria-label="Shop clothing"></a>
+        <a class="category-mobile-panel category-mobile-jewellery" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
+        <div class="category-mobile-panel category-mobile-accessories" role="img" aria-label="Accessories coming soon"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -427,5 +453,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <script type="module" src="./welcome-offer.js?v=20261222-resend-1"></script>
 <script type="module" src="./store.js?v=20261222-address-tax-3"></script>
 
-<script defer src="./category-reference.js?v=20261223-exact-reference-1"></script>
+<script defer src="./category-reference.js?v=20261223-mobile-stack-2"></script>
 </body></html>
