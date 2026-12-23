@@ -470,11 +470,33 @@ window.addEventListener('storage', event => {
   }
 });
 
+const collectionClothingToggle = $('collectionClothingToggle');
+const collectionClothingSubcategories = $('collectionClothingSubcategories');
+
+function setCollectionClothingExpanded(expanded) {
+  if (!collectionClothingToggle || !collectionClothingSubcategories) return;
+  collectionClothingToggle.setAttribute('aria-expanded', String(expanded));
+  collectionClothingSubcategories.hidden = !expanded;
+  const indicator = collectionClothingToggle.querySelector('.collection-chevron');
+  if (indicator) indicator.textContent = expanded ? '−' : '＋';
+}
+
+function syncCollectionFilterState() {
+  const clothingSelected = ['clothing', 'co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory);
+  document.querySelectorAll('[data-category-filter]').forEach(button => {
+    button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory || (selectedCategory === 'new' && button.dataset.categoryFilter === 'all'));
+  });
+  collectionClothingToggle?.classList.toggle('active', clothingSelected);
+  if (['co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory)) {
+    setCollectionClothingExpanded(true);
+  } else if (!clothingSelected) {
+    setCollectionClothingExpanded(false);
+  }
+}
+
 function chooseCategory(category) {
   selectedCategory = category || 'all';
-  document.querySelectorAll('[data-category-filter]').forEach(button => {
-    button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory);
-  });
+  syncCollectionFilterState();
   renderProducts();
   closeDrawer();
   document.getElementById('new')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -531,9 +553,7 @@ drawer?.querySelectorAll('[data-drawer-link]').forEach(link => {
 menuSearch?.addEventListener('input', () => {
   currentSearch = menuSearch.value.trim().toLowerCase();
   selectedCategory = 'all';
-  document.querySelectorAll('[data-category-filter]').forEach(button => {
-    button.classList.toggle('active', button.dataset.categoryFilter === 'all');
-  });
+  syncCollectionFilterState();
   renderProducts();
   if (status) status.textContent = currentSearch
     ? 'Search results for “' + menuSearch.value.trim() + '”'
@@ -640,14 +660,23 @@ if ($('checkoutButton')) {
   });
 }
 
+collectionClothingToggle?.addEventListener('click', () => {
+  const wasClothingSelected = ['clothing', 'co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory);
+  const wasExpanded = collectionClothingToggle.getAttribute('aria-expanded') === 'true';
+  currentSearch = '';
+  if (menuSearch) menuSearch.value = '';
+  selectedCategory = 'clothing';
+  setCollectionClothingExpanded(!wasClothingSelected || !wasExpanded);
+  syncCollectionFilterState();
+  renderProducts();
+});
+
 document.querySelectorAll('[data-category-filter]').forEach(button => {
   button.addEventListener('click', () => {
     currentSearch = '';
     if (menuSearch) menuSearch.value = '';
     selectedCategory = button.dataset.categoryFilter || 'all';
-    document.querySelectorAll('[data-category-filter]').forEach(filter => {
-      filter.classList.toggle('active', filter === button);
-    });
+    syncCollectionFilterState();
     renderProducts();
   });
 });
@@ -663,9 +692,7 @@ try {
 if (menuSearch) menuSearch.value = currentSearch;
 const sortControl = document.getElementById('sortProducts');
 if (sortControl) sortControl.value = currentSort;
-document.querySelectorAll('[data-category-filter]').forEach(button => {
-  button.classList.toggle('active', button.dataset.categoryFilter === selectedCategory || (selectedCategory === 'new' && button.dataset.categoryFilter === 'all'));
-});
+syncCollectionFilterState();
 window.addEventListener('myraWelcomeUpdated', renderCart);
 window.addEventListener('myraWishlistUpdated', renderWishlist);
 renderCart();
