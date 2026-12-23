@@ -5,20 +5,40 @@
 <script>
 (function () {
   try {
-    var navigationEntry = performance.getEntriesByType('navigation')[0];
     var isPhone = window.matchMedia('(max-width: 760px)').matches;
-    if (isPhone && navigationEntry && navigationEntry.type === 'reload') {
-      history.scrollRestoration = 'manual';
-      if (window.location.hash) {
-        history.replaceState(history.state, '', window.location.pathname + window.location.search);
+    if (!isPhone) return;
+
+    var key = 'myraHomeScrollPosition';
+    var navigationEntry = performance.getEntriesByType('navigation')[0];
+    var isReload = navigationEntry && navigationEntry.type === 'reload';
+    history.scrollRestoration = 'manual';
+
+    if (isReload) {
+      var savedPosition = sessionStorage.getItem(key);
+      if (savedPosition !== null) {
+        var targetY = Math.max(0, Number(savedPosition) || 0);
+        if (window.location.hash) {
+          history.replaceState(history.state, '', window.location.pathname + window.location.search);
+        }
+        window.addEventListener('load', function () {
+          requestAnimationFrame(function () {
+            window.scrollTo(0, targetY);
+            requestAnimationFrame(function () {
+              window.scrollTo(0, targetY);
+              sessionStorage.removeItem(key);
+            });
+          });
+        }, { once: true });
       }
-      window.addEventListener('load', function () {
-        window.scrollTo(0, 0);
-        requestAnimationFrame(function () { window.scrollTo(0, 0); });
-      }, { once: true });
+    } else {
+      sessionStorage.removeItem(key);
     }
+
+    window.addEventListener('pagehide', function () {
+      sessionStorage.setItem(key, String(window.scrollY || window.pageYOffset || 0));
+    });
   } catch (error) {
-    console.warn('Could not reset the mobile page position:', error);
+    console.warn('Could not restore the mobile page position:', error);
   }
 })();
 </script>
