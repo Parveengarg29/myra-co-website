@@ -5,6 +5,7 @@ const loginPanel = $('loginPanel');
 const dashboard = $('dashboard');
 let currentUser = null;
 let productCache = [];
+let productPhotoOptimizationStarted = false;
 
 function message(target, text, isError = false) {
   target.textContent = text;
@@ -380,6 +381,13 @@ async function loadProducts() {
     return;
   }
   productCache = data || [];
+  if (!productPhotoOptimizationStarted) {
+    productPhotoOptimizationStarted = true;
+    void optimizeLoadedProductPhotos().catch(error => {
+      console.warn('Background product photo optimization did not complete:', error);
+      productPhotoOptimizationStarted = false;
+    });
+  }
   void loadRestockRequests();
   if (!productCache.length) {
     $('productList').innerHTML = '<p class="message">No products yet. Add your first product above.</p>';
@@ -480,7 +488,7 @@ async function uploadPhoto(file) {
   return data.publicUrl;
 }
 
-async function optimizeExistingPhoto(url) {
+async function optimizeExistingPhoto(url, countForProductSave = true) {
   const originalUrl = safeUrl(url);
   if (!originalUrl || !originalUrl.includes('/storage/v1/object/public/product-images/')) return url;
   if (/\.webp(?:[?#]|$)/i.test(originalUrl)) return originalUrl;
@@ -493,7 +501,7 @@ async function optimizeExistingPhoto(url) {
     const type = ['image/jpeg','image/png','image/webp','image/avif'].includes(blob.type) ? blob.type : 'image/png';
     const file = new File([blob], 'existing-product-photo.' + (type.split('/')[1] || 'png'), { type });
     const optimizedUrl = await uploadPhoto(file);
-    if (optimizedUrl && optimizedUrl !== originalUrl) optimizedExistingPhotoCount += 1;
+    if (countForProductSave && optimizedUrl && optimizedUrl !== originalUrl) optimizedExistingPhotoCount += 1;
     return optimizedUrl || originalUrl;
   })();
 
@@ -504,6 +512,65 @@ async function optimizeExistingPhoto(url) {
     optimizedPhotoUrlCache.delete(originalUrl);
     console.warn('Could not optimize an existing product photo:', error);
     return originalUrl;
+  }
+}
+
+async function optimizeLoadedProductPhotos() {
+  if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  let totalOptimized = 0;
+
+  for (const item of productCache.filter(product => product.is_active)) {
+    const existingGallery = Array.isArray(item.gallery_images) ? item.gallery_images : [];
+    const existingColours = item.colour_images && typeof item.colour_images === 'object'
+      ? item.colour_images
+      : {};
+
+    const [nextMain, nextGallery, colourEntries] = await Promise.all([
+      optimizeExistingPhoto(item.image_url, false),
+      Promise.all(existingGallery.map(url => optimizeExistingPhoto(url, false))),
+      Promise.all(Object.entries(existingColours).map(async ([name, url]) => [
+        name,
+        await optimizeExistingPhoto(url, false)
+      ]))
+    ]);
+
+    const nextColours = Object.fromEntries(colourEntries);
+    const changes = {};
+    let changedPhotoCount = 0;
+
+    if (nextMain && nextMain !== item.image_url) {
+      changes.image_url = nextMain;
+      changedPhotoCount += 1;
+    }
+    if (nextGallery.some((url, index) => url !== existingGallery[index])) {
+      changes.gallery_images = nextGallery;
+      changedPhotoCount += nextGallery.filter((url, index) => url !== existingGallery[index]).length;
+    }
+    if (Object.keys(nextColours).some(name => nextColours[name] !== existingColours[name])) {
+      changes.colour_images = nextColours;
+      changedPhotoCount += Object.keys(nextColours).filter(name => nextColours[name] !== existingColours[name]).length;
+    }
+
+    if (!Object.keys(changes).length) continue;
+
+    const { error } = await supabase.from('products').update(changes).eq('id', Number(item.id));
+    if (error) {
+      console.warn('Could not save optimized photos for product #' + item.id + ':', error.message);
+      continue;
+    }
+
+    Object.assign(item, changes);
+    totalOptimized += changedPhotoCount;
+
+    const rowImage = $('productList')?.querySelector('[data-product-row="' + item.id + '"] img');
+    if (rowImage && changes.image_url) rowImage.src = changes.image_url;
+  }
+
+  if (totalOptimized) {
+    const target = $('productMessage');
+    if (target && currentUser?.id === ADMIN_USER_ID) {
+      message(target, totalOptimized + ' existing product photo' + (totalOptimized === 1 ? ' has' : 's have') + ' been compressed for faster mobile loading.');
+    }
   }
 }
 
