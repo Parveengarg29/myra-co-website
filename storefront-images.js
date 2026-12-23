@@ -20,21 +20,7 @@ async function loadStorefrontImage(prefix, partCount, mimeType = 'image/avif') {
 
 (async function applyStorefrontImages() {
   try {
-    const [heroUrl, accessoriesUrl] = await Promise.all([
-      loadStorefrontImage('hero-hd', 8, 'image/webp'),
-      loadStorefrontImage('clutch-avif', 3)
-    ]);
-
-    const hero = document.querySelector('.hero-image');
-    if (hero) {
-      const image = document.createElement('img');
-      image.className = 'hero-campaign-photo';
-      image.src = heroUrl;
-      image.alt = 'MYRA & CO. knitwear collection in several colours, styled with a model in a matching set';
-      image.decoding = 'async';
-      image.fetchPriority = 'high';
-      hero.replaceChildren(image);
-    }
+    const accessoriesUrl = await loadStorefrontImage('clutch-avif', 3);
 
     const accessories = document.querySelector('.accessories-coming-soon img.accessories-full-photo');
     if (accessories) {
