@@ -1,5 +1,5 @@
-// Load optimized MYRA & CO. campaign images from repository text chunks.
-async function loadStorefrontImage(prefix, partCount, mimeType) {
+// Load the supplied, optimized MYRA & CO. campaign images from AVIF chunks.
+async function loadStorefrontImage(prefix, partCount, mimeType = 'image/avif') {
   const parts = await Promise.all(
     Array.from({ length: partCount }, async (_, index) => {
       const response = await fetch(`./assets/${prefix}-${index + 1}.txt`, { cache: 'force-cache' });
@@ -14,21 +14,26 @@ async function loadStorefrontImage(prefix, partCount, mimeType) {
   for (let index = 0; index < binary.length; index += 1) {
     bytes[index] = binary.charCodeAt(index);
   }
+
   return URL.createObjectURL(new Blob([bytes], { type: mimeType }));
 }
 
 (async function applyStorefrontImages() {
   try {
     const [heroUrl, accessoriesUrl] = await Promise.all([
-      loadStorefrontImage('winter-hero', 6, 'image/webp'),
-      loadStorefrontImage('clutch-avif', 3, 'image/avif')
+      loadStorefrontImage('hero-hd', 8, 'image/webp'),
+      loadStorefrontImage('clutch-avif', 3)
     ]);
 
-    const hero = document.querySelector('.hero-campaign-photo');
+    const hero = document.querySelector('.hero-image');
     if (hero) {
-      hero.src = heroUrl;
-      hero.alt = "MYRA & CO. women's winter collection campaign";
-      hero.decoding = 'async';
+      const image = document.createElement('img');
+      image.className = 'hero-campaign-photo';
+      image.src = heroUrl;
+      image.alt = 'MYRA & CO. knitwear collection in several colours, styled with a model in a matching set';
+      image.decoding = 'async';
+      image.fetchPriority = 'high';
+      hero.replaceChildren(image);
     }
 
     const accessories = document.querySelector('.accessories-coming-soon img.accessories-full-photo');
