@@ -281,6 +281,28 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .category-mobile-accessories{background-position:100% 50%}
   .welcome-tab{display:none!important}
 }
+
+/* Approved MYRA & CO. luxury editorial category artwork */
+.category-editorial-section{width:100%;max-width:none!important;margin:0!important;padding:10px 18px 24px;background:#f8eee3}
+.category-editorial-artwork{position:relative;width:100%;max-width:1440px;margin:0 auto;line-height:0}
+.category-editorial-banner{display:block;width:100%;height:auto}
+.category-editorial-hotspot{position:absolute;top:0;height:100%;display:block;z-index:2;background:transparent;text-decoration:none}
+.category-editorial-clothing{left:0;width:32.9%}
+.category-editorial-jewellery{left:33.5%;width:33%}
+.category-editorial-hotspot:focus-visible,.category-editorial-card:focus-visible{outline:2px solid #593b2c;outline-offset:-5px}
+.category-editorial-mobile{display:none}
+@media(max-width:760px){
+ .category-editorial-section{padding:0 12px 18px}
+ .category-editorial-artwork{max-width:none}
+ .category-editorial-banner,.category-editorial-hotspot{display:none!important}
+ .category-editorial-mobile{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;line-height:normal}
+ .category-editorial-card{display:block;position:relative;width:100%;aspect-ratio:1.37;background-image:url('./assets/category-editorial.avif');background-repeat:no-repeat;background-size:300% 100%;border-radius:4px;overflow:hidden;text-decoration:none;box-shadow:0 3px 12px rgba(69,44,28,.07)}
+ .category-editorial-mobile-clothing{background-position:0% 50%}
+ .category-editorial-mobile-jewellery{background-position:50% 50%}
+ .category-editorial-mobile-accessories{background-position:100% 50%;cursor:default}
+ .welcome-tab{display:none!important}
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
@@ -325,18 +347,15 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </aside>
 <main id="top">
 <section class="hero"><div class="hero-copy"><span class="eyebrow">Thoughtfully selected · Beautifully styled</span><h1>Elegance in every detail.</h1><p>Discover clothing, jewellery and accessories chosen to bring a little more beauty to your everyday wardrobe.</p><a class="btn" href="#categories">Explore the collection</a></div><div class="hero-image" aria-hidden="true"></div></section>
-<section class="category-reference-section" id="categories" aria-label="Shop MYRA &amp; CO. categories">
-  <div class="category-reference-viewport" aria-label="Three category panels">
-    <div class="category-reference-artwork">
-      <img id="categoryReferenceImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="MYRA &amp; CO. clothing, jewellery and accessories categories." fetchpriority="high">
-      <a class="category-hotspot category-clothing-panel" href="#new" data-category-jump="clothing" aria-label="Shop clothing"></a>
-      <a class="category-hotspot category-jewellery-panel" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
-      <a class="category-hotspot category-jewellery-button" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
-      <div class="category-mobile-panels" aria-label="Browse categories">
-        <a class="category-mobile-panel category-mobile-clothing" href="#new" data-category-jump="clothing" aria-label="Shop clothing"><span>Clothing</span></a>
-        <a class="category-mobile-panel category-mobile-jewellery" href="#new" data-category-jump="jewellery" aria-label="Shop jewellery"></a>
-        <div class="category-mobile-panel category-mobile-accessories" role="img" aria-label="Accessories coming soon"></div>
-      </div>
+<section class="category-editorial-section" id="categories" aria-label="Shop MYRA &amp; CO. categories">
+  <div class="category-editorial-artwork">
+    <img class="category-editorial-banner" src="./assets/category-editorial.avif" alt="MYRA &amp; CO. luxury edit: Clothing — Shop Clothing; Jewellery — Shop Jewellery; Accessories — Coming Soon." fetchpriority="high">
+    <a class="category-editorial-hotspot category-editorial-clothing" href="#new" data-category-jump="clothing" aria-label="Shop Clothing"></a>
+    <a class="category-editorial-hotspot category-editorial-jewellery" href="#new" data-category-jump="jewellery" aria-label="Shop Jewellery"></a>
+    <div class="category-editorial-mobile" aria-label="Browse categories">
+      <a class="category-editorial-card category-editorial-mobile-clothing" href="#new" data-category-jump="clothing" aria-label="Shop Clothing"></a>
+      <a class="category-editorial-card category-editorial-mobile-jewellery" href="#new" data-category-jump="jewellery" aria-label="Shop Jewellery"></a>
+      <div class="category-editorial-card category-editorial-mobile-accessories" role="img" aria-label="Accessories — Coming Soon"></div>
     </div>
   </div>
 </section>
@@ -436,5 +455,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <script type="module" src="./welcome-offer.js?v=20261222-resend-1"></script>
 <script type="module" src="./store.js?v=20261222-address-tax-3"></script>
 
-<script defer src="./category-reference.js?v=20261223-mobile-stack-2"></script>
+
 </body></html>
