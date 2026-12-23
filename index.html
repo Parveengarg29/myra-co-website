@@ -728,6 +728,60 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   }
 }
 
+
+/* Desktop page alignment: clear gap below hero and remove the stale triptych height */
+@media (min-width: 761px) {
+  .category-editorial-section {
+    width: 100%;
+    max-width: 1536px !important;
+    margin: 0 auto !important;
+    padding: 42px clamp(24px, 4.7vw, 72px) 26px !important;
+    box-sizing: border-box;
+  }
+  .category-editorial-heading {
+    margin: 0 0 26px !important;
+  }
+  .category-editorial-heading h2 {
+    margin: 0 !important;
+  }
+  .category-editorial-artwork {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+    max-width: 1392px;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    overflow: visible !important;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  .category-editorial-artwork .category-tile {
+    height: 212px;
+    min-height: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  .category-editorial-artwork .category-tile-image,
+  .category-editorial-artwork .category-tile-image picture,
+  .category-editorial-artwork .category-tile-image img {
+    height: 100%;
+  }
+  .category-editorial-artwork .category-tile-image img {
+    object-fit: cover;
+  }
+  .category-editorial-section .home-benefits {
+    margin: 26px auto 16px;
+  }
+  .new-arrivals-section {
+    padding-top: 26px;
+  }
+}
+
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
