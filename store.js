@@ -472,6 +472,13 @@ window.addEventListener('storage', event => {
 
 const collectionClothingMenu = $('collectionClothingMenu');
 
+// Close the clothing submenu whenever the user taps outside it.
+document.addEventListener('click', event => {
+  if (collectionClothingMenu?.open && !collectionClothingMenu.contains(event.target)) {
+    collectionClothingMenu.open = false;
+  }
+});
+
 function syncCollectionFilterState() {
   const clothingSelected = ['clothing', 'co-ord', 'cardigan', 'three-piece-suit'].includes(selectedCategory);
   document.querySelectorAll('[data-category-filter]').forEach(button => {
@@ -656,6 +663,9 @@ document.querySelectorAll('[data-category-filter]').forEach(button => {
     currentSearch = '';
     if (menuSearch) menuSearch.value = '';
     selectedCategory = button.dataset.categoryFilter || 'all';
+    if (collectionClothingMenu?.contains(button)) {
+      collectionClothingMenu.open = false;
+    }
     syncCollectionFilterState();
     renderProducts();
   });
