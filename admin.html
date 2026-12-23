@@ -25,6 +25,19 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 .thumb{width:76px;height:88px;object-fit:cover;background:var(--cream)}.product-row h3{font:18px Georgia,serif;margin:0 0 6px}.product-row p{font-size:12px;color:var(--muted);margin:4px 0}.status{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 @media(max-width:650px){main{margin:20px auto;padding:0 13px 40px}.card{padding:18px}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.product-row{grid-template-columns:60px 1fr}.thumb{width:60px;height:74px}.product-row .actions{grid-column:1/-1;margin-top:0}.brand{font-size:21px}}
 .admin-checkbox{display:flex!important;align-items:center;gap:10px;letter-spacing:0!important;text-transform:none!important;color:#4b3529!important;font-size:13px!important}.admin-checkbox input{width:18px;height:18px;accent-color:#4b3529}
+
+.colour-admin-field>.message{margin:0 0 8px}
+.colour-variant-list{display:grid;gap:10px}
+.colour-variant-row{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(220px,1.2fr) 76px 40px;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);background:#fffdf9}
+.colour-variant-name,.colour-variant-photo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.colour-variant-name label,.colour-variant-photo label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.colour-variant-name input{min-width:0}
+.colour-variant-photo input{padding:8px;font-size:11px}
+.colour-variant-preview{width:76px;height:84px;border:1px solid var(--line);background:var(--cream);object-fit:cover;display:block}
+.colour-variant-empty{width:76px;height:84px;display:grid;place-items:center;border:1px dashed #cfc1b3;color:var(--muted);font-size:10px;text-align:center;padding:5px}
+.colour-variant-remove{width:38px;height:38px;border:1px solid var(--line);background:#fff;color:var(--danger);font-size:20px}
+@media(max-width:650px){.colour-variant-row{grid-template-columns:minmax(0,1fr) 76px 38px;gap:8px}.colour-variant-name{grid-column:1}.colour-variant-photo{grid-column:1}.colour-variant-preview,.colour-variant-empty{grid-column:2;grid-row:1 / span 2}.colour-variant-remove{grid-column:3;grid-row:1}}
+
 </style>
 </head>
 <body>
@@ -62,7 +75,13 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 <div class="field"><label for="category">Category *</label><select id="category" required><option value="">Choose category</option><option>Clothing</option><option>Co-ord Sets</option><option>Cardigans &amp; Sweaters</option><option>Jewellery</option><option>New Arrivals</option></select></div>
 <div class="field"><label for="stock">Stock quantity *</label><input id="stock" type="number" min="0" step="1" value="0" required></div>
 <div class="field"><label for="sizes">Sizes</label><input id="sizes" placeholder="M, L, XL"></div>
-<div class="field"><label for="colours">Colours</label><input id="colours" placeholder="Beige, Grey, Black"></div>
+<div class="field span2 colour-admin-field">
+<label>Colour options &amp; photos</label>
+<p class="message">Add each colour separately and upload a small product photo for it. Customers will tap these photos to switch colours.</p>
+<div id="colourVariantList" class="colour-variant-list"></div>
+<div class="actions"><button id="addColourVariant" class="button secondary" type="button">+ Add colour option</button></div>
+<input id="colours" type="hidden">
+</div>
 <div class="field span2"><label for="description">Description</label><textarea id="description" placeholder="Tell customers what makes this piece special…"></textarea></div>
 <div class="field"><label for="material">Material</label><input id="material" maxlength="120" placeholder="e.g. Wool blend"></div>
 <div class="field"><label for="fit">Fit</label><input id="fit" maxlength="120" placeholder="e.g. Relaxed fit · Free size"></div>
