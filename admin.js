@@ -356,7 +356,8 @@ async function collectColourVariants() {
 
     const uploadedUrl = file ? await uploadPhoto(file) : null;
     const existingUrl = safeUrl(row.dataset.existingImage || '');
-    const url = uploadedUrl || existingUrl;
+    const optimizedExistingUrl = !file && existingUrl ? await optimizeExistingPhoto(existingUrl) : existingUrl;
+    const url = uploadedUrl || optimizedExistingUrl;
     if (url) imageMap[name] = url;
   }
 
@@ -394,20 +395,116 @@ async function loadProducts() {
   }).join('');
 }
 
+const OPTIMIZED_IMAGE_MAX_EDGE = 1440;
+const OPTIMIZED_IMAGE_QUALITY = 0.82;
+const optimizedPhotoUrlCache = new Map();
+let optimizedExistingPhotoCount = 0;
+
+async function compressProductPhoto(file) {
+  let source = null;
+  let cleanup = () => {};
+
+  if (typeof createImageBitmap === 'function') {
+    try {
+      source = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      cleanup = () => source?.close?.();
+    } catch (error) {
+      console.warn('ImageBitmap decoding unavailable; using image element fallback.', error);
+    }
+  }
+
+  if (!source) {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('This photo could not be opened. Please try another image.'));
+        image.src = objectUrl;
+      });
+      source = image;
+      cleanup = () => URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      URL.revokeObjectURL(objectUrl);
+      throw error;
+    }
+  }
+
+  try {
+    const originalWidth = source.width || source.naturalWidth;
+    const originalHeight = source.height || source.naturalHeight;
+    if (!originalWidth || !originalHeight) throw new Error('This photo has invalid dimensions.');
+
+    const scale = Math.min(1, OPTIMIZED_IMAGE_MAX_EDGE / Math.max(originalWidth, originalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(originalWidth * scale));
+    canvas.height = Math.max(1, Math.round(originalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Photo optimization is not supported by this browser.');
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+    const optimizedBlob = await new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not optimize this photo.')), 'image/webp', OPTIMIZED_IMAGE_QUALITY);
+    });
+
+    if (optimizedBlob.size >= file.size) return file;
+    const baseName = (file.name || 'product-image').replace(/\.[^.]+$/, '');
+    return new File([optimizedBlob], baseName + '.webp', {
+      type: 'image/webp',
+      lastModified: Date.now()
+    });
+  } finally {
+    cleanup();
+  }
+}
+
 async function uploadPhoto(file) {
   if (!file) return null;
   if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)) throw new Error('Please choose a JPG, PNG, WEBP or AVIF image.');
   if (file.size > 8 * 1024 * 1024) throw new Error('Please choose an image smaller than 8 MB.');
-  const cleaned = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'product-image';
-  const path = currentUser.id + '/' + Date.now() + '-' + cleaned;
-  const { error } = await supabase.storage.from('product-images').upload(path, file, {
-    cacheControl: '3600',
+
+  const optimizedFile = await compressProductPhoto(file);
+  const extensionByType = { 'image/webp':'webp', 'image/jpeg':'jpg', 'image/png':'png', 'image/avif':'avif' };
+  const extension = extensionByType[optimizedFile.type] || 'img';
+  const cleaned = (optimizedFile.name || 'product-image').toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'product-image';
+  const path = currentUser.id + '/' + Date.now() + '-' + cleaned + '.' + extension;
+  const { error } = await supabase.storage.from('product-images').upload(path, optimizedFile, {
+    cacheControl: '31536000',
     upsert: false,
-    contentType: file.type
+    contentType: optimizedFile.type
   });
   if (error) throw error;
   const { data } = supabase.storage.from('product-images').getPublicUrl(path);
   return data.publicUrl;
+}
+
+async function optimizeExistingPhoto(url) {
+  const originalUrl = safeUrl(url);
+  if (!originalUrl || !originalUrl.includes('/storage/v1/object/public/product-images/')) return url;
+  if (/\.webp(?:[?#]|$)/i.test(originalUrl)) return originalUrl;
+  if (optimizedPhotoUrlCache.has(originalUrl)) return optimizedPhotoUrlCache.get(originalUrl);
+
+  const task = (async () => {
+    const response = await fetch(originalUrl, { mode: 'cors', cache: 'force-cache' });
+    if (!response.ok) throw new Error('Could not read an existing product photo for optimization.');
+    const blob = await response.blob();
+    const type = ['image/jpeg','image/png','image/webp','image/avif'].includes(blob.type) ? blob.type : 'image/png';
+    const file = new File([blob], 'existing-product-photo.' + (type.split('/')[1] || 'png'), { type });
+    const optimizedUrl = await uploadPhoto(file);
+    if (optimizedUrl && optimizedUrl !== originalUrl) optimizedExistingPhotoCount += 1;
+    return optimizedUrl || originalUrl;
+  })();
+
+  optimizedPhotoUrlCache.set(originalUrl, task);
+  try {
+    return await task;
+  } catch (error) {
+    optimizedPhotoUrlCache.delete(originalUrl);
+    console.warn('Could not optimize an existing product photo:', error);
+    return originalUrl;
+  }
 }
 
 $('productForm').addEventListener('submit', async (event) => {
@@ -419,9 +516,15 @@ $('productForm').addEventListener('submit', async (event) => {
   try {
     const id = $('productId').value;
     const existing = id ? productCache.find(p => String(p.id) === id) : null;
-    const uploadedUrl = await uploadPhoto($('photo').files[0]);
+    const selectedMainPhoto = $('photo').files[0];
+    let uploadedUrl = await uploadPhoto(selectedMainPhoto);
+    if (!selectedMainPhoto && existing?.image_url) {
+      const optimizedMainUrl = await optimizeExistingPhoto(existing.image_url);
+      if (optimizedMainUrl !== existing.image_url) uploadedUrl = optimizedMainUrl;
+    }
     const selectedGalleryFiles = Array.from($('galleryPhotos').files || []);
     const existingGallery = Array.isArray(existing?.gallery_images) ? existing.gallery_images : [];
+    const optimizedExistingGallery = await Promise.all(existingGallery.map(optimizeExistingPhoto));
     if (existingGallery.length + selectedGalleryFiles.length > 3) {
       const remaining = Math.max(0, 3 - existingGallery.length);
       throw new Error('This product can have up to 3 additional gallery photos (4 total including the main photo). You can add ' + remaining + ' more.');
@@ -447,7 +550,7 @@ $('productForm').addEventListener('submit', async (event) => {
       colour_images: colourVariants.colour_images,
       stock: Number($('stock').value),
       image_url: uploadedUrl || existing?.image_url || null,
-      gallery_images: [...existingGallery, ...uploadedGallery.filter(Boolean)],
+      gallery_images: [...optimizedExistingGallery, ...uploadedGallery.filter(Boolean)],
       related_product_ids: relatedIds,
       is_active: $('active').value === 'true'
     };
@@ -460,7 +563,11 @@ $('productForm').addEventListener('submit', async (event) => {
       : await supabase.from('products').insert(product).select().single();
     if (result.error) throw result.error;
     resetForm();
-    message($('productMessage'), 'Product saved successfully.');
+    const optimizedCount = optimizedExistingPhotoCount;
+    optimizedExistingPhotoCount = 0;
+    message($('productMessage'), optimizedCount
+      ? 'Product saved. ' + optimizedCount + ' existing photo' + (optimizedCount === 1 ? ' was' : 's were') + ' compressed for faster loading.'
+      : 'Product saved successfully.');
     if (existing && Number(existing.stock) < 1 && Number(product.stock) > 0) {
       const notification = await supabase.functions.invoke('restock-alert', { body:{productId:Number(existing.id)} });
       if (notification.error || notification.data?.error) {
