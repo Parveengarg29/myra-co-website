@@ -243,20 +243,27 @@ function renderProducts() {
   if (!grid) return;
 
   let visible = allProducts.filter(product => {
-    const category = String(product.category || '').toLowerCase();
+    const categoryText = [product.category, product.name, product.description].join(' ').toLowerCase();
+    const isClothing = /clothing|cardigan|sweater|knit|co[\s-]?ord|cord\s*sets?|matching\s*sets?|3\s*pcs?\s*suits?|3[\s-]?piece|three[\s-]?piece|\bsuits?\b/.test(categoryText);
+    const isJewellery = /jewel|jewelry/.test(categoryText);
+    const isAccessories = /accessor|handbag|tote|sunglasses|scarf|wallet|belt|hair\s*(clip|band|accessory)|clutch/.test(categoryText);
     const categoryMatch = selectedCategory === 'all' || selectedCategory === 'new'
       ? true
       : selectedCategory === 'clothing'
-        ? /clothing|cardigan|sweater|co-ord/.test(category)
-        : selectedCategory === 'cardigan'
-          ? /cardigan|sweater|knit/.test(category)
-          : selectedCategory === 'co-ord'
-            ? /co-ord|coord|matching set/.test(category)
-            : selectedCategory === 'jewellery'
-              ? /jewel|jewelry|accessor/.test(category)
-              : selectedCategory === 'sale'
-                ? /sale|clearance/.test(category)
-                : category.includes(selectedCategory);
+        ? isClothing
+        : selectedCategory === 'cord-set'
+          ? /cord\s*sets?|co[\s-]?ord|matching\s*sets?/.test(categoryText)
+          : selectedCategory === 'cardigan'
+            ? /cardigan|sweater|knit/.test(categoryText)
+            : selectedCategory === 'three-piece-suit'
+              ? /3\s*pcs?\s*suits?|3[\s-]?piece|three[\s-]?piece|\bsuits?\b/.test(categoryText)
+              : selectedCategory === 'jewellery'
+                ? isJewellery
+                : selectedCategory === 'accessories'
+                  ? isAccessories
+                  : selectedCategory === 'sale'
+                    ? /sale|clearance/.test(categoryText)
+                    : categoryText.includes(selectedCategory);
     const haystack = [product.name, product.category, product.description, product.colours, product.sizes]
       .join(' ').toLowerCase();
     return categoryMatch && (!currentSearch || haystack.includes(currentSearch));
