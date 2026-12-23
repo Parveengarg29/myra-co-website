@@ -143,7 +143,7 @@ function toggleWishlist(id) {
 function productCardMarkup(product) {
   const image = safeImageUrl(product.image_url);
   const imageMarkup = image
-    ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || 'MYRA & CO. product') + '" loading="lazy">'
+    ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || 'MYRA & CO. product') + '" loading="lazy" decoding="async" fetchpriority="low">'
     : '<div class="image-placeholder">MYRA &amp; CO.</div>';
   const isSaved = readWishlist().includes(Number(product.id));
   const soldOut = Number(product.stock || 0) < 1;
