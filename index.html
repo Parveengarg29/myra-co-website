@@ -660,12 +660,12 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 }
 
 
-/* Mobile: use the same complete reference panels as desktop, stacked for readability */
+/* Mobile: keep all three reference category panels side by side */
 @media (max-width: 760px) {
   .category-editorial-artwork {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
     width: 100%;
     margin: 0 auto;
   }
