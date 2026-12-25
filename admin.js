@@ -911,6 +911,8 @@ $('productForm').addEventListener('submit', async (event) => {
     const relatedIds = $('pairsWithIds').value.trim()
       ? [...new Set($('pairsWithIds').value.split(',').map(value => Number(value.trim())).filter(value => Number.isSafeInteger(value) && value > 0))]
       : (existing?.related_product_ids || []);
+    const variantInventory = collectVariantStock();
+    const variantTotalStock = Object.values(variantInventory.stock).reduce((sum, value) => sum + Number(value), 0);
     const product = {
       name: $('name').value.trim(),
       description: $('description').value.trim() || null,
@@ -926,7 +928,8 @@ $('productForm').addEventListener('submit', async (event) => {
       colours: colourVariants.colours,
       colour_images: colourVariants.colour_images,
       out_of_stock_colours: colourVariants.out_of_stock_colours,
-      stock: Number($('stock').value),
+      variant_stock: variantInventory.enabled ? variantInventory.stock : {},
+      stock: variantInventory.enabled ? variantTotalStock : Number($('stock').value),
       image_url: uploadedUrl || existing?.image_url || null,
       gallery_images: [...optimizedExistingGallery, ...uploadedGallery.filter(Boolean)],
       related_product_ids: relatedIds,
@@ -968,6 +971,10 @@ function resetForm() {
   $('productForm').reset();
   $('productId').value = '';
   $('stock').value = '0';
+  $('stock').readOnly = false;
+  $('manageVariantStock').checked = false;
+  $('variantStockGrid').innerHTML = '';
+  $('variantStockGrid').classList.add('hidden');
   $('active').value = 'true';
   $('bestSeller').checked = false;
   $('galleryPhotos').value = '';
@@ -988,6 +995,8 @@ function beginEdit(id) {
   $('sizes').value = p.sizes || '';
   $('colours').value = p.colours || '';
   renderColourVariantEditor(p.colours || '', p.colour_images || {}, p.out_of_stock_colours || []);
+  $('manageVariantStock').checked = Boolean(p.variant_stock && Object.keys(p.variant_stock).length);
+  renderVariantStockEditor(p.variant_stock || {});
   $('description').value = p.description || '';
   $('material').value = p.material || '';
   $('fit').value = p.fit || '';
