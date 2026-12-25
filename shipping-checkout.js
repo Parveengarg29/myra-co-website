@@ -101,6 +101,7 @@ function restoreAddress() {
     $('shippingCustomerName').value = contact.customerName || '';
     $('shippingCustomerEmail').value = contact.customerEmail || '';
     $('shippingCustomerPhone').value = contact.customerPhone || '';
+    $('shippingCustomerEmail').readOnly = contact.customerType === 'account';
   }
   if (!saved || typeof saved !== 'object') return;
   $('shippingCustomerName').value = saved.customerName || $('shippingCustomerName').value;
