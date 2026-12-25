@@ -243,6 +243,28 @@ function updateColourOptionsSelection() {
     button.setAttribute('aria-pressed', String(chosen));
   });
 }
+
+const mobileColourLayout = window.matchMedia('(max-width: 760px)');
+
+function positionColourSelectorForViewport() {
+  const block = $('colourBlock');
+  const gallery = $('productGallery');
+  const details = document.querySelector('#productLayout .details');
+  if (!block || !gallery || !details) return;
+
+  if (mobileColourLayout.matches) {
+    const photoAnchor = gallery.querySelector('.gallery-main-wrap, .placeholder');
+    if (photoAnchor) photoAnchor.insertAdjacentElement('afterend', block);
+    else gallery.prepend(block);
+    block.classList.add('gallery-colour-selector');
+  } else {
+    const sizeGuide = details.querySelector('.size-guide-link');
+    if (sizeGuide) sizeGuide.insertAdjacentElement('afterend', block);
+    block.classList.remove('gallery-colour-selector');
+  }
+}
+
+mobileColourLayout.addEventListener?.('change', positionColourSelectorForViewport);
 const productDrawer = $('productDrawer');
 const productDrawerBackdrop = $('productDrawerBackdrop');
 const productMenuOpen = $('productMenuOpen');
@@ -478,6 +500,7 @@ async function loadProduct() {
     selectedColour = '';
     $('colourChosen').textContent = 'Select a colour';
     updateColourOptionsSelection();
+    positionColourSelectorForViewport();
   }
   updateBagCount();
   setFulfilment(currentFulfilment());
