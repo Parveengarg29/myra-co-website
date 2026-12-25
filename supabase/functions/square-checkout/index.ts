@@ -138,7 +138,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: products, error: productsError } = await supabaseAdmin
       .from("products")
-      .select("id,name,price,stock,is_active,sizes,colours")
+      .select("id,name,price,stock,is_active,sizes,colours,out_of_stock_colours")
       .in("id", ids)
       .eq("is_active", true);
 
@@ -168,6 +168,9 @@ Deno.serve(async (req: Request) => {
       }
       const availableSizes = String(product.sizes || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
       const availableColours = String(product.colours || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
+      const unavailableColours = Array.isArray(product.out_of_stock_colours)
+        ? product.out_of_stock_colours.map((value: unknown) => String(value || "").trim().toLowerCase())
+        : [];
       const unitPriceCents = Math.round(price * 100);
       if (unitPriceCents <= 0) {
         return json({ error: product.name + " has an invalid price." }, 500, origin);
@@ -179,6 +182,11 @@ Deno.serve(async (req: Request) => {
         }
         if (availableColours.length && !availableColours.includes(selection.colour.toLowerCase())) {
           return json({ error: "Please choose a valid colour for " + product.name + "." }, 400, origin);
+        }
+        if (selection.colour && unavailableColours.includes(selection.colour.toLowerCase())) {
+          return json({
+            error: product.name + " in " + selection.colour + " is currently out of stock. Please remove it from your bag or choose another colour."
+          }, 409, origin);
         }
         const optionNote = [
           selection.size ? "Size: " + selection.size : "",
