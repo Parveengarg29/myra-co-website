@@ -133,9 +133,14 @@ function updateProductCartButtons() {
   const inBag = productIsInBag();
   const mainButton = $('addProductButton');
   const stickyButton = $('mobileAddProductButton');
-  if (mainButton) mainButton.textContent = inBag ? 'ADD ANOTHER' : 'ADD TO BAG';
+  const unavailable = Number(product.stock || 0) < 1 || !hasAvailableColourOptions();
+  if (mainButton) {
+    mainButton.textContent = inBag ? 'ADD ANOTHER' : 'ADD TO BAG';
+    mainButton.disabled = unavailable;
+  }
   if (stickyButton) {
     stickyButton.textContent = inBag ? 'ADD ANOTHER' : 'ADD TO BAG';
+    stickyButton.disabled = unavailable;
     stickyButton.setAttribute('aria-label', inBag ? 'Add another of this selected option to your bag' : 'Add this selected option to your bag');
   }
 }
@@ -177,20 +182,36 @@ function renderOptionButtons(container, values, type) {
   });
 }
 
+function isColourMarkedOutOfStock(colour) {
+  const target = String(colour || '').trim().toLocaleLowerCase();
+  return Boolean(target && Array.isArray(product?.out_of_stock_colours) &&
+    product.out_of_stock_colours.some(value => String(value || '').trim().toLocaleLowerCase() === target));
+}
+
+function hasAvailableColourOptions() {
+  const colours = options(product?.colours);
+  return !colours.length || colours.some(colour => !isColourMarkedOutOfStock(colour));
+}
+
 function renderColourOptions(container, values) {
   const colourImages = product?.colour_images && typeof product.colour_images === 'object'
     ? product.colour_images
     : {};
   container.innerHTML = values.map(value => {
     const image = safeImageUrl(colourImages[value]);
+    const unavailable = isColourMarkedOutOfStock(value);
+    const disabledAttrs = unavailable ? ' disabled aria-disabled="true"' : '';
+    const statusLabel = unavailable ? '<span class="colour-stock-note">OUT OF STOCK</span>' : '';
     if (!image) {
-      return '<button type="button" class="colour-chip" data-colour-value="' + escapeHtml(value) +
-        '" aria-pressed="false">' + escapeHtml(value) + '</button>';
+      return '<button type="button" class="colour-chip' + (unavailable ? ' out-of-stock' : '') +
+        '" data-colour-value="' + escapeHtml(value) + '" aria-pressed="false"' + disabledAttrs + '>' +
+        '<span>' + escapeHtml(value) + '</span>' + statusLabel + '</button>';
     }
-    return '<button type="button" class="colour-photo-option" data-colour-value="' + escapeHtml(value) +
-      '" aria-label="Choose ' + escapeHtml(value) + '" aria-pressed="false" title="' + escapeHtml(value) + '">' +
+    return '<button type="button" class="colour-photo-option' + (unavailable ? ' out-of-stock' : '') +
+      '" data-colour-value="' + escapeHtml(value) + '" aria-label="Choose ' + escapeHtml(value) +
+      (unavailable ? ' — out of stock' : '') + '" aria-pressed="false" title="' + escapeHtml(value) + '"' + disabledAttrs + '>' +
       '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(value) + ' colour" loading="lazy" decoding="async">' +
-      '<span class="colour-photo-label">' + escapeHtml(value) + '</span></button>';
+      '<span class="colour-photo-label">' + escapeHtml(value) + statusLabel + '</span></button>';
   }).join('');
 
   container.querySelectorAll('[data-colour-value]').forEach(button => {
@@ -421,7 +442,7 @@ async function loadProduct() {
     return;
   }
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,colour_images,stock,image_url,gallery_images,related_product_ids,is_active,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,stock,image_url,gallery_images,related_product_ids,is_active,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .eq('id', Number(id)).eq('is_active', true).maybeSingle();
   if (error || !data) {
     $('productPageMessage').textContent = 'This product is unavailable. Please return to the collection.';
@@ -510,11 +531,13 @@ async function loadProduct() {
   updateBagCount();
   setFulfilment(currentFulfilment());
   setQuantity(1);
-  $('addProductButton').disabled = Number(product.stock) < 1;
+  const noSellableColours = !hasAvailableColourOptions();
+  $('addProductButton').disabled = Number(product.stock) < 1 || noSellableColours;
+  if (noSellableColours) $('stockMessage').textContent = 'All colours are currently out of stock.';
   const mobileBar = $('mobileProductBar');
   const mobileAdd = $('mobileAddProductButton');
   if (mobileBar) mobileBar.hidden = false;
-  if (mobileAdd) mobileAdd.disabled = Number(product.stock) < 1;
+  if (mobileAdd) mobileAdd.disabled = Number(product.stock) < 1 || noSellableColours;
   updateProductWishlistButton();
 }
 const WISHLIST_KEY = 'myraCoWishlist';
@@ -862,6 +885,10 @@ $('addProductButton')?.addEventListener('click', () => {
   if (options(product.colours).length && !selectedColour) {
     $('addFeedback').textContent = 'Please select a colour.';
     $('colourBlock').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (selectedColour && isColourMarkedOutOfStock(selectedColour)) {
+    $('addFeedback').textContent = selectedColour + ' is currently out of stock. Please choose another colour.';
     return;
   }
   const cart = getCart();
