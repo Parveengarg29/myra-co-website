@@ -142,7 +142,7 @@ async function startSquareCheckout(event) {
 
   const address = getAddress();
   if (!address.complete) {
-    setCheckoutStatus('Please complete your Canadian delivery address, including a valid postal code.');
+    setCheckoutStatus('Please enter your full name and complete Canadian delivery address, including a valid postal code.');
     const missingId = ['shippingCustomerName','shippingAddressLine1','shippingCity','shippingProvince','shippingPostalCode']
       .find(id => !$(id).value.trim());
     $(missingId || 'shippingPostalCode').focus();
