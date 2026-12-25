@@ -26,8 +26,8 @@ function showContactForm(mode, user = null) {
   $('checkoutContactMessage').textContent = '';
   $('contactFormHeading').textContent = mode === 'account' ? 'Your account contact details' : 'Your contact details';
   $('contactFormDescription').textContent = mode === 'account'
-    ? 'Your order will be linked to your MYRA & CO. account. Add your name and contact number so we can reach you about your order.'
-    : 'Please enter your full name, email address and contact number. All three are required to place an order.';
+    ? 'Your account email is prefilled. Enter your full name and contact number. These details are required before we open any payment option, including Apple Pay, Google Pay or card checkout.'
+    : 'Please enter your full name, email address and contact number. All three are required before we open any payment option, including Apple Pay, Google Pay or card checkout.';
   $('checkoutContactName').value = mode === 'account' ? String(user?.user_metadata?.full_name || '') : '';
   $('checkoutContactEmail').value = mode === 'account' ? String(user?.email || '') : '';
   $('checkoutContactEmail').readOnly = mode === 'account';
