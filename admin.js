@@ -1475,8 +1475,18 @@ $('orderList')?.addEventListener('click', async event => {
       const { data: pickupEmail, error: pickupEmailError } = await supabase.functions.invoke('pickup-ready-email', {
         body: { orderId }
       });
+      let pickupEmailMessage = pickupEmail?.error || '';
+      if (pickupEmailError) {
+        try {
+          const response = pickupEmailError.context;
+          const detail = response && typeof response.json === 'function' ? await response.json() : null;
+          pickupEmailMessage = detail?.error || pickupEmailError.message || '';
+        } catch (_) {
+          pickupEmailMessage = pickupEmailError.message || '';
+        }
+      }
       if (pickupEmailError || pickupEmail?.error || !pickupEmail?.success) {
-        throw new Error(pickupEmail?.error || pickupEmailError?.message || 'Pickup status was saved, but the pickup email could not be sent. Save again to retry or contact the customer.');
+        throw new Error(pickupEmailMessage || 'Pickup status was saved, but the pickup email could not be sent. Please retry or contact the customer.');
       }
       if (feedback) feedback.textContent = pickupEmail.alreadySent
         ? 'Saved. Pickup email was already sent to the customer.'
