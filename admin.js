@@ -17,7 +17,10 @@ function setAdminPanel(panelName) {
   });
 }
 document.querySelectorAll('[data-admin-tab]').forEach(button => {
-  button.addEventListener('click', () => setAdminPanel(button.dataset.adminTab));
+  button.addEventListener('click', () => {
+    setAdminPanel(button.dataset.adminTab);
+    if (button.dataset.adminTab === 'analytics' && currentUser?.id === ADMIN_USER_ID) void loadWebsiteAnalytics();
+  });
 });
 
 function message(target, text, isError = false) {
@@ -31,6 +34,113 @@ function safeUrl(value) {
   try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.href : ''; }
   catch { return ''; }
 }
+
+function localAnalyticsDayKey(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+function renderAnalyticsRows(elementId, counts, emptyMessage) {
+  const element = $(elementId);
+  if (!element) return;
+  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
+  if (!entries.length) {
+    element.innerHTML = '<p class="message">' + escapeHtml(emptyMessage) + '</p>';
+    return;
+  }
+  const max = Math.max(1, ...entries.map(([, count]) => count));
+  element.innerHTML = entries.map(([label, count]) => {
+    const width = Math.max(2, Math.round((count / max) * 100));
+    return '<div class="analytics-row"><div class="analytics-row-main"><div class="analytics-row-label">' +
+      escapeHtml(label) + '</div><div class="analytics-row-track"><span class="analytics-row-fill" style="width:' +
+      width + '%"></span></div></div><strong>' + Number(count).toLocaleString() + '</strong></div>';
+  }).join('');
+}
+
+async function loadWebsiteAnalytics() {
+  if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  const status = $('analyticsMessage');
+  if (status) message(status, 'Loading anonymous visitor activity…');
+
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(today);
+    start.setDate(start.getDate() - 29);
+
+    const { data, error } = await supabase
+      .from('website_analytics_events')
+      .select('visitor_id,session_id,page_path,page_title,traffic_source,device_type,created_at')
+      .gte('created_at', start.toISOString())
+      .order('created_at', { ascending: false })
+      .limit(10000);
+    if (error) throw error;
+
+    const rows = data || [];
+    const todayKey = localAnalyticsDayKey(today);
+    const todayRows = rows.filter(row => localAnalyticsDayKey(row.created_at) === todayKey);
+    $('analyticsViewsToday').textContent = todayRows.length.toLocaleString();
+    $('analyticsVisitorsToday').textContent = new Set(todayRows.map(row => row.visitor_id).filter(Boolean)).size.toLocaleString();
+    $('analyticsVisitors30').textContent = new Set(rows.map(row => row.visitor_id).filter(Boolean)).size.toLocaleString();
+    $('analyticsViews30').textContent = rows.length.toLocaleString();
+
+    const pageCounts = new Map();
+    const sourceLabels = {
+      direct: 'Direct / no referrer',
+      instagram: 'Instagram',
+      facebook: 'Facebook',
+      tiktok: 'TikTok',
+      google: 'Google / YouTube',
+      bing: 'Bing',
+      pinterest: 'Pinterest',
+      email: 'Email / newsletter',
+      other: 'Other websites'
+    };
+    const sourceCounts = new Map();
+    const deviceLabels = { mobile: 'Mobile', tablet: 'Tablet', desktop: 'Desktop', unknown: 'Unknown' };
+    const deviceCounts = new Map();
+    const dailyCounts = new Map();
+
+    rows.forEach(row => {
+      const pageLabel = String(row.page_title || '').trim() || String(row.page_path || '/');
+      pageCounts.set(pageLabel, (pageCounts.get(pageLabel) || 0) + 1);
+      const source = sourceLabels[row.traffic_source] || 'Other websites';
+      sourceCounts.set(source, (sourceCounts.get(source) || 0) + 1);
+      const device = deviceLabels[row.device_type] || 'Unknown';
+      deviceCounts.set(device, (deviceCounts.get(device) || 0) + 1);
+      const day = localAnalyticsDayKey(row.created_at);
+      dailyCounts.set(day, (dailyCounts.get(day) || 0) + 1);
+    });
+
+    renderAnalyticsRows('analyticsTopPages', pageCounts, 'No page views recorded in the last 30 days yet.');
+    renderAnalyticsRows('analyticsTrafficSources', sourceCounts, 'Traffic sources will appear after the first visit.');
+    renderAnalyticsRows('analyticsDevices', deviceCounts, 'Device information will appear after the first visit.');
+
+    const chart = $('analyticsDailyChart');
+    if (chart) {
+      const days = [];
+      for (let offset = 13; offset >= 0; offset--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - offset);
+        const key = localAnalyticsDayKey(date);
+        days.push({ key, label: (date.getMonth() + 1) + '/' + date.getDate(), count: dailyCounts.get(key) || 0 });
+      }
+      const max = Math.max(1, ...days.map(day => day.count));
+      chart.innerHTML = days.map(day => {
+        const height = day.count ? Math.max(3, Math.round((day.count / max) * 100)) : 2;
+        return '<div class="analytics-chart-col"><span class="analytics-chart-value">' + day.count +
+          '</span><div class="analytics-chart-track"><span class="analytics-chart-bar" style="height:' + height +
+          '%"></span></div><small>' + day.label + '</small></div>';
+      }).join('');
+    }
+
+    if (status) message(status, 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · Showing the last 30 days.');
+  } catch (error) {
+    console.error('Could not load website analytics:', error);
+    if (status) message(status, error.message || 'Could not load website analytics. Please refresh and try again.', true);
+  }
+}
+
 function setSignedIn(user) {
   currentUser = user;
   const allowed = Boolean(user && user.id === ADMIN_USER_ID && user.email === 'myra.thread@gmail.com');
@@ -1211,6 +1321,7 @@ $('orderStatusFilter')?.addEventListener('change', renderOrderList);
 $('exportOrders')?.addEventListener('click', exportVisibleOrders);
 $('productSearch')?.addEventListener('input', renderProductList);
 $('refreshCustomers')?.addEventListener('click', loadOrders);
+$('refreshWebsiteAnalytics')?.addEventListener('click', loadWebsiteAnalytics);
 $('refreshOverview')?.addEventListener('click', async () => {
   await Promise.all([loadProducts(), loadOrders()]);
 });
