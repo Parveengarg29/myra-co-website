@@ -90,19 +90,31 @@ begin
     for v_item in
       select
         (item.value->>'product_id')::bigint as product_id,
-        item.value->>'variant_key' as variant_key,
+        coalesce(
+          nullif(item.value->>'variant_key', ''),
+          lower(trim(coalesce(item.value->>'size', ''))) || '|' ||
+          lower(trim(coalesce(item.value->>'colour', '')))
+        ) as variant_key,
         sum((item.value->>'quantity')::integer)::integer as quantity
       from jsonb_array_elements(v_order.items) as item(value)
       where item.value ? 'product_id'
         and item.value ? 'quantity'
         and (item.value->>'product_id') ~ '^[0-9]+$'
         and (item.value->>'quantity') ~ '^[0-9]+$'
-      group by (item.value->>'product_id')::bigint, item.value->>'variant_key'
+      group by
+        (item.value->>'product_id')::bigint,
+        coalesce(
+          nullif(item.value->>'variant_key', ''),
+          lower(trim(coalesce(item.value->>'size', ''))) || '|' ||
+          lower(trim(coalesce(item.value->>'colour', '')))
+        )
     loop
       update public.products
       set stock = greatest(coalesce(stock, 0) - v_item.quantity, 0),
           variant_stock = case
-            when v_item.variant_key is not null and v_item.variant_key <> '' then
+            when v_item.variant_key is not null
+              and v_item.variant_key <> ''
+              and coalesce(variant_stock, '{}'::jsonb) ? v_item.variant_key then
               jsonb_set(
                 coalesce(variant_stock, '{}'::jsonb),
                 array[v_item.variant_key],
