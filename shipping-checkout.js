@@ -42,22 +42,27 @@ function getWelcomeDiscount(subtotal) {
 }
 
 function getAddress() {
+  const customerName = String($('shippingCustomerName')?.value || '').trim();
+  const customerPhone = String($('shippingCustomerPhone')?.value || '').trim();
   const addressLine1 = String($('shippingAddressLine1')?.value || '').trim();
   const addressLine2 = String($('shippingAddressLine2')?.value || '').trim();
   const city = String($('shippingCity')?.value || '').trim();
   const province = String($('shippingProvince')?.value || '').trim().toUpperCase();
   const postalCode = String($('shippingPostalCode')?.value || '').trim().toUpperCase().replace(/\s+/g, ' ');
-  const complete = addressLine1.length >= 3 &&
+  const complete = customerName.length >= 2 &&
+    addressLine1.length >= 3 &&
     city.length >= 2 &&
     Object.prototype.hasOwnProperty.call(GST_HST_RATES, province) &&
     /^[A-Z]\d[A-Z][ -]?\d[A-Z]\d$/.test(postalCode);
-  return { addressLine1, addressLine2, city, province, postalCode, country:'CA', complete };
+  return { customerName, customerPhone, addressLine1, addressLine2, city, province, postalCode, country:'CA', complete };
 }
 
 function saveAddress() {
   const address = getAddress();
   try {
     sessionStorage.setItem(SHIPPING_ADDRESS_KEY, JSON.stringify({
+      customerName: address.customerName,
+      customerPhone: address.customerPhone,
       addressLine1: address.addressLine1,
       addressLine2: address.addressLine2,
       city: address.city,
@@ -74,6 +79,8 @@ function restoreAddress() {
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem(SHIPPING_ADDRESS_KEY) || 'null'); } catch {}
   if (!saved || typeof saved !== 'object') return;
+  $('shippingCustomerName').value = saved.customerName || '';
+  $('shippingCustomerPhone').value = saved.customerPhone || '';
   $('shippingAddressLine1').value = saved.addressLine1 || '';
   $('shippingAddressLine2').value = saved.addressLine2 || '';
   $('shippingCity').value = saved.city || '';
@@ -136,7 +143,7 @@ async function startSquareCheckout(event) {
   const address = getAddress();
   if (!address.complete) {
     setCheckoutStatus('Please complete your Canadian delivery address, including a valid postal code.');
-    const missingId = ['shippingAddressLine1','shippingCity','shippingProvince','shippingPostalCode']
+    const missingId = ['shippingCustomerName','shippingAddressLine1','shippingCity','shippingProvince','shippingPostalCode']
       .find(id => !$(id).value.trim());
     $(missingId || 'shippingPostalCode').focus();
     return;
@@ -160,6 +167,8 @@ async function startSquareCheckout(event) {
           colour: item.colour
         })),
         fulfillmentMethod: 'shipping',
+        customerName: address.customerName,
+        customerPhone: address.customerPhone,
         shippingAddress: {
           addressLine1: address.addressLine1,
           addressLine2: address.addressLine2,
@@ -202,7 +211,7 @@ restoreAddress();
 renderItems();
 renderSummary();
 
-['shippingAddressLine1','shippingAddressLine2','shippingCity','shippingProvince','shippingPostalCode'].forEach(id => {
+['shippingCustomerName','shippingCustomerPhone','shippingAddressLine1','shippingAddressLine2','shippingCity','shippingProvince','shippingPostalCode'].forEach(id => {
   const field = $(id);
   field.addEventListener('input', () => {
     if (id === 'shippingPostalCode') field.value = field.value.toUpperCase();
