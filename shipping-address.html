@@ -69,8 +69,9 @@ h1{font:normal 42px Georgia,serif;margin:12px 0}.section-head p{font-size:13px;c
 </div>
 <form id="shippingAddressForm" novalidate>
 <div class="shipping-address-grid">
-<div class="address-field full"><label for="shippingCustomerName">FULL NAME</label><input id="shippingCustomerName" name="customerName" type="text" maxlength="100" autocomplete="name" placeholder="Name for delivery" required></div>
-<div class="address-field"><label for="shippingCustomerPhone">PHONE NUMBER (OPTIONAL)</label><input id="shippingCustomerPhone" name="customerPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="Phone number"></div>
+<div class="address-field full"><label for="shippingCustomerName">FULL NAME *</label><input id="shippingCustomerName" name="customerName" type="text" maxlength="100" autocomplete="name" placeholder="Name for delivery" required></div>
+<div class="address-field full"><label for="shippingCustomerEmail">EMAIL ADDRESS *</label><input id="shippingCustomerEmail" name="customerEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
+<div class="address-field full"><label for="shippingCustomerPhone">CONTACT NUMBER *</label><input id="shippingCustomerPhone" name="customerPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="+1 (416) 555-0123" required></div>
 <div class="address-field full"><label for="shippingAddressLine1">STREET ADDRESS</label><input id="shippingAddressLine1" name="addressLine1" type="text" maxlength="100" autocomplete="shipping address-line1" placeholder="Street address" required></div>
 <div class="address-field full"><label for="shippingAddressLine2">APARTMENT, UNIT OR SUITE (OPTIONAL)</label><input id="shippingAddressLine2" name="addressLine2" type="text" maxlength="100" autocomplete="shipping address-line2" placeholder="Apartment, unit or suite"></div>
 <div class="address-field"><label for="shippingCity">CITY</label><input id="shippingCity" name="city" type="text" maxlength="70" autocomplete="shipping address-level2" placeholder="City" required></div>
@@ -101,7 +102,7 @@ h1{font:normal 42px Georgia,serif;margin:12px 0}.section-head p{font-size:13px;c
 </div>
 </main>
 <footer class="footer"><div class="logo">MYRA &amp; CO.</div><p>CLOTHING · JEWELLERY</p><p><a href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Instagram</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@myra.thread" target="_blank" rel="noopener">TikTok</a> &nbsp;·&nbsp; <a href="mailto:myra.thread@gmail.com">Email us</a> &nbsp;·&nbsp; <a href="https://wa.me/14379889437" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp; <a href="help.html">Shipping &amp; FAQs</a></p></footer>
-<script type="module" src="./shipping-checkout.js?v=20261225-contact-and-inventory-2"></script>
+<script type="module" src="./shipping-checkout.js?v=20261225-required-contact-1"></script>
 <script type="module" src="./address-autocomplete.js?v=20261222-shipping-page-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body>
