@@ -134,15 +134,48 @@ function hasSelectedRequiredOptions() {
     (!options(product?.colours).length || Boolean(selectedColour));
 }
 
+function updateRestockFormVisibility() {
+  const form = $('restockForm');
+  if (!form || !product) return;
+  const hasVariantStock = product.variant_stock && typeof product.variant_stock === 'object' &&
+    !Array.isArray(product.variant_stock) && Object.keys(product.variant_stock).length > 0;
+  const selectedColourUnavailable = Boolean(selectedColour && isColourMarkedOutOfStock(selectedColour));
+  const shouldShow = hasVariantStock
+    ? hasSelectedRequiredOptions() && getSelectedVariantStock() < 1
+    : Number(product.stock || 0) < 1 || selectedColourUnavailable;
+  form.hidden = !shouldShow;
+  const sizeWrap = $('restockSizeWrap');
+  if (sizeWrap) {
+    sizeWrap.hidden = hasVariantStock || !options(product.sizes).length;
+    if (!hasVariantStock && $('restockSize')) $('restockSize').value = selectedSize || '';
+  }
+  const variantMessage = $('restockVariantMessage');
+  if (variantMessage) {
+    const optionLabel = [selectedSize, selectedColour].filter(Boolean).join(' · ');
+    variantMessage.hidden = !shouldShow || !optionLabel;
+    variantMessage.textContent = optionLabel
+      ? 'Notification for: ' + optionLabel
+      : 'We’ll notify you when this piece is available again.';
+  }
+}
+
 function updateSelectedVariantStockDisplay() {
   if (!product) return;
   const hasVariantStock = product.variant_stock && typeof product.variant_stock === 'object' &&
     !Array.isArray(product.variant_stock) && Object.keys(product.variant_stock).length > 0;
-  if (!hasVariantStock || !hasSelectedRequiredOptions()) return;
-  const available = getSelectedVariantStock();
-  $('stockMessage').textContent = available > 0
-    ? available + ' available for this size and colour'
-    : 'This size and colour is currently out of stock';
+  if (hasVariantStock && hasSelectedRequiredOptions()) {
+    const available = getSelectedVariantStock();
+    $('stockMessage').textContent = available > 0
+      ? available + ' available for this size and colour'
+      : 'This size and colour is currently out of stock';
+  } else if (!hasVariantStock && selectedColour && isColourMarkedOutOfStock(selectedColour)) {
+    $('stockMessage').textContent = selectedColour + ' is currently out of stock';
+  } else if (!hasVariantStock) {
+    $('stockMessage').textContent = Number(product.stock || 0) > 0
+      ? Number(product.stock) + ' available'
+      : 'Currently out of stock';
+  }
+  updateRestockFormVisibility();
 }
 
 function productIsInBag() {
@@ -536,7 +569,7 @@ async function loadProduct() {
     : 'Currently out of stock';
   const restockForm = $('restockForm');
   if (restockForm) {
-    restockForm.hidden = Number(product.stock) > 0;
+    restockForm.hidden = true;
     const restockSizes = options(product.sizes);
     const restockWrap = $('restockSizeWrap');
     if (restockWrap) {
@@ -573,6 +606,7 @@ async function loadProduct() {
   if (mobileBar) mobileBar.hidden = false;
   if (mobileAdd) mobileAdd.disabled = Number(product.stock) < 1 || noSellableColours;
   updateProductWishlistButton();
+  updateSelectedVariantStockDisplay();
 }
 const WISHLIST_KEY = 'myraCoWishlist';
 
@@ -877,8 +911,12 @@ $('restockForm')?.addEventListener('submit', async event => {
   button.disabled = true;
   output.textContent = 'Saving your request…';
   try {
+    const requestedSize = hasSelectedRequiredOptions() && options(product.sizes).length
+      ? selectedSize
+      : ($('restockSize')?.value || '');
+    const requestedColour = selectedColour || '';
     const {data,error} = await supabase.functions.invoke('restock-request', {
-      body:{productId:product.id,email:$('restockEmail').value.trim(),size:$('restockSize')?.value || ''}
+      body:{productId:product.id,email:$('restockEmail').value.trim(),size:requestedSize,colour:requestedColour}
     });
     if (error || !data?.success) {
       let detail=data?.error || error?.message || 'We could not save your request.';
