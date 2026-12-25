@@ -265,7 +265,7 @@ async function loadOrders() {
     list.innerHTML = '<p class="message error">Could not load paid orders: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
   }
 }
-function addColourVariantRow(name = '', imageUrl = '') {
+function addColourVariantRow(name = '', imageUrl = '', isOutOfStock = false) {
   const container = $('colourVariantList');
   if (!container) return;
 
@@ -299,6 +299,17 @@ function addColourVariantRow(name = '', imageUrl = '') {
   photoHelp.textContent = 'JPG, PNG, WEBP or AVIF · under 8 MB';
   photoLabel.append(photoInput);
   photoWrap.append(photoLabel, photoHelp);
+
+  const stockLabel = document.createElement('label');
+  stockLabel.className = 'admin-checkbox colour-stock-toggle';
+  const stockCheckbox = document.createElement('input');
+  stockCheckbox.type = 'checkbox';
+  stockCheckbox.checked = Boolean(isOutOfStock);
+  stockCheckbox.dataset.colourOutOfStock = 'true';
+  const stockText = document.createElement('span');
+  stockText.textContent = 'Mark out of stock';
+  stockLabel.append(stockCheckbox, stockText);
+  nameWrap.append(stockLabel);
 
   let preview;
   if (row.dataset.existingImage) {
@@ -347,7 +358,7 @@ function addColourVariantRow(name = '', imageUrl = '') {
   return nameInput;
 }
 
-function renderColourVariantEditor(coloursValue = '', colourImagesValue = {}) {
+function renderColourVariantEditor(coloursValue = '', colourImagesValue = {}, outOfStockValue = []) {
   const container = $('colourVariantList');
   if (!container) return;
   container.querySelectorAll('.colour-variant-row').forEach(row => {
@@ -359,13 +370,16 @@ function renderColourVariantEditor(coloursValue = '', colourImagesValue = {}) {
     : {};
   const names = String(coloursValue || '').split(',').map(value => value.trim()).filter(Boolean);
   const allNames = [...new Set([...names, ...Object.keys(imageMap)])];
-  allNames.forEach(name => addColourVariantRow(name, imageMap[name] || ''));
+  const unavailable = new Set((Array.isArray(outOfStockValue) ? outOfStockValue : [])
+    .map(value => String(value).trim().toLocaleLowerCase()));
+  allNames.forEach(name => addColourVariantRow(name, imageMap[name] || '', unavailable.has(name.toLocaleLowerCase())));
 }
 
 async function collectColourVariants() {
   const rows = [...($('colourVariantList')?.querySelectorAll('.colour-variant-row') || [])];
   const names = [];
   const imageMap = {};
+  const outOfStockNames = [];
   const seen = new Set();
 
   for (const row of rows) {
@@ -377,6 +391,7 @@ async function collectColourVariants() {
     if (seen.has(normalized)) throw new Error('Each colour must have a unique name: "' + name + '" is listed more than once.');
     seen.add(normalized);
     names.push(name);
+    if (row.querySelector('[data-colour-out-of-stock]')?.checked) outOfStockNames.push(name);
 
     const uploadedUrl = file ? await uploadPhoto(file) : null;
     const existingUrl = safeUrl(row.dataset.existingImage || '');
@@ -386,7 +401,11 @@ async function collectColourVariants() {
   }
 
   $('colours').value = names.join(', ');
-  return { colours: names.join(', ') || null, colour_images: imageMap };
+  return {
+    colours: names.join(', ') || null,
+    colour_images: imageMap,
+    out_of_stock_colours: outOfStockNames
+  };
 }
 
 $('addColourVariant')?.addEventListener('click', () => {
@@ -397,7 +416,7 @@ $('addColourVariant')?.addEventListener('click', () => {
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,colour_images,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .order('created_at', { ascending: false });
   if (error) {
     $('productList').textContent = error.message;
@@ -638,6 +657,7 @@ $('productForm').addEventListener('submit', async (event) => {
       sizes: $('sizes').value.trim() || null,
       colours: colourVariants.colours,
       colour_images: colourVariants.colour_images,
+      out_of_stock_colours: colourVariants.out_of_stock_colours,
       stock: Number($('stock').value),
       image_url: uploadedUrl || existing?.image_url || null,
       gallery_images: [...optimizedExistingGallery, ...uploadedGallery.filter(Boolean)],
@@ -699,7 +719,7 @@ function beginEdit(id) {
   $('stock').value = p.stock ?? 0;
   $('sizes').value = p.sizes || '';
   $('colours').value = p.colours || '';
-  renderColourVariantEditor(p.colours || '', p.colour_images || {});
+  renderColourVariantEditor(p.colours || '', p.colour_images || {}, p.out_of_stock_colours || []);
   $('description').value = p.description || '';
   $('material').value = p.material || '';
   $('fit').value = p.fit || '';
