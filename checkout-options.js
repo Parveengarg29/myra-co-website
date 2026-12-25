@@ -27,7 +27,7 @@ function showContactForm(mode, user = null) {
   $('contactFormDescription').textContent = mode === 'account'
     ? 'Your order will be linked to your MYRA & CO. account. Add your name and contact number so we can reach you about your order.'
     : 'Please enter your full name, email address and contact number. All three are required to place an order.';
-  $('checkoutContactName').value = '';
+  $('checkoutContactName').value = mode === 'account' ? String(user?.user_metadata?.full_name || '') : '';
   $('checkoutContactEmail').value = mode === 'account' ? String(user?.email || '') : '';
   $('checkoutContactEmail').readOnly = mode === 'account';
   $('checkoutContactPhone').value = '';
@@ -126,6 +126,7 @@ async function initializeCheckoutChoice() {
   });
 
   if (params.get('registered') === '1' && currentUser) {
+    $('checkoutOptionMessage').textContent = 'Welcome to MYRA & CO.! Your account is ready. Please add your contact number to continue.';
     showContactForm('account', currentUser);
   } else if (params.get('registered') === '1' && !currentUser) {
     $('checkoutOptionMessage').textContent = 'Please sign in to your MYRA & CO. account to continue.';
