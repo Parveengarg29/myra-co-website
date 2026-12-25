@@ -104,6 +104,17 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 @media(max-width:900px){.analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.analytics-dashboard-grid{grid-template-columns:1fr}.analytics-panel{padding:14px}.analytics-chart{gap:3px}.analytics-chart-col small{font-size:8px}}
 
+
+.size-variant-list{display:grid;gap:9px}
+.size-variant-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(155px,auto) 40px;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);background:#fffdf9}
+.size-variant-name{display:flex;flex-direction:column;gap:6px;min-width:0}
+.size-variant-name label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.size-variant-name input{min-width:0}
+.size-variant-remove{width:38px;height:38px;border:1px solid var(--line);background:#fff;color:var(--danger);font-size:20px}
+.size-stock-toggle{margin:0!important;white-space:nowrap}
+.size-stock-toggle input{flex:0 0 18px;width:18px!important;height:18px!important}
+@media(max-width:650px){.size-variant-row{grid-template-columns:minmax(0,1fr) 38px;gap:8px}.size-variant-name{grid-column:1}.size-stock-toggle{grid-column:1;grid-row:2}.size-variant-remove{grid-column:2;grid-row:1}}
+
 </style>
 </head>
 <body>
@@ -195,7 +206,13 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 <div class="field"><label for="price">Price (CAD) *</label><input id="price" type="number" min="0" step="0.01" required placeholder="48.00"></div>
 <div class="field"><label for="category">Category *</label><select id="category" required><option value="">Choose category</option><option>Clothing</option><option>Co-ord Sets</option><option>Cardigans &amp; Sweaters</option><option>Jewellery</option><option>New Arrivals</option></select></div>
 <div class="field"><label for="stock">Total stock quantity *</label><input id="stock" type="number" min="0" step="1" value="0" required></div>
-<div class="field"><label for="sizes">Sizes</label><input id="sizes" placeholder="M, L, XL"></div>
+<div class="field span2 size-admin-field">
+<label>Size options</label>
+<p class="message">Add each size separately, then mark only the sizes that are unavailable. You can still track exact quantities by size and colour below.</p>
+<div id="sizeVariantList" class="size-variant-list"></div>
+<div class="actions"><button id="addSizeVariant" class="button secondary" type="button">+ Add size option</button></div>
+<input id="sizes" type="hidden">
+</div>
 <div class="field span2 colour-admin-field">
 <label>Colour options &amp; photos</label>
 <p class="message">Add each colour separately and upload a small product photo for it. Customers will tap these photos to switch colours.</p>
