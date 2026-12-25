@@ -105,7 +105,7 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 <button class="admin-tab" type="button" data-admin-tab="products" aria-selected="false">Products &amp; Stock</button>
 <button class="admin-tab" type="button" data-admin-tab="customers" aria-selected="false">Customers</button>
 <button class="admin-tab" type="button" data-admin-tab="marketing" aria-selected="false">Reviews &amp; Marketing</button>
-<button class="admin-tab" type="button" data-admin-tab="settings" aria-selected="false">Store &amp; Payments</button>
+<button class="admin-tab" type="button" data-admin-tab="settings" aria-selected="false">Checkout &amp; Payments</button>
 </nav>
 <section class="admin-panel" data-admin-panel="overview">
 <div class="card">
@@ -116,7 +116,7 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 <div class="metric-card"><div class="metric-label">Paid orders</div><div id="metricPaidOrders" class="metric-value">0</div><div class="metric-note">All loaded paid orders</div></div>
 <div class="metric-card"><div class="metric-label">To fulfil</div><div id="metricToFulfil" class="metric-value">0</div><div class="metric-note">Preparing, shipping or pickup</div></div>
 <div class="metric-card"><div class="metric-label">Products listed</div><div id="metricProducts" class="metric-value">0</div><div class="metric-note">Active and hidden products</div></div>
-<div class="metric-card"><div class="metric-label">Low stock</div><div id="metricLowStock" class="metric-value">0</div><div class="metric-note">Low or out-of-stock products</div></div>
+<div class="metric-card"><div class="metric-label">Stock alerts</div><div id="metricLowStock" class="metric-value">0</div><div class="metric-note">Products and variants with 2 or fewer left</div></div>
 </div>
 </div>
 <div class="card"><h2>Needs attention</h2><div id="overviewAttention"><p class="message">Your store activity will appear here.</p></div></div>
@@ -129,6 +129,16 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 <p id="squareMessage" class="message" role="status" aria-live="polite"></p>
 <div class="actions"><button id="auditSquareCheckout" class="button secondary" type="button">Audit pickup &amp; shipping checkouts</button></div>
 <p id="checkoutAuditMessage" class="message" role="status" aria-live="polite"></p>
+</section>
+<section class="card admin-panel" data-admin-panel="settings">
+<div class="topline"><h2>Current store policies</h2><span class="status">Checkout reference</span></div>
+<div class="overview-grid">
+<div class="metric-card"><div class="metric-label">Canada shipping</div><div class="metric-value">$12</div><div class="metric-note">Orders under $120 CAD</div></div>
+<div class="metric-card"><div class="metric-label">Free shipping</div><div class="metric-value">$120+</div><div class="metric-note">Merchandise subtotal</div></div>
+<div class="metric-card"><div class="metric-label">Local pickup</div><div class="metric-value">Free</div><div class="metric-note">Kennedy Road &amp; Bovaird Drive, Brampton</div></div>
+<div class="metric-card"><div class="metric-label">Welcome offer</div><div class="metric-value">10%</div><div class="metric-note">One-time signup code</div></div>
+</div>
+<p class="admin-note">These are the current checkout settings. Square is still in Sandbox testing mode; verify the live payment account and policies before accepting real payments.</p>
 </section>
 
 <section class="card admin-panel" data-admin-panel="products">
@@ -214,5 +224,5 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 
 </section>
 </main>
-<script type="module" src="./admin.js?v=20261225-admin-workspace-4"></script>
+<script type="module" src="./admin.js?v=20261225-admin-workspace-5"></script>
 </body></html>
