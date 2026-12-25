@@ -170,9 +170,11 @@ async function startSquareCheckout(event) {
     setCheckoutStatus('Please enter your full name, valid email address, contact number and complete Canadian delivery address.');
     const missingId = ['shippingCustomerName','shippingCustomerEmail','shippingCustomerPhone','shippingAddressLine1','shippingCity','shippingProvince','shippingPostalCode']
       .find(id => !$(id).value.trim());
-    const firstInvalid = ['shippingCustomerName','shippingCustomerEmail','shippingCustomerPhone']
+    const firstContactInvalid = ['shippingCustomerName','shippingCustomerEmail']
       .find(id => !$(id).checkValidity());
-    $(firstInvalid || missingId || 'shippingPostalCode').focus();
+    const phoneDigits = address.customerPhone.replace(/\D/g, '');
+    const invalidPhone = phoneDigits.length < 9 || phoneDigits.length > 16;
+    $(firstContactInvalid || (invalidPhone ? 'shippingCustomerPhone' : null) || missingId || 'shippingPostalCode').focus();
     return;
   }
 
