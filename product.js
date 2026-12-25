@@ -233,7 +233,7 @@ function setQuantity(next) {
 function renderOptionButtons(container, values, type) {
   container.innerHTML = values.map((value, index) => {
     const unavailable = type === 'size' && isSizeMarkedOutOfStock(value);
-    const disabled = unavailable ? ' disabled aria-disabled="true"' : '';
+    const disabled = unavailable ? ' aria-disabled="true"' : '';
     const note = unavailable ? '<span class="colour-stock-note">OUT OF STOCK</span>' : '';
     return '<button type="button" class="' + (type === 'size' ? 'option-button' : 'colour-chip') +
       (unavailable ? ' out-of-stock' : (!values.some(v => type === 'size' && isSizeMarkedOutOfStock(v)) && index === 0 ? ' selected' : '')) +
