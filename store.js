@@ -373,7 +373,7 @@ function renderCart() {
   if (fulfillmentHelp) {
     fulfillmentHelp.textContent = method === 'shipping'
       ? 'Next: enter your delivery address, review applicable taxes, and continue to secure payment.'
-      : 'Free Brampton pickup selected. Continue directly to secure Square payment; pickup details will be confirmed after your order.';
+      : 'Free Brampton pickup selected near Kennedy Road & Bovaird Drive. Continue directly to secure Square payment; full collection instructions will be provided after order confirmation.';
   }
 
   if (!cart.length) {
