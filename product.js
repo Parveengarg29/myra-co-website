@@ -512,6 +512,88 @@ function updateProductWishlistButton() {
   button.textContent = saved ? '♥' : '♡';
   button.setAttribute('aria-label', saved ? 'Remove from favourites' : 'Save to favourites');
 }
+
+function getProductShareUrl() {
+  if (!product) return window.location.href;
+  const url = new URL('/product.html', window.location.origin);
+  url.searchParams.set('id', String(product.id));
+  return url.toString();
+}
+
+function getProductShareText() {
+  const name = String(product?.name || 'this piece').trim();
+  const price = money(product?.price);
+  return 'Have a look at ' + name + ' (' + price + ') from MYRA & CO.';
+}
+
+function setProductShareFeedback(text) {
+  const output = $('productShareFeedback');
+  if (output) output.textContent = text;
+}
+
+function openProductShareWindow(url) {
+  const opened = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!opened) setProductShareFeedback('Your browser blocked the share window. Copy the product link instead.');
+}
+
+async function copyProductShareLink() {
+  const link = getProductShareUrl();
+  try {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(link);
+    } else {
+      throw new Error('Clipboard unavailable');
+    }
+    setProductShareFeedback('Product link copied. Ready to share!');
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = link;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    field.remove();
+    setProductShareFeedback(copied ? 'Product link copied. Ready to share!' : 'Please copy this product URL from your browser address bar.');
+  }
+}
+
+$('productShareFeedback')?.parentElement?.addEventListener('click', async event => {
+  if (!product) return;
+  const whatsapp = event.target.closest('[data-share-whatsapp]');
+  const facebook = event.target.closest('[data-share-facebook]');
+  const email = event.target.closest('[data-share-email]');
+  const copy = event.target.closest('[data-share-copy]');
+  const native = event.target.closest('[data-share-native]');
+  const link = getProductShareUrl();
+  const text = getProductShareText();
+
+  if (whatsapp) {
+    openProductShareWindow('https://wa.me/?text=' + encodeURIComponent(text + ' ' + link));
+  } else if (facebook) {
+    openProductShareWindow('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link));
+  } else if (email) {
+    const subject = 'Look at ' + String(product.name || 'this piece') + ' from MYRA & CO.';
+    window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text + '\\n\\n' + link);
+  } else if (copy) {
+    await copyProductShareLink();
+  } else if (native && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: String(product.name || 'MYRA & CO.'), text, url: link });
+      setProductShareFeedback('Thanks for sharing MYRA & CO.!');
+    } catch (error) {
+      if (error?.name !== 'AbortError') setProductShareFeedback('Sharing was unavailable. You can copy the product link instead.');
+    }
+  }
+});
+
+function initializeProductShare() {
+  const button = document.querySelector('[data-share-native]');
+  if (button && typeof navigator.share === 'function') button.hidden = false;
+}
+initializeProductShare();
 $('productWishlist')?.addEventListener('click', () => {
   if (!product) return;
   const ids = getWishlist();
