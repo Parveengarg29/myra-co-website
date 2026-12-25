@@ -711,6 +711,7 @@ async function startDirectCartCheckout() {
   try {
     let welcomeCode = '';
     try { welcomeCode = localStorage.getItem('myraWelcomeCoupon') || ''; } catch {}
+    try { sessionStorage.removeItem('myraPendingSquareOrderId'); } catch {}
     const { data, error } = await supabase.functions.invoke('square-checkout', {
       body: {
         items: cart.map(item => ({ id:item.id, quantity:item.quantity, size:item.size, colour:item.colour })),
@@ -728,6 +729,11 @@ async function startDirectCartCheckout() {
         try { const body = await error.context.json(); detail = body?.error || detail; } catch {}
       }
       throw new Error(detail);
+    }
+    try {
+      if (data.orderId) sessionStorage.setItem('myraPendingSquareOrderId', String(data.orderId));
+    } catch (storageError) {
+      console.warn('Could not save the Square order reference in this browser session:', storageError);
     }
     if (message) message.textContent = 'Opening Square’s secure checkout…';
     window.location.assign(data.checkoutUrl);
@@ -780,6 +786,12 @@ if (sortControl) sortControl.value = currentSort;
 syncCollectionFilterState();
 window.addEventListener('myraWelcomeUpdated', renderCart);
 window.addEventListener('myraWishlistUpdated', renderWishlist);
+window.addEventListener('storage', event => {
+  if (event.key === CART_KEY || event.key === null) {
+    cart = readCart();
+    renderCart();
+  }
+});
 renderCart();
 renderWishlist();
 loadProducts();
