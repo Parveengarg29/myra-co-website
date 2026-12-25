@@ -135,7 +135,7 @@ function resumeCheckoutAfterAuth(user) {
   checkoutResumeStarted = true;
   try { localStorage.removeItem(CHECKOUT_AUTH_PENDING_KEY); } catch {}
   message('accountMessage', 'You’re signed in. Returning you to checkout…');
-  window.location.replace('cart.html?checkout=resume');
+  window.location.replace('checkout-options.html?registered=1');
 }
 
 function showSignedIn(user) {
