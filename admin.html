@@ -75,6 +75,13 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
  .admin-tools input,.admin-tools select{max-width:none;width:100%;min-width:0}
  .admin-tools .button{width:100%}
 }
+ 
+.variant-stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.variant-stock-cell{border:1px solid var(--line);background:#fff;padding:10px}
+.variant-stock-cell label{display:block;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.variant-stock-cell input{width:100%;min-height:42px}
+.variant-stock-empty{padding:12px;border:1px dashed var(--line);color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:650px){.variant-stock-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -109,7 +116,7 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 <div class="metric-card"><div class="metric-label">Paid orders</div><div id="metricPaidOrders" class="metric-value">0</div><div class="metric-note">All loaded paid orders</div></div>
 <div class="metric-card"><div class="metric-label">To fulfil</div><div id="metricToFulfil" class="metric-value">0</div><div class="metric-note">Preparing, shipping or pickup</div></div>
 <div class="metric-card"><div class="metric-label">Products listed</div><div id="metricProducts" class="metric-value">0</div><div class="metric-note">Active and hidden products</div></div>
-<div class="metric-card"><div class="metric-label">Low stock</div><div id="metricLowStock" class="metric-value">0</div><div class="metric-note">Products with 1–2 pieces left</div></div>
+<div class="metric-card"><div class="metric-label">Low stock</div><div id="metricLowStock" class="metric-value">0</div><div class="metric-note">Low or out-of-stock products</div></div>
 </div>
 </div>
 <div class="card"><h2>Needs attention</h2><div id="overviewAttention"><p class="message">Your store activity will appear here.</p></div></div>
@@ -140,6 +147,11 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 <div id="colourVariantList" class="colour-variant-list"></div>
 <div class="actions"><button id="addColourVariant" class="button secondary" type="button">+ Add colour option</button></div>
 <input id="colours" type="hidden">
+</div>
+<div class="field span2 variant-stock-field">
+<label class="admin-checkbox"><input id="manageVariantStock" type="checkbox"> Track stock separately for each size and colour</label>
+<p class="message">Turn this on when you have different quantities for each option. Your total stock will be calculated automatically from the quantities below.</p>
+<div id="variantStockGrid" class="variant-stock-grid hidden"></div>
 </div>
 <div class="field span2"><label for="description">Description</label><textarea id="description" placeholder="Tell customers what makes this piece special…"></textarea></div>
 <div class="field"><label for="material">Material</label><input id="material" maxlength="120" placeholder="e.g. Wool blend"></div>
@@ -202,5 +214,5 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 
 </section>
 </main>
-<script type="module" src="./admin.js?v=20261225-colour-stock-1"></script>
+<script type="module" src="./admin.js?v=20261225-admin-workspace-3"></script>
 </body></html>
