@@ -944,6 +944,114 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   .category-coming-soon { top: 8px; right: 8px; padding: 6px 8px; font-size: 8px; }
 }
 
+
+/* Mobile campaign layout: full-width approved image, then centred copy */
+@media (max-width: 760px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    width: 100%;
+    max-width: none;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0;
+    overflow: hidden;
+    background: #f8f0e7;
+  }
+  .hero-image {
+    order: 0;
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    display: block !important;
+    width: 100%;
+    height: auto;
+    min-height: 0 !important;
+    aspect-ratio: 1036 / 525;
+    overflow: hidden;
+    background: #ead6c4 !important;
+  }
+  .hero-photo-slices {
+    top: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .hero-photo-slices img {
+    flex: 0 0 calc(100% / 14);
+    width: 100%;
+    height: calc(100% / 14);
+    object-fit: fill;
+  }
+  .hero-copy {
+    order: 1;
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    padding: 28px 18px 30px;
+    background: #f8f0e7;
+    text-align: center;
+  }
+  .hero-copy .eyebrow {
+    font-size: 9px;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    color: #4b3529;
+  }
+  .hero-copy .eyebrow::after {
+    width: 52px;
+    margin: 13px auto 0;
+  }
+  .hero h1 {
+    max-width: 100%;
+    margin: 14px 0 5px;
+    font: normal clamp(39px, 10vw, 50px) / 1.02 Georgia, serif;
+    letter-spacing: -0.8px;
+    color: #3d2117;
+  }
+  .hero p {
+    display: block !important;
+    max-width: 330px;
+    margin: 8px auto 0;
+    color: #655044;
+    font: italic 15px / 1.5 Georgia, serif;
+  }
+  .hero .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    align-self: center;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    margin-top: 18px;
+    padding: 13px 20px;
+    border: 1px solid #4b2417;
+    background: #4b2417;
+    color: #fff;
+    font: normal 11px Arial, Helvetica, sans-serif;
+    letter-spacing: 1.15px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+  }
+  .hero .btn span { font: 16px Arial, sans-serif; margin: 0; }
+}
+@media (max-width: 380px) {
+  .hero-copy { padding: 24px 15px 26px; }
+  .hero h1 { font-size: 38px; }
+  .hero .btn { padding: 12px 16px; font-size: 10px; }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
