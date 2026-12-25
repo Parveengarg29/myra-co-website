@@ -104,21 +104,34 @@ async function loadOrders(user) {
   if (!list) return;
   list.innerHTML = '<div class="empty">Loading your orders…</div>';
   try {
-    // Claims older paid orders only when their checkout email matches this
-    // account's verified email. The server-side function never trusts browser input.
+    // Validate the live Supabase session before attempting to claim or read orders.
+    // This prevents an expired/deleted auth session from looking like a genuine empty order history.
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const verifiedUser = authData?.user;
+    if (authError || !verifiedUser || verifiedUser.id !== user.id) {
+      throw new Error('Your sign-in session could not be verified. Please sign out, sign in again, and refresh your orders.');
+    }
+    if (!verifiedUser.email_confirmed_at) {
+      throw new Error('Please verify your email address before viewing or linking previous orders.');
+    }
+
+    // The server links only orders whose checkout email matches this verified account.
     const { data: claimData, error: claimError } = await supabase.functions.invoke('claim-customer-orders', { body: {} });
-    if (claimError) console.warn('Order claim check:', claimError.message);
-    else if (claimData?.error) console.warn('Order claim check:', claimData.error);
+    if (claimError || claimData?.error || claimData?.success !== true) {
+      console.error('MYRA & CO. order linking failed:', claimError || claimData?.error || 'Unexpected response');
+      throw new Error('We could not securely connect your previous purchases to this account. Please sign out and sign in again. If the problem continues, contact MYRA & CO. so we can check your account.');
+    }
 
     const { data, error } = await supabase.from('orders')
       .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,paid_at,fulfillment_status,tracking_carrier,tracking_number,tracking_url,fulfillment_updated_at')
-      .eq('customer_id', user.id)
+      .eq('customer_id', verifiedUser.id)
       .order('created_at', { ascending:false })
       .limit(100);
     if (error) throw error;
     renderOrders(data || []);
   } catch (error) {
-    list.innerHTML = '<div class="empty"><h2>Orders could not be loaded</h2><p>' + escapeHtml(error.message || 'Please refresh and try again.') + '</p></div>';
+    list.innerHTML = '<div class="empty"><h2>We couldn’t verify your orders</h2><p>' + escapeHtml(error.message || 'Please sign in again and retry.') + '</p><button type="button" id="retryOrdersButton" class="secondary">Try again</button></div>';
+    $('retryOrdersButton')?.addEventListener('click', () => loadOrders(currentUser || user));
   }
 }
 const CHECKOUT_AUTH_PENDING_KEY = 'myraCheckoutAuthPending';
