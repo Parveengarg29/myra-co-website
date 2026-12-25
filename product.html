@@ -84,15 +84,19 @@ h1{font:normal clamp(27px,2.5vw,38px)/1.2 Georgia,serif;margin:12px 0 8px;color:
 @media(max-width:760px){.nav{grid-template-columns:1fr auto 1fr;padding:13px 16px;gap:8px}.logo{font-size:20px;letter-spacing:2px}.logo small{font-size:7px;letter-spacing:2px}.product-menu-trigger{font-size:9px;gap:7px}.product-menu-trigger span{font-size:18px}.product-nav-right{gap:12px}.product-nav-right button,.navbag{font-size:9px;letter-spacing:.8px}.product-drawer{padding:23px}.product-menu-trigger{white-space:nowrap}}
 @media(max-width:420px){.product-menu-trigger{font-size:0}.product-menu-trigger span{font-size:20px}}
 
-.product-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.product-title-row h1{margin-top:12px}
-.product-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-20px 0 22px}
-.product-share-label{width:100%;font-size:9px;letter-spacing:1.35px;color:var(--muted)}
-.product-share button{min-height:35px;padding:8px 12px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--brown);font:10px Arial,sans-serif;letter-spacing:.35px;cursor:pointer;transition:background .18s,border-color .18s}
-.product-share button:hover{background:var(--cream);border-color:#bca996}
+.product-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.product-title-row h1{margin-top:12px;min-width:0}
+.product-title-actions{position:relative;display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end}
+.product-action-icons{display:flex;align-items:center;gap:8px}
+.share-icon-button{display:grid;place-items:center}
+.share-icon-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.product-share{position:absolute;z-index:25;top:52px;right:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;width:190px;padding:10px;background:#fffdf9;border:1px solid var(--line);box-shadow:0 10px 30px rgba(49,34,25,.13)}
+.product-share-label{font-size:9px;letter-spacing:1.35px;color:var(--muted);padding:3px 4px 5px}
+.product-share button{width:100%;min-height:37px;padding:9px 10px;border:1px solid transparent;border-radius:2px;background:transparent;color:var(--brown);text-align:left;font:11px Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.product-share button:hover{background:var(--cream);border-color:var(--line)}
 .product-share button:focus-visible{outline:2px solid #9a7052;outline-offset:2px}
-.product-share-feedback{flex:1 0 100%;min-height:15px;font-size:11px;line-height:1.4;color:var(--muted)}
-.product-share + .rating-summary{margin:-4px 0 23px}
-@media(max-width:760px){.product-share{gap:7px;margin:-10px 0 18px}.product-share button{min-height:39px;padding:9px 12px;font-size:10px}.product-share-label{margin-bottom:1px}}
+.product-share-feedback{min-height:0;font-size:10px;line-height:1.4;color:var(--muted);padding:2px 4px}
+@media(max-width:760px){.product-action-icons{gap:7px}.product-share{top:50px;width:184px}.product-share button{min-height:40px}}
+@media(max-width:380px){.product-action-icons{gap:5px}.wishlist-button{width:40px;height:40px;flex-basis:40px}}
 
 .wishlist-button{flex:0 0 44px;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:25px;line-height:1;color:var(--brown);cursor:pointer}.wishlist-button.saved{background:#f7eee9;color:#9b4e49;border-color:#c9aaa0}
 .gallery-main-wrap{position:relative;background:#f2eee8}.main-photo{height:auto;min-height:0;max-height:820px;aspect-ratio:4/5;object-fit:cover}.gallery-thumbnails{display:flex;gap:9px;padding:12px 0;overflow-x:auto}.gallery-thumb{border:1px solid transparent;padding:0;background:#fff;width:76px;height:92px;flex:0 0 auto;cursor:pointer}.gallery-thumb.active{border-color:#4b3529;outline:1px solid #4b3529}.gallery-thumb img{width:100%;height:100%;object-fit:cover}#productGallery{scroll-margin-top:88px}
@@ -385,17 +389,27 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="gallery" id="productGallery"></div>
 <div class="details">
 <div id="productCategory" class="category"></div>
-<div class="product-title-row"><h1 id="productName"></h1><button id="productWishlist" class="wishlist-button" type="button" aria-label="Save to favourites" aria-pressed="false">♡</button></div>
-<div id="productPrice" class="price"></div>
-<div class="product-share" aria-label="Share this product">
-  <span class="product-share-label">SHARE THIS PIECE</span>
-  <button type="button" data-share-whatsapp aria-label="Share product on WhatsApp">WhatsApp</button>
-  <button type="button" data-share-facebook aria-label="Share product on Facebook">Facebook</button>
-  <button type="button" data-share-email aria-label="Share product by email">Email</button>
-  <button type="button" data-share-copy aria-label="Copy product link">Copy link</button>
-  <button type="button" data-share-native hidden aria-label="More sharing options">More</button>
-  <span id="productShareFeedback" class="product-share-feedback" role="status" aria-live="polite"></span>
+<div class="product-title-row">
+  <h1 id="productName"></h1>
+  <div class="product-title-actions">
+    <div class="product-action-icons">
+      <button id="productShareToggle" class="wishlist-button share-icon-button" type="button" aria-label="Share this product" aria-expanded="false" aria-controls="productShareMenu">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"></path></svg>
+      </button>
+      <button id="productWishlist" class="wishlist-button" type="button" aria-label="Save to favourites" aria-pressed="false">♡</button>
+    </div>
+    <div id="productShareMenu" class="product-share" aria-label="Share this product" hidden>
+      <span class="product-share-label">SHARE THIS PIECE</span>
+      <button type="button" data-share-whatsapp aria-label="Share product on WhatsApp">WhatsApp</button>
+      <button type="button" data-share-facebook aria-label="Share product on Facebook">Facebook</button>
+      <button type="button" data-share-email aria-label="Share product by email">Email</button>
+      <button type="button" data-share-copy aria-label="Copy product link">Copy link</button>
+      <button type="button" data-share-native hidden aria-label="More sharing options">More options</button>
+      <span id="productShareFeedback" class="product-share-feedback" role="status" aria-live="polite"></span>
+    </div>
+  </div>
 </div>
+<div id="productPrice" class="price"></div>
 <div id="productRatingSummary" class="rating-summary"></div>
 <p id="productDescription" class="description"></p>
 <div id="productAttributes" class="product-attributes" hidden></div>
@@ -515,5 +529,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261225-share-2"></script>
+<script type="module" src="./product.js?v=20261225-share-icon-1"></script>
 </body></html>
