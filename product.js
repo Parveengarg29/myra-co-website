@@ -119,6 +119,32 @@ function getCart() {
   } catch { return []; }
 }
 
+function getSelectedVariantStock() {
+  if (!product) return 0;
+  const map = product.variant_stock;
+  if (!map || typeof map !== 'object' || Array.isArray(map) || !Object.keys(map).length) {
+    return Number(product.stock || 0);
+  }
+  const key = String(selectedSize || '').trim().toLowerCase() + '|' + String(selectedColour || '').trim().toLowerCase();
+  return Number(map[key] ?? 0);
+}
+
+function hasSelectedRequiredOptions() {
+  return (!options(product?.sizes).length || Boolean(selectedSize)) &&
+    (!options(product?.colours).length || Boolean(selectedColour));
+}
+
+function updateSelectedVariantStockDisplay() {
+  if (!product) return;
+  const hasVariantStock = product.variant_stock && typeof product.variant_stock === 'object' &&
+    !Array.isArray(product.variant_stock) && Object.keys(product.variant_stock).length > 0;
+  if (!hasVariantStock || !hasSelectedRequiredOptions()) return;
+  const available = getSelectedVariantStock();
+  $('stockMessage').textContent = available > 0
+    ? available + ' available for this size and colour'
+    : 'This size and colour is currently out of stock';
+}
+
 function productIsInBag() {
   if (!product) return false;
   return getCart().some(item =>
@@ -133,7 +159,8 @@ function updateProductCartButtons() {
   const inBag = productIsInBag();
   const mainButton = $('addProductButton');
   const stickyButton = $('mobileAddProductButton');
-  const unavailable = Number(product.stock || 0) < 1 || !hasAvailableColourOptions();
+  const selectedVariantUnavailable = hasSelectedRequiredOptions() && getSelectedVariantStock() < 1;
+  const unavailable = Number(product.stock || 0) < 1 || !hasAvailableColourOptions() || selectedVariantUnavailable;
   if (mainButton) {
     mainButton.textContent = inBag ? 'ADD ANOTHER' : 'ADD TO BAG';
     mainButton.disabled = unavailable;
@@ -157,7 +184,8 @@ window.addEventListener('storage', event => {
 window.addEventListener('myraCartUpdated', updateBagCount);
 
 function setQuantity(next) {
-  quantity = Math.max(1, Math.min(Number(product?.stock || 1), next));
+  const max = product && hasSelectedRequiredOptions() ? getSelectedVariantStock() : Number(product?.stock || 1);
+  quantity = Math.max(1, Math.min(Math.max(1, max), next));
   $('quantityValue').textContent = String(quantity);
 }
 function renderOptionButtons(container, values, type) {
@@ -178,6 +206,9 @@ function renderOptionButtons(container, values, type) {
         $('colourChosen').textContent = chosen;
         container.querySelectorAll('button').forEach(b => b.classList.toggle('selected', b === button));
       }
+      updateSelectedVariantStockDisplay();
+      updateProductCartButtons();
+      if (hasSelectedRequiredOptions()) setQuantity(Math.min(quantity, getSelectedVariantStock() || 1));
     });
   });
 }
@@ -221,6 +252,9 @@ function renderColourOptions(container, values) {
       updateColourOptionsSelection();
 
       const image = safeImageUrl(colourImages[selectedColour]);
+      updateSelectedVariantStockDisplay();
+      updateProductCartButtons();
+      if (hasSelectedRequiredOptions()) setQuantity(Math.min(quantity, getSelectedVariantStock() || 1));
       if (image) {
         let galleryIndex = productGalleryImages.indexOf(image);
 
@@ -442,7 +476,7 @@ async function loadProduct() {
     return;
   }
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,stock,image_url,gallery_images,related_product_ids,is_active,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .eq('id', Number(id)).eq('is_active', true).maybeSingle();
   if (error || !data) {
     $('productPageMessage').textContent = 'This product is unavailable. Please return to the collection.';
@@ -899,7 +933,20 @@ $('addProductButton')?.addEventListener('click', () => {
   const inCartForProduct = cart.filter(item => Number(item.id) === Number(product.id))
     .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   if (inCartForProduct + quantity > Number(product.stock || 0)) {
-    $('addFeedback').textContent = 'Only ' + Number(product.stock || 0) + ' available in stock.';
+    $('addFeedback').textContent = 'Only ' + Number(product.stock || 0) + ' available in total.';
+    return;
+  }
+  const inCartForVariant = cart.filter(item =>
+    Number(item.id) === Number(product.id) &&
+    String(item.size || '').trim().toLowerCase() === String(chosenSize || '').trim().toLowerCase() &&
+    String(item.colour || '').trim().toLowerCase() === String(chosenColour || '').trim().toLowerCase()
+  ).reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const variantAvailable = getSelectedVariantStock();
+  if (inCartForVariant + quantity > variantAvailable) {
+    $('addFeedback').textContent = variantAvailable > 0
+      ? 'Only ' + variantAvailable + ' available for this size and colour.'
+      : 'This size and colour is currently out of stock.';
+    updateProductCartButtons();
     return;
   }
   if (existing) existing.quantity += quantity;
