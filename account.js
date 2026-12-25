@@ -168,7 +168,9 @@ function showSignedIn(user) {
   if (user) {
     $('accountEmail').textContent = user.email || 'Signed in';
     window.setTimeout(() => loadOrders(user), 0);
-    sendWelcomeAccountEmail(user).finally(() => resumeCheckoutAfterAuth(user));
+    window.setTimeout(() => {
+      sendWelcomeAccountEmail(user).finally(() => resumeCheckoutAfterAuth(user));
+    }, 0);
   }
 }
 $('signInForm').addEventListener('submit', async event => {
