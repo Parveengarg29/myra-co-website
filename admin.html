@@ -115,6 +115,13 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 .size-stock-toggle input{flex:0 0 18px;width:18px!important;height:18px!important}
 @media(max-width:650px){.size-variant-row{grid-template-columns:minmax(0,1fr) 38px;gap:8px}.size-variant-name{grid-column:1}.size-stock-toggle{grid-column:1;grid-row:2}.size-variant-remove{grid-column:2;grid-row:1}}
 
+
+.admin-order-contact{margin:12px 0;padding:12px 14px;background:#f8f4ee;border:1px solid var(--line);max-width:520px}
+.admin-order-contact>strong{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
+.admin-order-contact p{display:flex;gap:10px;flex-wrap:wrap;margin:5px 0;font-size:12px;line-height:1.5}
+.admin-order-contact p span{width:52px;flex:0 0 52px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.admin-order-contact a{color:var(--brown);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -276,7 +283,7 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 
 <section class="card admin-panel" data-admin-panel="orders">
 <div class="topline"><h2>Paid orders</h2><div class="actions"><label class="admin-checkbox"><input id="showArchivedOrders" type="checkbox"> Show archived orders</label><button id="refreshOrders" class="button secondary" type="button">Refresh orders</button></div></div>
-<p class="message">Only Square-confirmed paid orders appear here. Unpaid or incomplete checkouts stay out of this list. Archiving removes an order from this working list but preserves payment records and customer history.</p>
+<p class="message">After Square confirms payment, each order appears here with the customer’s full name, email and phone number. Use the email or phone links to contact them. For Brampton pickup, contact the customer to confirm the collection address and time. Shipping orders also show the delivery address. Unpaid or incomplete checkouts stay out of this list.</p>
 <div class="admin-tools">
 <input id="orderSearch" type="search" placeholder="Search order, customer or item" aria-label="Search orders">
 <select id="orderStatusFilter" aria-label="Filter orders by fulfilment status">
@@ -289,5 +296,5 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 
 </section>
 </main>
-<script type="module" src="./admin.js?v=20261225-admin-account-delete-1"></script>
+<script type="module" src="./admin.js?v=20261225-admin-order-contact-1"></script>
 </body></html>
