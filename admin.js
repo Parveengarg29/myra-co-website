@@ -578,9 +578,11 @@ $('addColourVariant')?.addEventListener('click', () => {
 });
 
 function getVariantStockDimensions() {
-  const sizes = String($('sizes')?.value || '').split(',').map(value => value.trim()).filter(Boolean);
-  const colours = [...($('colourVariantList')?.querySelectorAll('[data-colour-name]') || [])]
-    .map(input => input.value.trim()).filter(Boolean);
+  const sizes = [...new Map(String($('sizes')?.value || '').split(',').map(value => value.trim()).filter(Boolean)
+    .map(value => [value.toLocaleLowerCase(), value])).values()];
+  const colours = [...new Map([...($('colourVariantList')?.querySelectorAll('[data-colour-name]') || [])]
+    .map(input => input.value.trim()).filter(Boolean)
+    .map(value => [value.toLocaleLowerCase(), value])).values()];
   if (!sizes.length && !colours.length) return [];
   const sizeValues = sizes.length ? sizes : [''];
   const colourValues = colours.length ? colours : [''];
