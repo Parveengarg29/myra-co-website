@@ -83,6 +83,7 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 .variant-stock-empty{padding:12px;border:1px dashed var(--line);color:var(--muted);font-size:12px;line-height:1.5}
 @media(max-width:650px){.variant-stock-grid{grid-template-columns:1fr 1fr}}
 
+.analytics-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .analytics-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
 .analytics-panel{border:1px solid var(--line);background:#fff;padding:18px;min-width:0}
 .analytics-panel h3{font:20px Georgia,serif;margin:0 0 13px}
@@ -100,6 +101,7 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
 .analytics-chart-bar{display:block;width:100%;background:var(--accent);min-height:2px}
 .analytics-chart-col small{font-size:9px;color:var(--muted);white-space:nowrap}
 .analytics-privacy-note{border:1px solid var(--line);background:#f8f3ed;padding:13px 15px;color:var(--muted);font-size:12px;line-height:1.6;margin-top:15px}
+@media(max-width:900px){.analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.analytics-dashboard-grid{grid-template-columns:1fr}.analytics-panel{padding:14px}.analytics-chart{gap:3px}.analytics-chart-col small{font-size:8px}}
 
 </style>
@@ -149,7 +151,7 @@ textarea{min-height:88px;resize:vertical}.button{border:1px solid var(--brown);p
   <div><h2>Website analytics</h2><p class="message">See how people discover and browse MYRA &amp; CO.</p></div>
   <button id="refreshWebsiteAnalytics" class="button secondary" type="button">Refresh analytics</button>
 </div>
-<div class="overview-grid">
+<div class="overview-grid analytics-kpi-grid">
   <div class="metric-card"><div class="metric-label">Page views today</div><div id="analyticsViewsToday" class="metric-value">—</div><div class="metric-note">Pages opened since midnight</div></div>
   <div class="metric-card"><div class="metric-label">Unique visitors today</div><div id="analyticsVisitorsToday" class="metric-value">—</div><div class="metric-note">Estimated by anonymous browser ID</div></div>
   <div class="metric-card"><div class="metric-label">Unique visitors · 30 days</div><div id="analyticsVisitors30" class="metric-value">—</div><div class="metric-note">Estimated unique browsers</div></div>
