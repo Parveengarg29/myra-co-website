@@ -119,6 +119,25 @@ async function loadOrders(user) {
     list.innerHTML = '<div class="empty"><h2>Orders could not be loaded</h2><p>' + escapeHtml(error.message || 'Please refresh and try again.') + '</p></div>';
   }
 }
+const CHECKOUT_AUTH_PENDING_KEY = 'myraCheckoutAuthPending';
+const CHECKOUT_RESUME_REQUESTED = new URLSearchParams(window.location.search).get('checkout') === '1';
+let checkoutResumeStarted = false;
+
+if (CHECKOUT_RESUME_REQUESTED) {
+  try { localStorage.setItem(CHECKOUT_AUTH_PENDING_KEY, 'true'); } catch {}
+}
+
+function resumeCheckoutAfterAuth(user) {
+  if (!user || recoveryMode || checkoutResumeStarted) return;
+  let pending = CHECKOUT_RESUME_REQUESTED;
+  try { pending = pending || localStorage.getItem(CHECKOUT_AUTH_PENDING_KEY) === 'true'; } catch {}
+  if (!pending) return;
+  checkoutResumeStarted = true;
+  try { localStorage.removeItem(CHECKOUT_AUTH_PENDING_KEY); } catch {}
+  message('accountMessage', 'You’re signed in. Returning you to checkout…');
+  window.location.replace('cart.html?checkout=resume');
+}
+
 function showSignedIn(user) {
   currentUser = user || null;
   $('authSection').hidden = Boolean(user);
@@ -126,6 +145,7 @@ function showSignedIn(user) {
   if (user) {
     $('accountEmail').textContent = user.email || 'Signed in';
     window.setTimeout(() => loadOrders(user), 0);
+    resumeCheckoutAfterAuth(user);
   }
 }
 $('signInForm').addEventListener('submit', async event => {
