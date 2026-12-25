@@ -31,7 +31,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const authorization = req.headers.get("Authorization") || "";
-    const token = authorization.replace(/^Bearer\\s+/i,"");
+    const token = authorization.replace(/^Bearer\s+/i,"");
     if (!token || token === authorization) return reply({error:"Sign in as the store administrator."},401,origin);
     const admin = createClient(SUPABASE_URL,SERVICE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data: authData,error:authError} = await admin.auth.getUser(token);
