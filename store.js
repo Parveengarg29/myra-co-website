@@ -689,6 +689,18 @@ async function startDirectCartCheckout() {
     return;
   }
 
+  let contact = null;
+  try { contact = JSON.parse(sessionStorage.getItem('myraCheckoutContact') || 'null'); } catch {}
+  const contactName = String(contact?.customerName || '').trim();
+  const contactEmail = String(contact?.customerEmail || '').trim().toLowerCase();
+  const contactPhone = String(contact?.customerPhone || '').trim();
+  const phoneDigits = contactPhone.replace(/\D/g, '');
+  if (contactName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ||
+      phoneDigits.length < 9 || phoneDigits.length > 16) {
+    window.location.assign('checkout-options.html?resume=1');
+    return;
+  }
+
   const button = $('checkoutButton');
   const message = $('checkoutMessage');
   if (!button) return;
@@ -703,6 +715,9 @@ async function startDirectCartCheckout() {
       body: {
         items: cart.map(item => ({ id:item.id, quantity:item.quantity, size:item.size, colour:item.colour })),
         fulfillmentMethod: 'pickup',
+        customerName: contactName,
+        customerEmail: contactEmail,
+        customerPhone: contactPhone,
         shippingAddress: null,
         welcomeCode
       }
