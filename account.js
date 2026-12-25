@@ -125,6 +125,8 @@ async function loadOrders(user) {
     const { data, error } = await supabase.from('orders')
       .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,paid_at,fulfillment_status,tracking_carrier,tracking_number,tracking_url,fulfillment_updated_at')
       .eq('customer_id', verifiedUser.id)
+      // Only show orders whose payment is confirmed; hide pending/failed checkout attempts.
+      .or('status.eq.paid,paid_at.not.is.null')
       .order('created_at', { ascending:false })
       .limit(100);
     if (error) throw error;
