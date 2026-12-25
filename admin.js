@@ -159,6 +159,7 @@ function setSignedIn(user) {
     void loadOrders();
     void loadWelcomeSignups();
     void loadRestockRequests();
+    void loadCustomerAccounts();
   }
 }
 supabase.auth.getSession().then(({ data }) => setSignedIn(data.session?.user || null));
@@ -410,6 +411,47 @@ function renderOrderList() {
       '<span class="message" data-order-feedback="' + escapeHtml(order.id) + '" role="status" aria-live="polite"></span>' +
       '</div><div class="actions"><button class="button secondary" type="button" data-print-order="' + escapeHtml(order.id) + '">Print packing slip</button>' + archiveAction + '</div></div></article>';
   }).join('');
+}
+
+async function loadCustomerAccounts() {
+  const list = $('customerAccountList');
+  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  list.innerHTML = '<p class="message">Loading registered accounts…</p>';
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-customer-accounts', { body: { action: 'list' } });
+    if (error) throw error;
+    if (!data?.success || !Array.isArray(data.users)) throw new Error(data?.error || 'Could not load customer accounts.');
+    const users = data.users.slice().sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    if (!users.length) { list.innerHTML = '<p class="message">No registered customer accounts found.</p>'; return; }
+    list.innerHTML = users.map(user => {
+      const fullName = String(user.user_metadata?.full_name || user.user_metadata?.name || 'Customer');
+      return '<article class="product-row"><div class="thumb" style="display:grid;place-items:center;font-size:10px">ACCOUNT</div>' +
+        '<div><h3>' + escapeHtml(fullName) + '</h3><p>' + escapeHtml(user.email || 'No email') + '</p>' +
+        '<p class="status">Registered ' + escapeHtml(new Date(user.created_at).toLocaleDateString()) +
+        (user.last_sign_in_at ? ' · Last sign in ' + escapeHtml(new Date(user.last_sign_in_at).toLocaleDateString()) : ' · Never signed in') +
+        (user.email_confirmed_at ? ' · Email verified' : ' · Email not verified') + '</p></div>' +
+        '<div class="actions"><button class="button secondary" type="button" data-delete-customer-account="' + escapeHtml(user.id) + '" data-customer-email="' + escapeHtml(user.email || '') + '">Delete account</button></div></article>';
+    }).join('');
+  } catch (error) {
+    list.innerHTML = '<p class="message error">' + escapeHtml(error.message || 'Could not load customer accounts.') + '</p>';
+  }
+}
+async function deleteCustomerAccount(button) {
+  if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  const userId = button.dataset.deleteCustomerAccount;
+  const email = button.dataset.customerEmail || 'this customer';
+  if (!userId || !window.confirm('Permanently delete the MYRA & CO. login for ' + email + '? They will no longer be able to sign in. Existing paid orders and payment records will be kept. This cannot be undone.')) return;
+  button.disabled = true; button.textContent = 'Deleting…';
+  try {
+    const { data, error } = await supabase.functions.invoke('admin-customer-accounts', { body: { action: 'delete', userId } });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || 'Could not delete this account.');
+    await loadCustomerAccounts();
+    window.alert('Customer account deleted. Existing order and payment records were preserved.');
+  } catch (error) {
+    button.disabled = false; button.textContent = 'Delete account';
+    window.alert(error.message || 'Could not delete this account.');
+  }
 }
 
 function renderCustomerDirectory() {
@@ -1434,6 +1476,8 @@ $('orderStatusFilter')?.addEventListener('change', renderOrderList);
 $('exportOrders')?.addEventListener('click', exportVisibleOrders);
 $('productSearch')?.addEventListener('input', renderProductList);
 $('refreshCustomers')?.addEventListener('click', loadOrders);
+$('refreshCustomerAccounts')?.addEventListener('click', loadCustomerAccounts);
+$('customerAccountList')?.addEventListener('click', event => { const button = event.target.closest('[data-delete-customer-account]'); if (button) void deleteCustomerAccount(button); });
 $('refreshWebsiteAnalytics')?.addEventListener('click', loadWebsiteAnalytics);
 $('refreshOverview')?.addEventListener('click', async () => {
   await Promise.all([loadProducts(), loadOrders()]);
