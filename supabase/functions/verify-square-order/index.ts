@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await req.json();
     const orderId = String(body?.orderId || "").trim();
-    if (!orderId || orderId.length > 100 || /\\s/.test(orderId)) {
+    if (!orderId || orderId.length > 100 || /\s/.test(orderId)) {
       return json({ error: "A valid Square order reference is required." }, 400, origin);
     }
 
