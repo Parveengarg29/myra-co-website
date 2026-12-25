@@ -449,9 +449,15 @@ async function loadProduct() {
     attributes.hidden = !attributeItems.length;
     attributes.innerHTML = attributeItems.map(([label,value]) => '<div class="product-attribute"><strong>' + escapeHtml(label) + '</strong>' + escapeHtml(value) + '</div>').join('');
   }
+  const colourPhotoUrls = options(product.colours).map(colour =>
+    product.colour_images && typeof product.colour_images === 'object'
+      ? product.colour_images[colour]
+      : ''
+  );
   productGalleryImages = [...new Set([
     product.image_url,
-    ...(Array.isArray(product.gallery_images) ? product.gallery_images : [])
+    ...(Array.isArray(product.gallery_images) ? product.gallery_images : []),
+    ...colourPhotoUrls
   ].map(safeImageUrl).filter(Boolean))];
   productGalleryIndex = 0;
   const mainImage = productGalleryImages[0] || '';
