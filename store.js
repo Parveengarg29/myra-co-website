@@ -90,6 +90,8 @@ function cartKey(item) {
 }
 
 function getProductVariantStock(product, size, colour) {
+  const unavailableSizes = Array.isArray(product?.out_of_stock_sizes) ? product.out_of_stock_sizes : [];
+  if (size && unavailableSizes.some(value => String(value || '').trim().toLowerCase() === String(size).trim().toLowerCase())) return 0;
   const map = product?.variant_stock;
   if (!map || typeof map !== 'object' || Array.isArray(map) || !Object.keys(map).length) {
     return Number(product?.stock || 0);
@@ -155,7 +157,12 @@ function productCardMarkup(product) {
     ? '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(product.name || 'MYRA & CO. product') + '" loading="lazy" decoding="async" fetchpriority="low">'
     : '<div class="image-placeholder">MYRA &amp; CO.</div>';
   const isSaved = readWishlist().includes(Number(product.id));
-  const soldOut = Number(product.stock || 0) < 1;
+  const listedSizes = String(product.sizes || '').split(',').map(value => value.trim()).filter(Boolean);
+  const unavailableSizes = Array.isArray(product.out_of_stock_sizes) ? product.out_of_stock_sizes : [];
+  const allSizesUnavailable = listedSizes.length > 0 && listedSizes.every(size =>
+    unavailableSizes.some(value => String(value || '').trim().toLowerCase() === size.toLowerCase())
+  );
+  const soldOut = Number(product.stock || 0) < 1 || allSizesUnavailable;
   const badge = soldOut ? 'SOLD OUT' : (product.is_best_seller ? 'BEST SELLER' : '');
   return '<article class="product-card">' +
     (badge ? '<span class="product-badge">' + badge + '</span>' : '') +
@@ -177,9 +184,13 @@ function openQuickAdd(id) {
   $('quickAddPrice').textContent = money(item.price);
   $('quickAddMessage').textContent = '';
   const sizeValues = String(item.sizes || '').split(',').map(value => value.trim()).filter(Boolean);
+  const unavailableSizes = Array.isArray(item.out_of_stock_sizes) ? item.out_of_stock_sizes : [];
   const colourValues = String(item.colours || '').split(',').map(value => value.trim()).filter(Boolean);
   $('quickAddOptions').innerHTML =
-    (sizeValues.length ? '<div class="quick-add-field"><label for="quickAddSize">SIZE</label><select id="quickAddSize"><option value="">Choose a size</option>' + sizeValues.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>').join('') + '</select></div>' : '') +
+    (sizeValues.length ? '<div class="quick-add-field"><label for="quickAddSize">SIZE</label><select id="quickAddSize"><option value="">Choose a size</option>' + sizeValues.map(value => {
+      const unavailable = unavailableSizes.some(marked => String(marked || '').trim().toLowerCase() === value.toLowerCase());
+      return '<option value="' + escapeHtml(value) + '"' + (unavailable ? ' disabled' : '') + '>' + escapeHtml(value) + (unavailable ? ' — OUT OF STOCK' : '') + '</option>';
+    }).join('') + '</select></div>' : '') +
     (colourValues.length ? '<div class="quick-add-field"><label for="quickAddColour">COLOUR</label><select id="quickAddColour"><option value="">Choose a colour</option>' + colourValues.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>').join('') + '</select></div>' : '') +
     (!sizeValues.length && !colourValues.length ? '<p class="cart-help">One tap to add this piece to your bag.</p>' : '');
   $('quickAddBackdrop').hidden = false;
@@ -202,6 +213,11 @@ $('quickAddSubmit')?.addEventListener('click', () => {
   if (String(quickAddProduct.sizes || '').split(',').map(v => v.trim()).filter(Boolean).length && !size) {
     $('quickAddMessage').textContent = 'Please choose a size.';
     $('quickAddSize')?.focus();
+    return;
+  }
+  if (size && Array.isArray(quickAddProduct.out_of_stock_sizes) &&
+      quickAddProduct.out_of_stock_sizes.some(value => String(value || '').trim().toLowerCase() === size.toLowerCase())) {
+    $('quickAddMessage').textContent = 'This size is currently out of stock. Please choose another size.';
     return;
   }
   if (String(quickAddProduct.colours || '').split(',').map(v => v.trim()).filter(Boolean).length && !colour) {
@@ -429,7 +445,7 @@ async function loadProducts() {
   status.textContent = 'Loading the collection…';
   const { data, error } = await supabase
     .from('products')
-    .select('id,name,description,price,category,sizes,colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,out_of_stock_sizes,colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .eq('is_active', true)
     .order('created_at', { ascending: false });
 
