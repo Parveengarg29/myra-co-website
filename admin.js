@@ -296,7 +296,7 @@ function renderOrderList() {
       '<label>Tracking link<input type="url" maxlength="500" data-order-tracking-url="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_url || '') + '" placeholder="https://…"></label>' +
       '<button class="button secondary" type="button" data-save-order-fulfilment="' + escapeHtml(order.id) + '">Save customer update</button>' +
       '<span class="message" data-order-feedback="' + escapeHtml(order.id) + '" role="status" aria-live="polite"></span>' +
-      '</div><div class="actions">' + archiveAction + '</div></div></article>';
+      '</div><div class="actions"><button class="button secondary" type="button" data-print-order="' + escapeHtml(order.id) + '">Print packing slip</button>' + archiveAction + '</div></div></article>';
   }).join('');
 }
 
@@ -350,8 +350,26 @@ function renderDashboardOverview() {
   const salesMonth = orders.filter(order => new Date(order.paid_at).getTime() >= monthStart)
     .reduce((sum, order) => sum + Number(order.total_amount_cents || 0), 0);
   const toFulfil = orders.filter(order => !['completed','cancelled'].includes(order.fulfillment_status || 'unfulfilled')).length;
-  const lowStock = productCache.filter(product => product.is_active && Number(product.stock || 0) > 0 && Number(product.stock || 0) <= 2);
-  const outOfStock = productCache.filter(product => product.is_active && Number(product.stock || 0) <= 0);
+  const stockAlerts = [];
+  productCache.filter(product => product.is_active).forEach(product => {
+    const map = product.variant_stock && typeof product.variant_stock === 'object' && !Array.isArray(product.variant_stock)
+      ? product.variant_stock
+      : {};
+    const entries = Object.entries(map);
+    if (entries.length) {
+      entries.forEach(([key,value]) => {
+        const qty = Number(value || 0);
+        if (qty <= 2) {
+          const [size,colour] = key.split('|');
+          const option = [size,colour].filter(Boolean).join(' · ');
+          stockAlerts.push({name:product.name,option,quantity:qty});
+        }
+      });
+    } else {
+      const qty = Number(product.stock || 0);
+      if (qty <= 2) stockAlerts.push({name:product.name,option:'',quantity:qty});
+    }
+  });
   const setText = (id, value) => { if ($(id)) $(id).textContent = value; };
   const cad = value => new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(value / 100);
   setText('metricSalesToday', cad(salesToday));
@@ -359,14 +377,13 @@ function renderDashboardOverview() {
   setText('metricPaidOrders', String(orders.length));
   setText('metricToFulfil', String(toFulfil));
   setText('metricProducts', String(productCache.length));
-  setText('metricLowStock', String(lowStock.length + outOfStock.length));
+  setText('metricLowStock', String(stockAlerts.length));
   const attention = $('overviewAttention');
   if (attention) {
     const pending = orders.filter(order => !['completed','cancelled'].includes(order.fulfillment_status || 'unfulfilled')).slice(0,5);
     const entries = [
       ...pending.map(order => '<li>Order ' + escapeHtml(String(order.id).slice(0,8).toUpperCase()) + ' needs fulfilment — ' + escapeHtml(order.fulfillment_status || 'Not started') + '</li>'),
-      ...lowStock.slice(0,5).map(product => '<li>' + escapeHtml(product.name) + ' — only ' + Number(product.stock) + ' left</li>'),
-      ...outOfStock.slice(0,5).map(product => '<li>' + escapeHtml(product.name) + ' — out of stock</li>')
+      ...stockAlerts.slice(0,8).map(item => '<li>' + escapeHtml(item.name) + (item.option ? ' · ' + escapeHtml(item.option) : '') + ' — ' + (item.quantity < 1 ? 'out of stock' : item.quantity + ' left') + '</li>')
     ];
     attention.innerHTML = entries.length ? '<ul>' + entries.join('') + '</ul>' : '<p class="message">Nothing urgent right now. Your paid orders are up to date.</p>';
   }
@@ -1086,6 +1103,31 @@ $('reviewModerationList')?.addEventListener('click', async event => {
 $('refreshReviews')?.addEventListener('click', loadReviews);
 $('orderList')?.addEventListener('click', async event => {
   if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+
+  const printButton = event.target.closest('[data-print-order]');
+  if (printButton) {
+    const order = ordersCache.find(item => String(item.id) === String(printButton.dataset.printOrder));
+    if (!order) return;
+    const printWindow = window.open('', '_blank', 'width=760,height=850');
+    if (!printWindow) {
+      window.alert('Please allow pop-ups to print a packing slip.');
+      return;
+    }
+    const rows = Array.isArray(order.items) ? order.items.map(item =>
+      '<tr><td>' + escapeHtml(item.name || 'Item') + '<br><small>' +
+      escapeHtml([item.size, item.colour].filter(Boolean).join(' · ')) +
+      '</small></td><td>' + Math.max(1, Number(item.quantity) || 1) + '</td></tr>'
+    ).join('') : '';
+    const address = formatOrderAddress(order.shipping_address);
+    const delivery = order.fulfillment_method === 'shipping'
+      ? '<p><strong>Ship to:</strong><br>' + escapeHtml([order.customer_name, order.customer_phone, address].filter(Boolean).join('<br>')) + '</p>'
+      : '<p><strong>Pickup:</strong> Brampton · Kennedy Road &amp; Bovaird Drive</p>';
+    printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>MYRA &amp; CO. Packing Slip</title><style>body{font:14px Arial,sans-serif;color:#30251f;padding:32px}h1{font:30px Georgia,serif;margin:0 0 8px}small{color:#76685e}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{text-align:left;padding:12px;border-bottom:1px solid #ddd}td:last-child,th:last-child{text-align:right}.total{text-align:right;font-size:18px;margin-top:24px}.muted{color:#76685e;font-size:12px}</style></head><body><h1>MYRA &amp; CO.</h1><p class="muted">PACKING SLIP</p><p><strong>Order ' + escapeHtml(String(order.id).slice(0,8).toUpperCase()) + '</strong><br>' + escapeHtml(new Date(order.created_at).toLocaleString()) + '</p>' + delivery + '<table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody>' + rows + '</tbody></table><p class="total">Paid total: ' + escapeHtml(new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(Number(order.total_amount_cents || 0)/100)) + '</p><p class="muted">Thank you for shopping with MYRA &amp; CO.</p></body></html>');
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+    return;
+  }
 
   const archiveButton = event.target.closest('[data-archive-order],[data-restore-order]');
   if (archiveButton) {
