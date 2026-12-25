@@ -554,6 +554,107 @@ function exportVisibleOrders() {
   URL.revokeObjectURL(url);
 }
 
+
+function syncSizeField() {
+  const names = [...($('sizeVariantList')?.querySelectorAll('[data-size-name]') || [])]
+    .map(input => input.value.trim()).filter(Boolean);
+  $('sizes').value = [...new Map(names.map(value => [value.toLocaleLowerCase(), value])).values()].join(', ');
+}
+
+function addSizeVariantRow(name = '', isOutOfStock = false) {
+  const container = $('sizeVariantList');
+  if (!container) return null;
+  const row = document.createElement('div');
+  row.className = 'size-variant-row';
+
+  const nameWrap = document.createElement('div');
+  nameWrap.className = 'size-variant-name';
+  const label = document.createElement('label');
+  label.textContent = 'Size';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = 40;
+  input.placeholder = 'e.g. Small or M';
+  input.value = name;
+  input.dataset.sizeName = 'true';
+  label.append(input);
+  nameWrap.append(label);
+
+  const stockLabel = document.createElement('label');
+  stockLabel.className = 'admin-checkbox size-stock-toggle';
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = Boolean(isOutOfStock);
+  checkbox.dataset.sizeOutOfStock = 'true';
+  const stockText = document.createElement('span');
+  stockText.textContent = 'Mark out of stock';
+  stockLabel.append(checkbox, stockText);
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'size-variant-remove';
+  remove.textContent = '×';
+  remove.setAttribute('aria-label', 'Remove this size option');
+  remove.addEventListener('click', () => {
+    const previousStock = readVariantStockValues();
+    row.remove();
+    syncSizeField();
+    renderVariantStockEditor(previousStock);
+  });
+
+  input.addEventListener('input', syncSizeField);
+  input.addEventListener('change', () => {
+    syncSizeField();
+    renderVariantStockEditor(readVariantStockValues());
+  });
+
+  row.append(nameWrap, stockLabel, remove);
+  container.append(row);
+  return input;
+}
+
+function renderSizeVariantEditor(sizesValue = '', outOfStockValue = []) {
+  const container = $('sizeVariantList');
+  if (!container) return;
+  container.innerHTML = '';
+  const names = String(sizesValue || '').split(',').map(value => value.trim()).filter(Boolean);
+  const unavailable = new Set((Array.isArray(outOfStockValue) ? outOfStockValue : [])
+    .map(value => String(value).trim().toLocaleLowerCase()));
+  if (names.length) {
+    [...new Map(names.map(value => [value.toLocaleLowerCase(), value])).values()]
+      .forEach(name => addSizeVariantRow(name, unavailable.has(name.toLocaleLowerCase())));
+  } else {
+    addSizeVariantRow();
+  }
+  syncSizeField();
+}
+
+function collectSizeVariants() {
+  const rows = [...($('sizeVariantList')?.querySelectorAll('.size-variant-row') || [])];
+  const names = [];
+  const unavailable = [];
+  const seen = new Set();
+  rows.forEach(row => {
+    const name = row.querySelector('[data-size-name]')?.value.trim() || '';
+    if (!name) return;
+    const normalized = name.toLocaleLowerCase();
+    if (seen.has(normalized)) throw new Error('Each size must have a unique name: "' + name + '" is listed more than once.');
+    seen.add(normalized);
+    names.push(name);
+    if (row.querySelector('[data-size-out-of-stock]')?.checked) unavailable.push(name);
+  });
+  $('sizes').value = names.join(', ');
+  return { sizes: names.join(', ') || null, out_of_stock_sizes: unavailable };
+}
+
+$('addSizeVariant')?.addEventListener('click', () => {
+  const previousStock = readVariantStockValues();
+  const input = addSizeVariantRow();
+  syncSizeField();
+  renderVariantStockEditor(previousStock);
+  input?.focus();
+});
+
 function addColourVariantRow(name = '', imageUrl = '', isOutOfStock = false) {
   const container = $('colourVariantList');
   if (!container) return;
@@ -825,7 +926,7 @@ function renderProductList() {
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,out_of_stock_sizes,colours,colour_images,out_of_stock_colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .order('created_at', { ascending: false });
   if (error) {
     $('productList').textContent = error.message;
@@ -1042,6 +1143,7 @@ $('productForm').addEventListener('submit', async (event) => {
     const relatedIds = $('pairsWithIds').value.trim()
       ? [...new Set($('pairsWithIds').value.split(',').map(value => Number(value.trim())).filter(value => Number.isSafeInteger(value) && value > 0))]
       : (existing?.related_product_ids || []);
+    const sizeVariants = collectSizeVariants();
     const variantInventory = collectVariantStock();
     const variantTotalStock = Object.values(variantInventory.stock).reduce((sum, value) => sum + Number(value), 0);
     const product = {
@@ -1055,7 +1157,8 @@ $('productForm').addEventListener('submit', async (event) => {
       is_best_seller: $('bestSeller').checked,
       price: Number($('price').value),
       category: $('category').value,
-      sizes: $('sizes').value.trim() || null,
+      sizes: sizeVariants.sizes,
+      out_of_stock_sizes: sizeVariants.out_of_stock_sizes,
       colours: colourVariants.colours,
       colour_images: colourVariants.colour_images,
       out_of_stock_colours: colourVariants.out_of_stock_colours,
@@ -1085,13 +1188,18 @@ $('productForm').addEventListener('submit', async (event) => {
     const newlyAvailableVariant = Object.entries(nextVariantStock).some(([key,value]) =>
       Number(value) > 0 && Number(previousVariantStock[key] || 0) < 1
     );
+    const previousUnavailableSizes = Array.isArray(existing?.out_of_stock_sizes) ? existing.out_of_stock_sizes : [];
+    const nextUnavailableSizes = Array.isArray(product.out_of_stock_sizes) ? product.out_of_stock_sizes : [];
+    const newlyAvailableSize = previousUnavailableSizes.some(oldSize =>
+      !nextUnavailableSizes.some(newSize => String(newSize).trim().toLowerCase() === String(oldSize).trim().toLowerCase())
+    );
     const previousUnavailableColours = Array.isArray(existing?.out_of_stock_colours) ? existing.out_of_stock_colours : [];
     const nextUnavailableColours = Array.isArray(product.out_of_stock_colours) ? product.out_of_stock_colours : [];
     const newlyAvailableColour = previousUnavailableColours.some(oldColour =>
       !nextUnavailableColours.some(newColour => String(newColour).trim().toLowerCase() === String(oldColour).trim().toLowerCase())
     );
     const aggregateRestocked = existing && Number(existing.stock) < 1 && Number(product.stock) > 0;
-    if (existing && (aggregateRestocked || newlyAvailableVariant || newlyAvailableColour)) {
+    if (existing && (aggregateRestocked || newlyAvailableVariant || newlyAvailableColour || newlyAvailableSize)) {
       const notification = await supabase.functions.invoke('restock-alert', { body:{productId:Number(existing.id)} });
       if (notification.error || notification.data?.error) {
         message($('productMessage'), 'Product saved. Restock emails could not be sent automatically; please check the restock function.', true);
@@ -1121,6 +1229,7 @@ function resetForm() {
   $('bestSeller').checked = false;
   $('galleryPhotos').value = '';
   $('pairsWithIds').value = '';
+  renderSizeVariantEditor('', []);
   renderColourVariantEditor('', {});
   $('formTitle').textContent = 'Add a product';
   $('saveProduct').textContent = 'Save product';
@@ -1135,6 +1244,7 @@ function beginEdit(id) {
   $('category').value = p.category || '';
   $('stock').value = p.stock ?? 0;
   $('sizes').value = p.sizes || '';
+  renderSizeVariantEditor(p.sizes || '', p.out_of_stock_sizes || []);
   $('colours').value = p.colours || '';
   renderColourVariantEditor(p.colours || '', p.colour_images || {}, p.out_of_stock_colours || []);
   $('manageVariantStock').checked = Boolean(p.variant_stock && Object.keys(p.variant_stock).length);
