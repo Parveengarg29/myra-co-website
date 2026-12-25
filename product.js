@@ -532,8 +532,9 @@ function setProductShareFeedback(text) {
 }
 
 function openProductShareWindow(url) {
-  const opened = window.open(url, '_blank', 'noopener,noreferrer');
-  if (!opened) setProductShareFeedback('Your browser blocked the share window. Copy the product link instead.');
+  const opened = window.open(url, '_blank');
+  if (opened) opened.opener = null;
+  else setProductShareFeedback('Your browser blocked the share window. Copy the product link instead.');
 }
 
 async function copyProductShareLink() {
@@ -576,7 +577,7 @@ $('productShareFeedback')?.parentElement?.addEventListener('click', async event 
     openProductShareWindow('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link));
   } else if (email) {
     const subject = 'Look at ' + String(product.name || 'this piece') + ' from MYRA & CO.';
-    window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text + '\\n\\n' + link);
+    window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text + '\n\n' + link);
   } else if (copy) {
     await copyProductShareLink();
   } else if (native && typeof navigator.share === 'function') {
