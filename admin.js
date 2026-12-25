@@ -1469,7 +1469,21 @@ $('orderList')?.addEventListener('click', async event => {
   try {
     const { error } = await supabase.from('orders').update(update).eq('id', orderId);
     if (error) throw error;
-    if (feedback) feedback.textContent = 'Saved. The customer can now see this update in My Account.';
+
+    if (status === 'ready_for_pickup') {
+      if (feedback) feedback.textContent = 'Saved. Sending pickup instructions to the customer…';
+      const { data: pickupEmail, error: pickupEmailError } = await supabase.functions.invoke('pickup-ready-email', {
+        body: { orderId }
+      });
+      if (pickupEmailError || pickupEmail?.error || !pickupEmail?.success) {
+        throw new Error(pickupEmail?.error || pickupEmailError?.message || 'Pickup status was saved, but the pickup email could not be sent. Save again to retry or contact the customer.');
+      }
+      if (feedback) feedback.textContent = pickupEmail.alreadySent
+        ? 'Saved. Pickup email was already sent to the customer.'
+        : 'Saved. Pickup email sent to ' + (pickupEmail.email || 'the customer') + '.';
+    } else if (feedback) {
+      feedback.textContent = 'Saved. The customer can now see this update in My Account.';
+    }
   } catch (error) {
     if (feedback) feedback.textContent = error.message || 'Could not save this update.';
   } finally {
