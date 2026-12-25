@@ -561,7 +561,31 @@ async function copyProductShareLink() {
   }
 }
 
-$('productShareFeedback')?.parentElement?.addEventListener('click', async event => {
+function closeProductShareMenu() {
+  const menu = $('productShareMenu');
+  const toggle = $('productShareToggle');
+  if (!menu || !toggle) return;
+  menu.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+}
+
+$('productShareToggle')?.addEventListener('click', event => {
+  event.stopPropagation();
+  const menu = $('productShareMenu');
+  const toggle = $('productShareToggle');
+  if (!menu || !toggle) return;
+  menu.hidden = !menu.hidden;
+  toggle.setAttribute('aria-expanded', String(!menu.hidden));
+});
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.product-title-actions')) closeProductShareMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeProductShareMenu();
+});
+
+$('productShareMenu')?.addEventListener('click', async event => {
   if (!product) return;
   const whatsapp = event.target.closest('[data-share-whatsapp]');
   const facebook = event.target.closest('[data-share-facebook]');
@@ -572,17 +596,22 @@ $('productShareFeedback')?.parentElement?.addEventListener('click', async event 
   const text = getProductShareText();
 
   if (whatsapp) {
+    closeProductShareMenu();
     openProductShareWindow('https://wa.me/?text=' + encodeURIComponent(text + ' ' + link));
   } else if (facebook) {
+    closeProductShareMenu();
     openProductShareWindow('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link));
   } else if (email) {
+    closeProductShareMenu();
     const subject = 'Look at ' + String(product.name || 'this piece') + ' from MYRA & CO.';
     window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text + '\n\n' + link);
   } else if (copy) {
     await copyProductShareLink();
+    closeProductShareMenu();
   } else if (native && typeof navigator.share === 'function') {
     try {
       await navigator.share({ title: String(product.name || 'MYRA & CO.'), text, url: link });
+      closeProductShareMenu();
       setProductShareFeedback('Thanks for sharing MYRA & CO.!');
     } catch (error) {
       if (error?.name !== 'AbortError') setProductShareFeedback('Sharing was unavailable. You can copy the product link instead.');
