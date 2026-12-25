@@ -188,6 +188,7 @@ async function startSquareCheckout(event) {
   try {
     let welcomeCode = '';
     try { welcomeCode = localStorage.getItem(WELCOME_KEY) || ''; } catch {}
+    try { sessionStorage.removeItem('myraPendingSquareOrderId'); } catch {}
     const { data, error } = await supabase.functions.invoke('square-checkout', {
       body: {
         items: cart.map(item => ({
@@ -223,6 +224,11 @@ async function startSquareCheckout(event) {
       throw new Error(detail);
     }
 
+    try {
+      if (data.orderId) sessionStorage.setItem('myraPendingSquareOrderId', String(data.orderId));
+    } catch (storageError) {
+      console.warn('Could not save the Square order reference in this browser session:', storageError);
+    }
     setCheckoutStatus('Opening Square’s secure checkout…');
     window.location.assign(data.checkoutUrl);
   } catch (error) {
