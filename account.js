@@ -144,8 +144,10 @@ async function sendWelcomeAccountEmail(user) {
     if (error) throw error;
     if (!data?.success) throw new Error(data?.error || 'Welcome email could not be sent.');
     try { localStorage.removeItem(WELCOME_PENDING_KEY); } catch {}
+    message('accountMessage', 'Welcome to MYRA & CO.! Your account is ready. We’ve sent a welcome email to ' + user.email + '.');
   } catch (error) {
     console.warn('MYRA & CO. welcome email:', error.message || error);
+    message('accountMessage', 'Your account is ready, but the welcome email could not be sent yet.');
     welcomeEmailStarted = false;
   }
 }
