@@ -89,6 +89,15 @@ function cartKey(item) {
   return [item.id, item.size || '', item.colour || ''].join('|');
 }
 
+function getProductVariantStock(product, size, colour) {
+  const map = product?.variant_stock;
+  if (!map || typeof map !== 'object' || Array.isArray(map) || !Object.keys(map).length) {
+    return Number(product?.stock || 0);
+  }
+  const key = String(size || '').trim().toLowerCase() + '|' + String(colour || '').trim().toLowerCase();
+  return Number(map[key] ?? 0);
+}
+
 function getFulfillmentMethod() {
   try {
     return localStorage.getItem(FULFILMENT_KEY) === 'pickup' ? 'pickup' : 'shipping';
@@ -204,7 +213,19 @@ $('quickAddSubmit')?.addEventListener('click', () => {
   const existing = cart.find(item => cartKey(item) === key);
   const quantity = cart.filter(item => Number(item.id) === Number(quickAddProduct.id)).reduce((sum,item) => sum + Number(item.quantity || 0),0);
   if (quantity >= Number(quickAddProduct.stock || 0)) {
-    $('quickAddMessage').textContent = 'Only ' + Number(quickAddProduct.stock || 0) + ' available in stock.';
+    $('quickAddMessage').textContent = 'Only ' + Number(quickAddProduct.stock || 0) + ' pieces available in total.';
+    return;
+  }
+  const inCartForVariant = cart.filter(item =>
+    Number(item.id) === Number(quickAddProduct.id) &&
+    String(item.size || '').trim().toLowerCase() === String(size || '').trim().toLowerCase() &&
+    String(item.colour || '').trim().toLowerCase() === String(colour || '').trim().toLowerCase()
+  ).reduce((sum,item) => sum + Number(item.quantity || 0),0);
+  const variantAvailable = getProductVariantStock(quickAddProduct,size,colour);
+  if (inCartForVariant >= variantAvailable) {
+    $('quickAddMessage').textContent = variantAvailable > 0
+      ? 'Only ' + variantAvailable + ' available for this size and colour.'
+      : 'This size and colour is currently out of stock.';
     return;
   }
   if (existing) existing.quantity += 1;
@@ -408,7 +429,7 @@ async function loadProducts() {
   status.textContent = 'Loading the collection…';
   const { data, error } = await supabase
     .from('products')
-    .select('id,name,description,price,category,sizes,colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .eq('is_active', true)
     .order('created_at', { ascending: false });
 
