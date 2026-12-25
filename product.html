@@ -485,6 +485,48 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
     padding:11px 17px 5px;
   }
 }
+
+/* Out-of-stock colour variants */
+.colour-photo-option.out-of-stock,.colour-chip.out-of-stock{
+  opacity:.62;
+  cursor:not-allowed;
+  border-color:#d9cfc6;
+  background:#f4f0eb;
+}
+.colour-photo-option.out-of-stock .colour-photo-label{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+.colour-stock-note{
+  display:block;
+  color:#98483f;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.7px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.colour-chip.out-of-stock{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+}
+@media(max-width:760px){
+  #productGallery > .gallery-colour-selector .colour-photo-option.out-of-stock,
+  #productGallery > .gallery-colour-selector .colour-chip.out-of-stock{
+    opacity:.68;
+  }
+  #productGallery > .gallery-colour-selector .colour-photo-label{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+  }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -668,5 +710,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261225-selected-colour-fix-3"></script>
+<script type="module" src="./product.js?v=20261225-colour-availability-4"></script>
 </body></html>
