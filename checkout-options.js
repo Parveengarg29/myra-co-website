@@ -65,7 +65,8 @@ async function initializeCheckoutChoice() {
     guestButton.textContent = 'Sign out and continue as guest';
     accountButton.addEventListener('click', event => {
       event.preventDefault();
-      showContactForm('account', currentUser);
+      if (currentUser) showContactForm('account', currentUser);
+      else window.location.assign('account.html?checkout=1');
     });
   } else {
     accountButton.href = 'account.html?checkout=1';
@@ -80,6 +81,10 @@ async function initializeCheckoutChoice() {
         const { error: signOutError } = await supabase.auth.signOut();
         if (signOutError) throw signOutError;
         currentUser = null;
+        $('accountChoiceTitle').textContent = 'Register or sign in';
+        $('accountChoiceDescription').textContent = 'Create a MYRA & CO. account to view your orders, keep your purchase history together and check delivery updates next time.';
+        accountButton.textContent = 'Create account / Sign in';
+        accountButton.href = 'account.html?checkout=1';
       }
       showContactForm('guest');
     } catch (error) {
