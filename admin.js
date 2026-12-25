@@ -382,7 +382,17 @@ function renderOrderList() {
     } catch {}
     const date = order.created_at ? new Date(order.created_at).toLocaleString() : 'Date unavailable';
     const fulfilment = order.fulfillment_method === 'shipping' ? 'Canada shipping' : 'Brampton pickup';
-    const contact = [order.customer_name, order.customer_phone, order.customer_email].filter(Boolean).join(' · ');
+    const customerName = String(order.customer_name || '').trim();
+    const customerEmail = String(order.customer_email || '').trim();
+    const customerPhone = String(order.customer_phone || '').trim();
+    const phoneLink = customerPhone.replace(/[^+\\d]/g, '');
+    const contactHtml = (customerName || customerEmail || customerPhone)
+      ? '<div class="admin-order-contact"><strong>Customer contact</strong>' +
+        (customerName ? '<p><span>Name</span>' + escapeHtml(customerName) + '</p>' : '') +
+        (customerPhone ? '<p><span>Phone</span><a href="tel:' + escapeHtml(phoneLink) + '">' + escapeHtml(customerPhone) + '</a></p>' : '') +
+        (customerEmail ? '<p><span>Email</span><a href="mailto:' + escapeHtml(customerEmail) + '">' + escapeHtml(customerEmail) + '</a></p>' : '') +
+        '</div>'
+      : '<p class="status">Customer contact details are not available for this older order.</p>';
     const address = formatOrderAddress(order.shipping_address);
     const payment = order.status === 'paid' && order.paid_at ? 'Payment confirmed' : 'Payment not confirmed';
     const archiveAction = order.archived_at
@@ -393,10 +403,10 @@ function renderOrderList() {
       '<div><h3>Order ' + escapeHtml(String(order.id).slice(0, 8).toUpperCase()) + ' · ' + escapeHtml(amount) + '</h3>' +
       '<ul>' + items + '</ul>' +
       '<p class="status">' + escapeHtml(date) + ' · ' + escapeHtml(fulfilment) + '</p>' +
-      (contact ? '<p class="status">Customer: ' + escapeHtml(contact) + '</p>' : '') +
+      contactHtml +
       (order.fulfillment_method === 'shipping'
-        ? '<p class="status">Ship to: ' + escapeHtml(address || 'Address not saved for this older order') + '</p>'
-        : '<p class="status">Pickup near Kennedy Road &amp; Bovaird Drive, Brampton</p>') +
+        ? '<p class="status"><strong>Ship to:</strong> ' + escapeHtml(address || 'Address not saved for this older order') + '</p>'
+        : '<p class="status"><strong>Pickup:</strong> Brampton · Contact the customer above to confirm the collection address and time.</p>') +
       '<p class="status">Payment: ' + payment + ' · Fulfilment: ' + escapeHtml(order.fulfillment_status || 'unfulfilled') +
       (order.tax_province ? ' · ' + escapeHtml(Number(order.gst_hst_rate) > 5 ? 'HST ' : 'GST ') + escapeHtml(String(order.gst_hst_rate)) + '% (' + escapeHtml(order.tax_province) + ') · Tax ' + escapeHtml(((Number(order.tax_amount_cents) || 0) / 100).toFixed(2)) + ' CAD' : '') +
       (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p>' +
