@@ -3,6 +3,8 @@ import { supabase } from './supabase-client.js';
 const $ = id => document.getElementById(id);
 let currentUser = null;
 let recoveryMode = false;
+const WELCOME_PENDING_KEY = 'myraAccountWelcomePending';
+let welcomeEmailStarted = false;
 
 function message(id, value, error = false) {
   const node = $(id);
@@ -127,6 +129,27 @@ if (CHECKOUT_RESUME_REQUESTED) {
   try { localStorage.setItem(CHECKOUT_AUTH_PENDING_KEY, 'true'); } catch {}
 }
 
+async function sendWelcomeAccountEmail(user) {
+  if (!user || !user.email || welcomeEmailStarted) return;
+  if (user.app_metadata?.myra_account_welcome_sent_at) {
+    try { localStorage.removeItem(WELCOME_PENDING_KEY); } catch {}
+    return;
+  }
+  let pending = user.user_metadata?.myra_welcome_pending === true;
+  try { pending = pending || localStorage.getItem(WELCOME_PENDING_KEY) === 'true'; } catch {}
+  if (!pending) return;
+  welcomeEmailStarted = true;
+  try {
+    const { data, error } = await supabase.functions.invoke('welcome-account', { body: {} });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || 'Welcome email could not be sent.');
+    try { localStorage.removeItem(WELCOME_PENDING_KEY); } catch {}
+  } catch (error) {
+    console.warn('MYRA & CO. welcome email:', error.message || error);
+    welcomeEmailStarted = false;
+  }
+}
+
 function resumeCheckoutAfterAuth(user) {
   if (!user || recoveryMode || checkoutResumeStarted) return;
   let pending = CHECKOUT_RESUME_REQUESTED;
@@ -145,7 +168,7 @@ function showSignedIn(user) {
   if (user) {
     $('accountEmail').textContent = user.email || 'Signed in';
     window.setTimeout(() => loadOrders(user), 0);
-    resumeCheckoutAfterAuth(user);
+    sendWelcomeAccountEmail(user).finally(() => resumeCheckoutAfterAuth(user));
   }
 }
 $('signInForm').addEventListener('submit', async event => {
@@ -166,7 +189,12 @@ $('signInForm').addEventListener('submit', async event => {
 });
 $('signUpForm').addEventListener('submit', async event => {
   event.preventDefault();
+  const fullName = $('signUpName').value.trim();
   const password = $('signUpPassword').value;
+  if (fullName.length < 2) {
+    message('signUpMessage', 'Please enter your full name.', true);
+    return;
+  }
   if (password !== $('confirmPassword').value) {
     message('signUpMessage', 'Your passwords do not match.', true);
     return;
@@ -178,21 +206,33 @@ $('signUpForm').addEventListener('submit', async event => {
   const button = $('signUpButton');
   setBusy(button, true, 'Creating account…');
   message('signUpMessage', '');
+  try { localStorage.setItem(WELCOME_PENDING_KEY, 'true'); } catch {}
   try {
+    const redirectUrl = new URL('account.html' + (CHECKOUT_RESUME_REQUESTED ? '?checkout=1' : ''), window.location.origin).toString();
     const { data, error } = await supabase.auth.signUp({
       email:$('signUpEmail').value.trim(),
       password,
-      options:{ emailRedirectTo:'https://myra-co.com/account.html' }
+      options:{
+        emailRedirectTo: redirectUrl,
+        data:{
+          full_name: fullName,
+          myra_welcome_pending: true
+        }
+      }
     });
     if (error) throw error;
-    if (data.session && data.user) {
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      try { localStorage.removeItem(WELCOME_PENDING_KEY); } catch {}
+      message('signUpMessage', 'An account may already exist with this email. Please sign in instead.', true);
+    } else if (data.session && data.user) {
+      message('accountMessage', 'Welcome to MYRA & CO.! Your account is ready. Your welcome email is on its way.');
       showSignedIn(data.user);
-      message('accountMessage', 'Your account is ready.');
     } else {
-      message('signUpMessage', 'Check your inbox to verify your email. After confirming it, return here and sign in to see your orders.');
+      message('signUpMessage', 'Please check your inbox and confirm your email. Once verified, you’ll be signed in automatically, your welcome email will be sent, and you can continue checkout.');
     }
     $('signUpForm').reset();
   } catch (error) {
+    try { localStorage.removeItem(WELCOME_PENDING_KEY); } catch {}
     message('signUpMessage', error.message || 'Could not create your account.', true);
   } finally { setBusy(button, false); }
 });
