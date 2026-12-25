@@ -20,6 +20,7 @@ function continueToCheckout() {
 
 function showContactForm(mode, user = null) {
   contactMode = mode;
+  try { sessionStorage.removeItem(CONTACT_KEY); } catch {}
   $('checkoutChoices').hidden = true;
   $('checkoutContactForm').hidden = false;
   $('checkoutContactMessage').textContent = '';
