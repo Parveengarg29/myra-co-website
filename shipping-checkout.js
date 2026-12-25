@@ -4,6 +4,7 @@ const CART_KEY = 'myraCoCart';
 const WELCOME_KEY = 'myraWelcomeCoupon';
 const FULFILMENT_KEY = 'myraCoFulfillmentMethod';
 const SHIPPING_ADDRESS_KEY = 'myraCoShippingAddress';
+const CHECKOUT_CONTACT_KEY = 'myraCheckoutContact';
 const FREE_SHIPPING_MIN_CAD = 120;
 const GST_HST_RATES = {
   AB:5, BC:5, MB:5, NB:15, NL:15, NS:14, ON:13,
@@ -43,18 +44,22 @@ function getWelcomeDiscount(subtotal) {
 
 function getAddress() {
   const customerName = String($('shippingCustomerName')?.value || '').trim();
+  const customerEmail = String($('shippingCustomerEmail')?.value || '').trim().toLowerCase();
   const customerPhone = String($('shippingCustomerPhone')?.value || '').trim();
+  const phoneDigits = customerPhone.replace(/\D/g, '');
   const addressLine1 = String($('shippingAddressLine1')?.value || '').trim();
   const addressLine2 = String($('shippingAddressLine2')?.value || '').trim();
   const city = String($('shippingCity')?.value || '').trim();
   const province = String($('shippingProvince')?.value || '').trim().toUpperCase();
   const postalCode = String($('shippingPostalCode')?.value || '').trim().toUpperCase().replace(/\s+/g, ' ');
   const complete = customerName.length >= 2 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) &&
+    phoneDigits.length >= 9 && phoneDigits.length <= 16 &&
     addressLine1.length >= 3 &&
     city.length >= 2 &&
     Object.prototype.hasOwnProperty.call(GST_HST_RATES, province) &&
     /^[A-Z]\d[A-Z][ -]?\d[A-Z]\d$/.test(postalCode);
-  return { customerName, customerPhone, addressLine1, addressLine2, city, province, postalCode, country:'CA', complete };
+  return { customerName, customerEmail, customerPhone, addressLine1, addressLine2, city, province, postalCode, country:'CA', complete };
 }
 
 function saveAddress() {
@@ -62,6 +67,7 @@ function saveAddress() {
   try {
     sessionStorage.setItem(SHIPPING_ADDRESS_KEY, JSON.stringify({
       customerName: address.customerName,
+      customerEmail: address.customerEmail,
       customerPhone: address.customerPhone,
       addressLine1: address.addressLine1,
       addressLine2: address.addressLine2,
@@ -72,15 +78,34 @@ function saveAddress() {
   } catch (error) {
     console.warn('Could not save delivery address on this device:', error);
   }
+  try {
+    const current = JSON.parse(sessionStorage.getItem(CHECKOUT_CONTACT_KEY) || '{}');
+    sessionStorage.setItem(CHECKOUT_CONTACT_KEY, JSON.stringify({
+      ...current,
+      customerName: address.customerName,
+      customerEmail: address.customerEmail,
+      customerPhone: address.customerPhone
+    }));
+  } catch (error) {
+    console.warn('Could not save order contact details:', error);
+  }
   renderSummary();
 }
 
 function restoreAddress() {
+  let contact = null;
   let saved = null;
+  try { contact = JSON.parse(sessionStorage.getItem(CHECKOUT_CONTACT_KEY) || 'null'); } catch {}
   try { saved = JSON.parse(sessionStorage.getItem(SHIPPING_ADDRESS_KEY) || 'null'); } catch {}
+  if (contact && typeof contact === 'object') {
+    $('shippingCustomerName').value = contact.customerName || '';
+    $('shippingCustomerEmail').value = contact.customerEmail || '';
+    $('shippingCustomerPhone').value = contact.customerPhone || '';
+  }
   if (!saved || typeof saved !== 'object') return;
-  $('shippingCustomerName').value = saved.customerName || '';
-  $('shippingCustomerPhone').value = saved.customerPhone || '';
+  $('shippingCustomerName').value = saved.customerName || $('shippingCustomerName').value;
+  $('shippingCustomerEmail').value = saved.customerEmail || $('shippingCustomerEmail').value;
+  $('shippingCustomerPhone').value = saved.customerPhone || $('shippingCustomerPhone').value;
   $('shippingAddressLine1').value = saved.addressLine1 || '';
   $('shippingAddressLine2').value = saved.addressLine2 || '';
   $('shippingCity').value = saved.city || '';
@@ -142,10 +167,12 @@ async function startSquareCheckout(event) {
 
   const address = getAddress();
   if (!address.complete) {
-    setCheckoutStatus('Please enter your full name and complete Canadian delivery address, including a valid postal code.');
-    const missingId = ['shippingCustomerName','shippingAddressLine1','shippingCity','shippingProvince','shippingPostalCode']
+    setCheckoutStatus('Please enter your full name, valid email address, contact number and complete Canadian delivery address.');
+    const missingId = ['shippingCustomerName','shippingCustomerEmail','shippingCustomerPhone','shippingAddressLine1','shippingCity','shippingProvince','shippingPostalCode']
       .find(id => !$(id).value.trim());
-    $(missingId || 'shippingPostalCode').focus();
+    const firstInvalid = ['shippingCustomerName','shippingCustomerEmail','shippingCustomerPhone']
+      .find(id => !$(id).checkValidity());
+    $(firstInvalid || missingId || 'shippingPostalCode').focus();
     return;
   }
 
@@ -168,6 +195,7 @@ async function startSquareCheckout(event) {
         })),
         fulfillmentMethod: 'shipping',
         customerName: address.customerName,
+        customerEmail: address.customerEmail,
         customerPhone: address.customerPhone,
         shippingAddress: {
           addressLine1: address.addressLine1,
@@ -211,7 +239,7 @@ restoreAddress();
 renderItems();
 renderSummary();
 
-['shippingCustomerName','shippingCustomerPhone','shippingAddressLine1','shippingAddressLine2','shippingCity','shippingProvince','shippingPostalCode'].forEach(id => {
+['shippingCustomerName','shippingCustomerEmail','shippingCustomerPhone','shippingAddressLine1','shippingAddressLine2','shippingCity','shippingProvince','shippingPostalCode'].forEach(id => {
   const field = $(id);
   field.addEventListener('input', () => {
     if (id === 'shippingPostalCode') field.value = field.value.toUpperCase();
