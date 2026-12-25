@@ -27,6 +27,22 @@ h1{font:normal 42px Georgia,serif;margin:12px 0}.heading p{font-size:13px;color:
 footer{text-align:center;padding:28px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
 [hidden]{display:none!important}
 @media(max-width:620px){main{padding:38px 14px 70px}.heading h1{font-size:35px}.choice-grid{grid-template-columns:1fr;gap:12px}.choice{min-height:0;padding:22px}.choice p{margin-bottom:18px}}
+
+.contact-form{margin-top:24px;border:1px solid var(--line);background:var(--cream);padding:24px}
+.contact-form h2{font:normal 25px Georgia,serif;margin:0 0 8px}
+.contact-form>p{font-size:12px;line-height:1.7;color:var(--muted)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.contact-field{display:flex;flex-direction:column;gap:7px}
+.contact-field.full{grid-column:1/-1}
+.contact-field label{font-size:9px;letter-spacing:1.2px;color:var(--muted)}
+.contact-field input{width:100%;min-height:48px;padding:13px 14px;border:1px solid var(--line);background:#fff;color:var(--brown);font:14px Arial,sans-serif;border-radius:0}
+.contact-field input:focus{outline:2px solid #9a7052;outline-offset:1px}
+.contact-field input[readonly]{background:#f5f0e9;color:var(--muted)}
+.contact-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.contact-actions button{flex:1;min-width:160px}
+.contact-error{min-height:20px;margin:12px 0 0;font-size:12px;line-height:1.6;color:#9a3d32}
+@media(max-width:620px){.contact-form{padding:19px 15px}.contact-grid{grid-template-columns:1fr}.contact-field.full{grid-column:auto}.contact-actions{flex-direction:column}.contact-actions button{width:100%}}
+
 </style>
 </head>
 <body>
@@ -51,11 +67,25 @@ footer{text-align:center;padding:28px 14px;border-top:1px solid var(--line);font
       <a id="accountCheckoutButton" class="action" href="account.html?checkout=1">Create account / Sign in</a>
     </section>
   </div>
+  <form id="checkoutContactForm" class="contact-form" hidden novalidate>
+    <h2 id="contactFormHeading">Your contact details</h2>
+    <p id="contactFormDescription">Please enter your details. All three fields are required to place an order.</p>
+    <div class="contact-grid">
+      <div class="contact-field full"><label for="checkoutContactName">FULL NAME *</label><input id="checkoutContactName" name="customerName" type="text" maxlength="100" autocomplete="name" placeholder="Your full name" required></div>
+      <div class="contact-field full"><label for="checkoutContactEmail">EMAIL ADDRESS *</label><input id="checkoutContactEmail" name="customerEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
+      <div class="contact-field full"><label for="checkoutContactPhone">CONTACT NUMBER *</label><input id="checkoutContactPhone" name="customerPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="+1 (416) 555-0123" required></div>
+    </div>
+    <div class="contact-actions">
+      <button id="continueWithContact" type="submit">Continue to checkout</button>
+      <button id="backToCheckoutChoices" class="secondary" type="button">Back</button>
+    </div>
+    <p id="checkoutContactMessage" class="contact-error" role="status" aria-live="polite"></p>
+  </form>
   <p id="checkoutOptionMessage" class="message" role="status" aria-live="polite"></p>
   <a class="back" href="cart.html">Back to your bag</a>
 </main>
 <footer>MYRA &amp; CO. · CLOTHING · JEWELLERY</footer>
-<script type="module" src="./checkout-options.js?v=20261225-1"></script>
+<script type="module" src="./checkout-options.js?v=20261225-required-contact-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body>
 </html>
