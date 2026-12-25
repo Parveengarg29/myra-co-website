@@ -121,7 +121,11 @@ function getCart() {
 
 function productIsInBag() {
   if (!product) return false;
-  return getCart().some(item => Number(item.id) === Number(product.id));
+  return getCart().some(item =>
+    Number(item.id) === Number(product.id) &&
+    String(item.size || '') === String(selectedSize || '') &&
+    String(item.colour || '') === String(selectedColour || '')
+  );
 }
 
 function updateProductCartButtons() {
@@ -131,8 +135,8 @@ function updateProductCartButtons() {
   const stickyButton = $('mobileAddProductButton');
   if (mainButton) mainButton.textContent = inBag ? 'ADD ANOTHER' : 'ADD TO BAG';
   if (stickyButton) {
-    stickyButton.textContent = inBag ? 'VIEW BAG' : 'ADD TO BAG';
-    stickyButton.setAttribute('aria-label', inBag ? 'View your shopping bag' : 'Add this item to your bag');
+    stickyButton.textContent = inBag ? 'ADD ANOTHER' : 'ADD TO BAG';
+    stickyButton.setAttribute('aria-label', inBag ? 'Add another of this selected option to your bag' : 'Add this selected option to your bag');
   }
 }
 
@@ -332,10 +336,9 @@ function updateProductGalleryImage(index) {
   activeProductImageUrl = imageUrl;
   const mainImage = $('activeProductImage');
   const lightboxImage = $('lightboxImage');
-  const colourMatch = Object.entries(product?.colour_images || {}).find(([, url]) => safeImageUrl(url) === imageUrl);
   if (mainImage) {
     mainImage.src = imageUrl;
-    mainImage.alt = (product?.name || 'Product') + (colourMatch ? ' — ' + colourMatch[0] : '');
+    mainImage.alt = (product?.name || 'Product') + (selectedColour ? ' — selected colour: ' + selectedColour : '');
   }
   if (lightboxImage) {
     lightboxImage.src = imageUrl;
@@ -345,11 +348,7 @@ function updateProductGalleryImage(index) {
   $('productGallery')?.querySelectorAll('[data-gallery-index]').forEach(button => {
     button.classList.toggle('active', Number(button.dataset.galleryIndex) === productGalleryIndex);
   });
-  if (colourMatch) {
-    selectedColour = colourMatch[0];
-    if ($('colourChosen')) $('colourChosen').textContent = selectedColour;
-    updateColourOptionsSelection();
-  }
+  // Gallery browsing changes the photo only. The colour selector alone controls the chosen variant.
   const counter = $('lightboxCounter');
   if (counter) counter.textContent = String(productGalleryIndex + 1).padStart(2, '0') + ' / ' + String(productGalleryImages.length).padStart(2, '0');
   const previous = $('lightboxPrev');
@@ -850,10 +849,6 @@ document.querySelectorAll('input[name="fulfillmentMethod"]').forEach(input => {
   });
 });
 $('mobileAddProductButton')?.addEventListener('click', () => {
-  if (productIsInBag()) {
-    window.location.href = 'cart.html';
-    return;
-  }
   if ($('addFeedback')) $('addFeedback').textContent = '';
   $('addProductButton')?.click();
 });
@@ -870,7 +865,9 @@ $('addProductButton')?.addEventListener('click', () => {
     return;
   }
   const cart = getCart();
-  const key = [product.id, selectedSize, selectedColour].join('|');
+  const chosenSize = selectedSize;
+  const chosenColour = selectedColour;
+  const key = [product.id, chosenSize, chosenColour].join('|');
   const existing = cart.find(item => [item.id, item.size || '', item.colour || ''].join('|') === key);
   const inCartForProduct = cart.filter(item => Number(item.id) === Number(product.id))
     .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
@@ -883,10 +880,10 @@ $('addProductButton')?.addEventListener('click', () => {
     id: Number(product.id),
     name: product.name,
     price: Number(product.price),
-    image_url: safeImageUrl(product.colour_images?.[selectedColour]) || product.image_url,
-    colour_image_url: safeImageUrl(product.colour_images?.[selectedColour]) || null,
-    size: selectedSize,
-    colour: selectedColour,
+    image_url: safeImageUrl(product.colour_images?.[chosenColour]) || product.image_url,
+    colour_image_url: safeImageUrl(product.colour_images?.[chosenColour]) || null,
+    size: chosenSize,
+    colour: chosenColour,
     quantity
   });
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
