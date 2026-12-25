@@ -489,8 +489,10 @@ function addColourVariantRow(name = '', imageUrl = '', isOutOfStock = false) {
   remove.textContent = '×';
   remove.setAttribute('aria-label', 'Remove this colour option');
   remove.addEventListener('click', () => {
+    const previousStock = readVariantStockValues();
     if (row.dataset.previewObjectUrl) URL.revokeObjectURL(row.dataset.previewObjectUrl);
     row.remove();
+    renderVariantStockEditor(previousStock);
   });
 
   photoInput.addEventListener('change', () => {
@@ -569,8 +571,89 @@ async function collectColourVariants() {
 }
 
 $('addColourVariant')?.addEventListener('click', () => {
+  const previous = readVariantStockValues();
   const input = addColourVariantRow();
   input?.focus();
+  renderVariantStockEditor(previous);
+});
+
+function getVariantStockDimensions() {
+  const sizes = String($('sizes')?.value || '').split(',').map(value => value.trim()).filter(Boolean);
+  const colours = [...($('colourVariantList')?.querySelectorAll('[data-colour-name]') || [])]
+    .map(input => input.value.trim()).filter(Boolean);
+  if (!sizes.length && !colours.length) return [];
+  const sizeValues = sizes.length ? sizes : [''];
+  const colourValues = colours.length ? colours : [''];
+  return sizeValues.flatMap(size => colourValues.map(colour => ({
+    key: String(size).trim().toLocaleLowerCase() + '|' + String(colour).trim().toLocaleLowerCase(),
+    label: [size, colour].filter(Boolean).join(' · ') || 'General stock'
+  })));
+}
+
+function readVariantStockValues() {
+  const values = {};
+  $('variantStockGrid')?.querySelectorAll('[data-variant-stock-key]').forEach(input => {
+    values[input.dataset.variantStockKey] = input.value;
+  });
+  return values;
+}
+
+function renderVariantStockEditor(stockMap = {}) {
+  const enabled = Boolean($('manageVariantStock')?.checked);
+  const grid = $('variantStockGrid');
+  const stockInput = $('stock');
+  if (!grid || !stockInput) return;
+  grid.classList.toggle('hidden', !enabled);
+  stockInput.readOnly = enabled;
+  if (!enabled) {
+    grid.innerHTML = '';
+    return;
+  }
+  const dimensions = getVariantStockDimensions();
+  if (!dimensions.length) {
+    grid.innerHTML = '<div class="variant-stock-empty">Add at least one size or colour above to create stock options.</div>';
+    return;
+  }
+  const current = { ...(stockMap || {}) };
+  grid.innerHTML = dimensions.map(option => {
+    const value = Object.prototype.hasOwnProperty.call(current, option.key) ? current[option.key] : '0';
+    return '<div class="variant-stock-cell"><label>' + escapeHtml(option.label) +
+      '</label><input type="number" min="0" step="1" required inputmode="numeric" data-variant-stock-key="' +
+      escapeHtml(option.key) + '" value="' + escapeHtml(String(value)) + '"></div>';
+  }).join('');
+  grid.querySelectorAll('[data-variant-stock-key]').forEach(input => {
+    input.addEventListener('input', updateVariantStockTotal);
+  });
+  updateVariantStockTotal();
+}
+
+function updateVariantStockTotal() {
+  if (!$('manageVariantStock')?.checked) return;
+  const inputs = [...($('variantStockGrid')?.querySelectorAll('[data-variant-stock-key]') || [])];
+  const total = inputs.reduce((sum, input) => sum + Math.max(0, Number(input.value) || 0), 0);
+  $('stock').value = String(total);
+}
+
+function collectVariantStock() {
+  if (!$('manageVariantStock')?.checked) return { enabled: false, stock: {} };
+  const inputs = [...($('variantStockGrid')?.querySelectorAll('[data-variant-stock-key]') || [])];
+  if (!inputs.length) throw new Error('Add at least one size or colour before enabling variant inventory.');
+  const stock = {};
+  for (const input of inputs) {
+    if (input.value.trim() === '') throw new Error('Enter a stock quantity for every size and colour.');
+    const quantity = Number(input.value);
+    if (!Number.isSafeInteger(quantity) || quantity < 0) {
+      throw new Error('Stock quantities must be whole numbers of zero or more.');
+    }
+    stock[input.dataset.variantStockKey] = quantity;
+  }
+  return { enabled: true, stock };
+}
+
+$('manageVariantStock')?.addEventListener('change', () => renderVariantStockEditor(readVariantStockValues()));
+$('sizes')?.addEventListener('change', () => renderVariantStockEditor(readVariantStockValues()));
+$('colourVariantList')?.addEventListener('change', event => {
+  if (event.target.matches('[data-colour-name]')) renderVariantStockEditor(readVariantStockValues());
 });
 
 function renderProductList() {
@@ -596,7 +679,7 @@ function renderProductList() {
     const stockLabel = stock <= 0 ? 'Out of stock' : stock <= 2 ? 'Low stock' : 'In stock';
     return '<article class="product-row">' +
       (image ? '<img class="thumb" src="' + escapeHtml(image) + '" alt="">' : '<div class="thumb"></div>') +
-      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · $' + Number(p.price || 0).toFixed(2) + ' · Stock: ' + stock + '</p><p class="status">Product ID: #' + p.id + ' · ' + (p.gallery_images?.length || 0) + ' extra photos · ' + (p.is_active ? 'Visible' : 'Hidden') + (p.is_best_seller ? ' · Best seller' : '') + ' · ' + stockLabel + '</p></div>' +
+      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · 
       '<div class="actions"><button class="button secondary" type="button" data-edit="' + p.id + '">Edit</button><button class="button danger" type="button" data-delete="' + p.id + '">Delete</button></div>' +
       '</article>';
   }).join('');
@@ -605,7 +688,471 @@ function renderProductList() {
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
-    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
+    .order('created_at', { ascending: false });
+  if (error) {
+    $('productList').textContent = error.message;
+    return;
+  }
+  productCache = data || [];
+  if (!productPhotoOptimizationStarted) {
+    productPhotoOptimizationStarted = true;
+    void optimizeLoadedProductPhotos().catch(error => {
+      console.warn('Background product photo optimization did not complete:', error);
+      productPhotoOptimizationStarted = false;
+    });
+  }
+  void loadRestockRequests();
+  renderProductList();
+  renderDashboardOverview();
+}
+
+const OPTIMIZED_IMAGE_MAX_EDGE = 1440;
+const OPTIMIZED_IMAGE_QUALITY = 0.82;
+const optimizedPhotoUrlCache = new Map();
+let optimizedExistingPhotoCount = 0;
+
+async function compressProductPhoto(file) {
+  let source = null;
+  let cleanup = () => {};
+
+  if (typeof createImageBitmap === 'function') {
+    try {
+      source = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      cleanup = () => source?.close?.();
+    } catch (error) {
+      console.warn('ImageBitmap decoding unavailable; using image element fallback.', error);
+    }
+  }
+
+  if (!source) {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('This photo could not be opened. Please try another image.'));
+        image.src = objectUrl;
+      });
+      source = image;
+      cleanup = () => URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      URL.revokeObjectURL(objectUrl);
+      throw error;
+    }
+  }
+
+  try {
+    const originalWidth = source.width || source.naturalWidth;
+    const originalHeight = source.height || source.naturalHeight;
+    if (!originalWidth || !originalHeight) throw new Error('This photo has invalid dimensions.');
+
+    const scale = Math.min(1, OPTIMIZED_IMAGE_MAX_EDGE / Math.max(originalWidth, originalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(originalWidth * scale));
+    canvas.height = Math.max(1, Math.round(originalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Photo optimization is not supported by this browser.');
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+    const optimizedBlob = await new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not optimize this photo.')), 'image/webp', OPTIMIZED_IMAGE_QUALITY);
+    });
+
+    if (optimizedBlob.size >= file.size) return file;
+    const baseName = (file.name || 'product-image').replace(/\.[^.]+$/, '');
+    return new File([optimizedBlob], baseName + '.webp', {
+      type: 'image/webp',
+      lastModified: Date.now()
+    });
+  } finally {
+    cleanup();
+  }
+}
+
+async function uploadPhoto(file) {
+  if (!file) return null;
+  if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)) throw new Error('Please choose a JPG, PNG, WEBP or AVIF image.');
+  if (file.size > 8 * 1024 * 1024) throw new Error('Please choose an image smaller than 8 MB.');
+
+  const optimizedFile = await compressProductPhoto(file);
+  const extensionByType = { 'image/webp':'webp', 'image/jpeg':'jpg', 'image/png':'png', 'image/avif':'avif' };
+  const extension = extensionByType[optimizedFile.type] || 'img';
+  const cleaned = (optimizedFile.name || 'product-image').toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'product-image';
+  const path = currentUser.id + '/' + crypto.randomUUID() + '-' + cleaned + '.' + extension;
+  const { error } = await supabase.storage.from('product-images').upload(path, optimizedFile, {
+    cacheControl: '31536000',
+    upsert: false,
+    contentType: optimizedFile.type
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from('product-images').getPublicUrl(path);
+  return data.publicUrl;
+}
+
+async function optimizeExistingPhoto(url, countForProductSave = true) {
+  const originalUrl = safeUrl(url);
+  if (!originalUrl || !originalUrl.includes('/storage/v1/object/public/product-images/')) return url;
+  if (/\.webp(?:[?#]|$)/i.test(originalUrl)) return originalUrl;
+  if (optimizedPhotoUrlCache.has(originalUrl)) return optimizedPhotoUrlCache.get(originalUrl);
+
+  const task = (async () => {
+    const response = await fetch(originalUrl, { mode: 'cors', cache: 'force-cache' });
+    if (!response.ok) throw new Error('Could not read an existing product photo for optimization.');
+    const blob = await response.blob();
+    const type = ['image/jpeg','image/png','image/webp','image/avif'].includes(blob.type) ? blob.type : 'image/png';
+    const file = new File([blob], 'existing-product-photo.' + (type.split('/')[1] || 'png'), { type });
+    const optimizedUrl = await uploadPhoto(file);
+    if (countForProductSave && optimizedUrl && optimizedUrl !== originalUrl) optimizedExistingPhotoCount += 1;
+    return optimizedUrl || originalUrl;
+  })();
+
+  optimizedPhotoUrlCache.set(originalUrl, task);
+  try {
+    return await task;
+  } catch (error) {
+    optimizedPhotoUrlCache.delete(originalUrl);
+    console.warn('Could not optimize an existing product photo:', error);
+    return originalUrl;
+  }
+}
+
+async function optimizeLoadedProductPhotos() {
+  if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  let totalOptimized = 0;
+
+  for (const item of productCache.filter(product => product.is_active)) {
+    const existingGallery = Array.isArray(item.gallery_images) ? item.gallery_images : [];
+    const existingColours = item.colour_images && typeof item.colour_images === 'object'
+      ? item.colour_images
+      : {};
+
+    const [nextMain, nextGallery, colourEntries] = await Promise.all([
+      optimizeExistingPhoto(item.image_url, false),
+      Promise.all(existingGallery.map(url => optimizeExistingPhoto(url, false))),
+      Promise.all(Object.entries(existingColours).map(async ([name, url]) => [
+        name,
+        await optimizeExistingPhoto(url, false)
+      ]))
+    ]);
+
+    const nextColours = Object.fromEntries(colourEntries);
+    const changes = {};
+    let changedPhotoCount = 0;
+
+    if (nextMain && nextMain !== item.image_url) {
+      changes.image_url = nextMain;
+      changedPhotoCount += 1;
+    }
+    if (nextGallery.some((url, index) => url !== existingGallery[index])) {
+      changes.gallery_images = nextGallery;
+      changedPhotoCount += nextGallery.filter((url, index) => url !== existingGallery[index]).length;
+    }
+    if (Object.keys(nextColours).some(name => nextColours[name] !== existingColours[name])) {
+      changes.colour_images = nextColours;
+      changedPhotoCount += Object.keys(nextColours).filter(name => nextColours[name] !== existingColours[name]).length;
+    }
+
+    if (!Object.keys(changes).length) continue;
+
+    const { error } = await supabase.from('products').update(changes).eq('id', Number(item.id));
+    if (error) {
+      console.warn('Could not save optimized photos for product #' + item.id + ':', error.message);
+      continue;
+    }
+
+    Object.assign(item, changes);
+    totalOptimized += changedPhotoCount;
+
+    const rowImage = $('productList')?.querySelector('[data-product-row="' + item.id + '"] img');
+    if (rowImage && changes.image_url) rowImage.src = changes.image_url;
+  }
+
+  if (totalOptimized) {
+    const target = $('productMessage');
+    if (target && currentUser?.id === ADMIN_USER_ID) {
+      message(target, totalOptimized + ' existing product photo' + (totalOptimized === 1 ? ' has' : 's have') + ' been compressed for faster mobile loading.');
+    }
+  }
+}
+
+$('productForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+  const button = $('saveProduct');
+  button.disabled = true;
+  message($('productMessage'), 'Saving product…');
+  try {
+    const id = $('productId').value;
+    const existing = id ? productCache.find(p => String(p.id) === id) : null;
+    const selectedMainPhoto = $('photo').files[0];
+    let uploadedUrl = await uploadPhoto(selectedMainPhoto);
+    if (!selectedMainPhoto && existing?.image_url) {
+      const optimizedMainUrl = await optimizeExistingPhoto(existing.image_url);
+      if (optimizedMainUrl !== existing.image_url) uploadedUrl = optimizedMainUrl;
+    }
+    const selectedGalleryFiles = Array.from($('galleryPhotos').files || []);
+    const existingGallery = Array.isArray(existing?.gallery_images) ? existing.gallery_images : [];
+    const optimizedExistingGallery = await Promise.all(existingGallery.map(optimizeExistingPhoto));
+    if (existingGallery.length + selectedGalleryFiles.length > 3) {
+      const remaining = Math.max(0, 3 - existingGallery.length);
+      throw new Error('This product can have up to 3 additional gallery photos (4 total including the main photo). You can add ' + remaining + ' more.');
+    }
+    const uploadedGallery = await Promise.all(selectedGalleryFiles.map(uploadPhoto));
+    const colourVariants = await collectColourVariants();
+    const relatedIds = $('pairsWithIds').value.trim()
+      ? [...new Set($('pairsWithIds').value.split(',').map(value => Number(value.trim())).filter(value => Number.isSafeInteger(value) && value > 0))]
+      : (existing?.related_product_ids || []);
+    const product = {
+      name: $('name').value.trim(),
+      description: $('description').value.trim() || null,
+      material: $('material').value.trim() || null,
+      fit: $('fit').value.trim() || null,
+      measurements: $('measurements').value.trim() || null,
+      model_size: $('modelSize').value.trim() || null,
+      care_instructions: $('careInstructions').value.trim() || null,
+      is_best_seller: $('bestSeller').checked,
+      price: Number($('price').value),
+      category: $('category').value,
+      sizes: $('sizes').value.trim() || null,
+      colours: colourVariants.colours,
+      colour_images: colourVariants.colour_images,
+      out_of_stock_colours: colourVariants.out_of_stock_colours,
+      stock: Number($('stock').value),
+      image_url: uploadedUrl || existing?.image_url || null,
+      gallery_images: [...optimizedExistingGallery, ...uploadedGallery.filter(Boolean)],
+      related_product_ids: relatedIds,
+      is_active: $('active').value === 'true'
+    };
+    if (id && relatedIds.includes(Number(id))) throw new Error('A product cannot be paired with itself.');
+    if (!product.name || !product.category || !Number.isFinite(product.price) || product.price < 0 || !Number.isInteger(product.stock) || product.stock < 0) {
+      throw new Error('Please check the product name, category, price and stock quantity.');
+    }
+    const result = id
+      ? await supabase.from('products').update(product).eq('id', Number(id)).select().single()
+      : await supabase.from('products').insert(product).select().single();
+    if (result.error) throw result.error;
+    resetForm();
+    const optimizedCount = optimizedExistingPhotoCount;
+    optimizedExistingPhotoCount = 0;
+    message($('productMessage'), optimizedCount
+      ? 'Product saved. ' + optimizedCount + ' existing photo' + (optimizedCount === 1 ? ' was' : 's were') + ' compressed for faster loading.'
+      : 'Product saved successfully.');
+    if (existing && Number(existing.stock) < 1 && Number(product.stock) > 0) {
+      const notification = await supabase.functions.invoke('restock-alert', { body:{productId:Number(existing.id)} });
+      if (notification.error || notification.data?.error) {
+        message($('productMessage'), 'Product saved. Restock emails could not be sent automatically; please check the restock function.', true);
+      } else {
+        const sent = Number(notification.data?.sent || 0);
+        if (sent) message($('productMessage'), 'Product saved. Restock email sent to ' + sent + ' customer' + (sent === 1 ? '' : 's') + '.');
+      }
+    }
+    await loadProducts();
+    await loadRestockRequests();
+  } catch (error) {
+    message($('productMessage'), error.message || 'Unable to save this product.', true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function resetForm() {
+  $('productForm').reset();
+  $('productId').value = '';
+  $('stock').value = '0';
+  $('active').value = 'true';
+  $('bestSeller').checked = false;
+  $('galleryPhotos').value = '';
+  $('pairsWithIds').value = '';
+  renderColourVariantEditor('', {});
+  $('formTitle').textContent = 'Add a product';
+  $('saveProduct').textContent = 'Save product';
+  $('cancelEdit').classList.add('hidden');
+}
+function beginEdit(id) {
+  const p = productCache.find(item => String(item.id) === String(id));
+  if (!p) return;
+  $('productId').value = p.id;
+  $('name').value = p.name || '';
+  $('price').value = p.price ?? '';
+  $('category').value = p.category || '';
+  $('stock').value = p.stock ?? 0;
+  $('sizes').value = p.sizes || '';
+  $('colours').value = p.colours || '';
+  renderColourVariantEditor(p.colours || '', p.colour_images || {}, p.out_of_stock_colours || []);
+  $('description').value = p.description || '';
+  $('material').value = p.material || '';
+  $('fit').value = p.fit || '';
+  $('measurements').value = p.measurements || '';
+  $('modelSize').value = p.model_size || '';
+  $('careInstructions').value = p.care_instructions || '';
+  $('bestSeller').checked = Boolean(p.is_best_seller);
+  $('active').value = String(p.is_active !== false);
+  $('photo').value = '';
+  $('galleryPhotos').value = '';
+  $('pairsWithIds').value = (p.related_product_ids || []).join(', ');
+  $('formTitle').textContent = 'Edit product';
+  $('saveProduct').textContent = 'Update product';
+  $('cancelEdit').classList.remove('hidden');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+async function deleteProduct(id) {
+  const p = productCache.find(item => String(item.id) === String(id));
+  if (!p || !confirm('Delete "' + p.name + '" from your catalogue?')) return;
+  const { error } = await supabase.from('products').delete().eq('id', Number(id));
+  if (error) return message($('productMessage'), error.message, true);
+  message($('productMessage'), 'Product deleted.');
+  await loadProducts();
+}
+$('productList').addEventListener('click', (event) => {
+  const edit = event.target.closest('[data-edit]');
+  const del = event.target.closest('[data-delete]');
+  if (edit) beginEdit(edit.dataset.edit);
+  if (del) deleteProduct(del.dataset.delete);
+});
+$('cancelEdit').addEventListener('click', resetForm);
+$('refreshProducts').addEventListener('click', loadProducts);
+
+$('welcomeSignupList')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-welcome-delete]');
+  if (!button) return;
+  const id = button.dataset.welcomeDelete;
+  const row = button.closest('.product-row');
+  const contact = row?.querySelector('h3')?.textContent?.trim() || 'this signup';
+  if (!confirm('Remove the welcome offer signup for ' + contact + '? Its unused coupon code will stop working. Any linked order history will be kept.')) return;
+
+  button.disabled = true;
+  button.textContent = 'Removing…';
+  const { error } = await supabase.from('welcome_signups').delete().eq('id', id);
+  if (error) {
+    button.disabled = false;
+    button.textContent = 'Remove';
+    return message($('productMessage'), 'Could not remove signup: ' + error.message, true);
+  }
+  message($('productMessage'), 'Welcome offer signup removed. Linked order history was preserved.');
+  await loadWelcomeSignups();
+});
+
+$('refreshWelcomeSignups')?.addEventListener('click', loadWelcomeSignups);
+$('refreshRestockRequests')?.addEventListener('click', loadRestockRequests);
+
+$('reviewModerationList')?.addEventListener('click', async event => {
+  const approve = event.target.closest('[data-review-approve]');
+  const hide = event.target.closest('[data-review-hide]');
+  const remove = event.target.closest('[data-review-delete]');
+  const target = approve || hide || remove;
+  if (!target) return;
+  const id = target.dataset.reviewApprove || target.dataset.reviewHide || target.dataset.reviewDelete;
+  if (remove) {
+    if (!confirm('Delete this customer review permanently?')) return;
+    const { error } = await supabase.from('product_reviews').delete().eq('id', id);
+    if (error) return message($('productMessage'), error.message, true);
+  } else {
+    const { error } = await supabase.from('product_reviews').update({ is_approved: Boolean(approve) }).eq('id', id);
+    if (error) return message($('productMessage'), error.message, true);
+  }
+  await loadReviews();
+});
+$('refreshReviews')?.addEventListener('click', loadReviews);
+$('orderList')?.addEventListener('click', async event => {
+  if (!currentUser || currentUser.id !== ADMIN_USER_ID) return;
+
+  const archiveButton = event.target.closest('[data-archive-order],[data-restore-order]');
+  if (archiveButton) {
+    const isRestore = archiveButton.hasAttribute('data-restore-order');
+    const orderId = isRestore ? archiveButton.dataset.restoreOrder : archiveButton.dataset.archiveOrder;
+    const prompt = isRestore
+      ? 'Restore this paid order to the active admin order list?'
+      : 'Remove this paid order from the active admin list? Its payment record and the customer’s order history will be preserved.';
+    if (!confirm(prompt)) return;
+
+    archiveButton.disabled = true;
+    archiveButton.textContent = isRestore ? 'Restoring…' : 'Removing…';
+    try {
+      let changeQuery = supabase.from('orders')
+        .update({ archived_at: isRestore ? null : new Date().toISOString() })
+        .eq('id', orderId);
+
+      changeQuery = isRestore
+        ? changeQuery.not('archived_at', 'is', null)
+        : changeQuery.eq('status', 'paid').not('paid_at', 'is', null).is('archived_at', null);
+
+      const { data, error } = await changeQuery.select('id');
+      if (error) throw error;
+      if (!data?.length) throw new Error('This order was not changed. Refresh and check its payment status.');
+      await loadOrders();
+    } catch (error) {
+      archiveButton.disabled = false;
+      archiveButton.textContent = isRestore ? 'Restore to orders' : 'Remove from admin list';
+      window.alert(error.message || 'Could not update this order.');
+    }
+    return;
+  }
+
+  const button = event.target.closest('[data-save-order-fulfilment]');
+  if (!button) return;
+  const orderId = button.dataset.saveOrderFulfilment;
+  const status = $('orderList').querySelector('[data-order-status="' + orderId + '"]')?.value || 'unfulfilled';
+  const carrier = $('orderList').querySelector('[data-order-carrier="' + orderId + '"]')?.value.trim() || '';
+  const trackingNumber = $('orderList').querySelector('[data-order-tracking-number="' + orderId + '"]')?.value.trim() || '';
+  const trackingUrl = $('orderList').querySelector('[data-order-tracking-url="' + orderId + '"]')?.value.trim() || '';
+  const feedback = $('orderList').querySelector('[data-order-feedback="' + orderId + '"]');
+  if (trackingUrl) {
+    try {
+      const parsed = new URL(trackingUrl);
+      if (parsed.protocol !== 'https:') throw new Error('Use a secure https tracking link.');
+    } catch (error) {
+      if (feedback) feedback.textContent = error.message || 'Enter a valid tracking URL.';
+      return;
+    }
+  }
+  button.disabled = true;
+  if (feedback) feedback.textContent = 'Saving…';
+  const now = new Date().toISOString();
+  const update = {
+    fulfillment_status: status,
+    tracking_carrier: carrier || null,
+    tracking_number: trackingNumber || null,
+    tracking_url: trackingUrl || null,
+    fulfillment_updated_at: now,
+    pickup_ready_at: status === 'ready_for_pickup' ? now : null,
+    delivered_at: status === 'completed' ? now : null
+  };
+  try {
+    const { error } = await supabase.from('orders').update(update).eq('id', orderId);
+    if (error) throw error;
+    if (feedback) feedback.textContent = 'Saved. The customer can now see this update in My Account.';
+  } catch (error) {
+    if (feedback) feedback.textContent = error.message || 'Could not save this update.';
+  } finally {
+    button.disabled = false;
+  }
+});
+$('showArchivedOrders')?.addEventListener('change', event => {
+  showArchivedOrders = event.target.checked;
+  loadOrders();
+});
+$('refreshOrders')?.addEventListener('click', loadOrders);
+$('orderSearch')?.addEventListener('input', renderOrderList);
+$('orderStatusFilter')?.addEventListener('change', renderOrderList);
+$('exportOrders')?.addEventListener('click', exportVisibleOrders);
+$('productSearch')?.addEventListener('input', renderProductList);
+$('refreshCustomers')?.addEventListener('click', loadOrders);
+$('refreshOverview')?.addEventListener('click', async () => {
+  await Promise.all([loadProducts(), loadOrders()]);
+});
+ + Number(p.price || 0).toFixed(2) + ' · Stock: ' + stock + '</p><p class="status">Product ID: #' + p.id + ' · ' + (p.gallery_images?.length || 0) + ' extra photos · ' + (p.is_active ? 'Visible' : 'Hidden') + (p.is_best_seller ? ' · Best seller' : '') + ' · ' + stockLabel + (p.variant_stock && Object.keys(p.variant_stock).length ? ' · Size/colour stock' : '') + '</p></div>' +
+      '<div class="actions"><button class="button secondary" type="button" data-edit="' + p.id + '">Edit</button><button class="button danger" type="button" data-delete="' + p.id + '">Delete</button></div>' +
+      '</article>';
+  }).join('');
+}
+
+async function loadProducts() {
+  $('productList').innerHTML = '<p class="message">Loading products…</p>';
+  const { data, error } = await supabase.from('products')
+    .select('id,name,description,price,category,sizes,colours,colour_images,out_of_stock_colours,variant_stock,stock,image_url,gallery_images,related_product_ids,is_active,created_at,material,fit,measurements,model_size,care_instructions,is_best_seller')
     .order('created_at', { ascending: false });
   if (error) {
     $('productList').textContent = error.message;
