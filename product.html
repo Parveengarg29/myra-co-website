@@ -420,6 +420,71 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   }
   #colourOptions [aria-pressed="true"] { -webkit-tap-highlight-color: transparent; }
 }
+
+/* Mobile colour selector directly beneath the main product photo */
+@media(max-width:760px){
+  #productGallery > .gallery-colour-selector{
+    display:block;
+    margin:0;
+    padding:13px 17px 12px;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  #productGallery > .gallery-colour-selector .option-heading{
+    margin:0 0 10px;
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:1.5px;
+  }
+  #productGallery > .gallery-colour-selector .option-heading strong{
+    color:var(--brown);
+    font-weight:600;
+    letter-spacing:.4px;
+  }
+  #productGallery > .gallery-colour-selector .colours{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+  }
+  #productGallery > .gallery-colour-selector .colour-photo-option,
+  #productGallery > .gallery-colour-selector .colour-chip{
+    display:inline-flex;
+    flex:0 0 auto;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    width:auto;
+    min-width:78px;
+    min-height:40px;
+    padding:0 12px;
+    border:1px solid #d8d1c9;
+    border-radius:3px;
+    background:#fff;
+    color:var(--brown);
+    font-size:11px;
+  }
+  #productGallery > .gallery-colour-selector .colour-photo-option img{
+    display:none;
+  }
+  #productGallery > .gallery-colour-selector .colour-photo-label{
+    max-width:none;
+    font-size:11px;
+    line-height:1.2;
+    white-space:nowrap;
+    overflow-wrap:normal;
+  }
+  #productGallery > .gallery-colour-selector .colour-photo-option.selected,
+  #productGallery > .gallery-colour-selector .colour-chip.selected{
+    border-color:var(--brown);
+    outline:1px solid var(--brown);
+    outline-offset:0;
+    background:var(--cream);
+  }
+  #productGallery > .gallery-thumbnails{
+    padding:11px 17px 5px;
+  }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -603,5 +668,5 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261225-mobile-layout-1"></script>
+<script type="module" src="./product.js?v=20261225-mobile-colour-placement-1"></script>
 </body></html>
