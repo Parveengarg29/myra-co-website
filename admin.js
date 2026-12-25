@@ -168,14 +168,14 @@ async function loadRestockRequests() {
   list.innerHTML = '<p class="message">Loading restock requests…</p>';
   try {
     const {data,error} = await supabase.from('restock_requests')
-      .select('id,product_id,email,size,status,created_at,notified_at')
+      .select('id,product_id,email,size,colour,status,created_at,notified_at')
       .order('created_at',{ascending:false}).limit(150);
     if (error) throw error;
     if (!data || !data.length) { list.innerHTML = '<p class="message">No restock requests yet.</p>'; return; }
     list.innerHTML = data.map(item => {
       const product = productCache.find(p => Number(p.id) === Number(item.product_id));
       const state = item.status === 'notified' ? 'Email sent' : item.status === 'cancelled' ? 'Cancelled' : 'Waiting';
-      return '<article class="product-row"><div class="thumb" style="display:grid;place-items:center">↗</div><div><h3>' + escapeHtml(product?.name || ('Product #' + item.product_id)) + '</h3><p>' + escapeHtml(item.email) + (item.size ? ' · Size ' + escapeHtml(item.size) : '') + '</p><p class="status">' + state + ' · ' + escapeHtml(new Date(item.created_at).toLocaleString()) + '</p></div></article>';
+      return '<article class="product-row"><div class="thumb" style="display:grid;place-items:center">↗</div><div><h3>' + escapeHtml(product?.name || ('Product #' + item.product_id)) + '</h3><p>' + escapeHtml(item.email) + (item.size ? ' · Size ' + escapeHtml(item.size) : '') + (item.colour ? ' · Colour ' + escapeHtml(item.colour) : '') + '</p><p class="status">' + state + ' · ' + escapeHtml(new Date(item.created_at).toLocaleString()) + '</p></div></article>';
     }).join('');
   } catch (error) {
     list.innerHTML = '<p class="message error">Could not load restock requests: ' + escapeHtml(error?.message || 'Please refresh.') + '</p>';
@@ -951,7 +951,18 @@ $('productForm').addEventListener('submit', async (event) => {
     message($('productMessage'), optimizedCount
       ? 'Product saved. ' + optimizedCount + ' existing photo' + (optimizedCount === 1 ? ' was' : 's were') + ' compressed for faster loading.'
       : 'Product saved successfully.');
-    if (existing && Number(existing.stock) < 1 && Number(product.stock) > 0) {
+    const previousVariantStock = existing?.variant_stock && typeof existing.variant_stock === 'object' ? existing.variant_stock : {};
+    const nextVariantStock = variantInventory.enabled ? variantInventory.stock : {};
+    const newlyAvailableVariant = Object.entries(nextVariantStock).some(([key,value]) =>
+      Number(value) > 0 && Number(previousVariantStock[key] || 0) < 1
+    );
+    const previousUnavailableColours = Array.isArray(existing?.out_of_stock_colours) ? existing.out_of_stock_colours : [];
+    const nextUnavailableColours = Array.isArray(product.out_of_stock_colours) ? product.out_of_stock_colours : [];
+    const newlyAvailableColour = previousUnavailableColours.some(oldColour =>
+      !nextUnavailableColours.some(newColour => String(newColour).trim().toLowerCase() === String(oldColour).trim().toLowerCase())
+    );
+    const aggregateRestocked = existing && Number(existing.stock) < 1 && Number(product.stock) > 0;
+    if (existing && (aggregateRestocked || newlyAvailableVariant || newlyAvailableColour)) {
       const notification = await supabase.functions.invoke('restock-alert', { body:{productId:Number(existing.id)} });
       if (notification.error || notification.data?.error) {
         message($('productMessage'), 'Product saved. Restock emails could not be sent automatically; please check the restock function.', true);
