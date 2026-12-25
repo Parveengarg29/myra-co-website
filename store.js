@@ -336,7 +336,7 @@ function renderCart() {
   const shippingLabel = $('cartShippingLabel');
   if (shippingLabel) shippingLabel.textContent = method === 'pickup' ? 'Pickup' : (shipping === 0 && cart.length ? 'Free shipping' : 'Shipping');
   const shippingProgress = $('shippingProgress');
-  if (shippingProgress) shippingProgress.textContent = method === 'pickup' || !cart.length ? '' : (subtotal >= FREE_SHIPPING_MIN_CAD ? 'You unlocked free Canada-wide shipping!' : 'Add ' + money(FREE_SHIPPING_MIN_CAD - subtotal) + ' to unlock free Canada-wide shipping.');
+  if (shippingProgress) shippingProgress.textContent = method === 'pickup' || !cart.length ? '' : (subtotal >= FREE_SHIPPING_MIN_CAD ? 'You’ve unlocked complimentary shipping!' : 'Add ' + money(FREE_SHIPPING_MIN_CAD - subtotal) + ' to enjoy complimentary shipping.');
 
   const shippingValue = $('cartShipping');
   if (shippingValue) shippingValue.textContent = method === 'pickup' ? '$0.00 CAD' : money(shipping);
