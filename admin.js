@@ -1341,10 +1341,11 @@ $('orderList')?.addEventListener('click', async event => {
       '</small></td><td>' + Math.max(1, Number(item.quantity) || 1) + '</td></tr>'
     ).join('') : '';
     const address = formatOrderAddress(order.shipping_address);
-    const deliveryLines = [order.customer_name, order.customer_phone, address].filter(Boolean).map(escapeHtml).join('<br>');
-    const delivery = order.fulfillment_method === 'shipping'
-      ? '<p><strong>Ship to:</strong><br>' + (deliveryLines || 'Delivery address not saved') + '</p>'
-      : '<p><strong>Pickup:</strong> Brampton · Kennedy Road &amp; Bovaird Drive</p>';
+    const contactLines = [order.customer_name, order.customer_phone, order.customer_email].filter(Boolean).map(escapeHtml).join('<br>');
+    const delivery = (contactLines ? '<p><strong>Customer contact:</strong><br>' + contactLines + '</p>' : '') +
+      (order.fulfillment_method === 'shipping'
+        ? '<p><strong>Ship to:</strong><br>' + escapeHtml(address || 'Address not saved') + '</p>'
+        : '<p><strong>Pickup:</strong> Brampton · Kennedy Road &amp; Bovaird Drive</p>');
     printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><title>MYRA &amp; CO. Packing Slip</title><style>body{font:14px Arial,sans-serif;color:#30251f;padding:32px}h1{font:30px Georgia,serif;margin:0 0 8px}small{color:#76685e}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{text-align:left;padding:12px;border-bottom:1px solid #ddd}td:last-child,th:last-child{text-align:right}.total{text-align:right;font-size:18px;margin-top:24px}.muted{color:#76685e;font-size:12px}</style></head><body><h1>MYRA &amp; CO.</h1><p class="muted">PACKING SLIP</p><p><strong>Order ' + escapeHtml(String(order.id).slice(0,8).toUpperCase()) + '</strong><br>' + escapeHtml(new Date(order.created_at).toLocaleString()) + '</p>' + delivery + '<table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody>' + rows + '</tbody></table><p class="total">Paid total: ' + escapeHtml(new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(Number(order.total_amount_cents || 0)/100)) + '</p><p class="muted">Thank you for shopping with MYRA &amp; CO.</p></body></html>');
     printWindow.document.close();
     printWindow.focus();
