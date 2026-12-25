@@ -69,6 +69,8 @@ h1{font:normal 42px Georgia,serif;margin:12px 0}.section-head p{font-size:13px;c
 </div>
 <form id="shippingAddressForm" novalidate>
 <div class="shipping-address-grid">
+<div class="address-field full"><label for="shippingCustomerName">FULL NAME</label><input id="shippingCustomerName" name="customerName" type="text" maxlength="100" autocomplete="name" placeholder="Name for delivery" required></div>
+<div class="address-field"><label for="shippingCustomerPhone">PHONE NUMBER (OPTIONAL)</label><input id="shippingCustomerPhone" name="customerPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="Phone number"></div>
 <div class="address-field full"><label for="shippingAddressLine1">STREET ADDRESS</label><input id="shippingAddressLine1" name="addressLine1" type="text" maxlength="100" autocomplete="shipping address-line1" placeholder="Street address" required></div>
 <div class="address-field full"><label for="shippingAddressLine2">APARTMENT, UNIT OR SUITE (OPTIONAL)</label><input id="shippingAddressLine2" name="addressLine2" type="text" maxlength="100" autocomplete="shipping address-line2" placeholder="Apartment, unit or suite"></div>
 <div class="address-field"><label for="shippingCity">CITY</label><input id="shippingCity" name="city" type="text" maxlength="70" autocomplete="shipping address-level2" placeholder="City" required></div>
