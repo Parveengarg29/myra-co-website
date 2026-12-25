@@ -21,22 +21,182 @@ a.button{display:inline-block;margin-top:18px;padding:14px 24px;background:var(-
 <main>
 <div class="brand">MYRA &amp; CO.</div>
 <div class="eyebrow">Thank you for shopping with us</div>
-<h1>We’re verifying your payment.</h1>
-<p>We’ve received your return from Square. Your payment is being verified, and your order will be confirmed once Square reports that the payment was successful.</p>
+<h1 id="confirmationHeading">We’re verifying your payment.</h1>
+<p id="confirmationMessage">We’ve received your return from Square. Your payment is being verified, and your bag will only be updated after Square confirms successful payment.</p>
 <div id="orderReference" class="ref" hidden></div>
-<p id="referenceHelp" class="small">Please don’t submit another payment while verification is in progress. Keep your Square receipt or payment confirmation for your records.</p>
+<p id="referenceHelp" class="small">Please don’t submit another payment while verification is in progress. Your bag will remain unchanged until Square confirms that this order has been paid.</p>
 <a class="button" href="/">Return to the store</a>
 <p class="small"><a href="/account.html">Sign in to view your orders and updates</a></p>
 <p class="small">Questions? <a href="mailto:myra.thread@gmail.com">myra.thread@gmail.com</a></p>
 </main>
-<script>
+<button id="verifyAgain" class="button" type="button" hidden>Check payment again</button>
+<script type="module">
+import { supabase } from './supabase-client.js';
+
 const params = new URLSearchParams(window.location.search);
-const orderId = params.get('orderId') || params.get('order_id');
+const urlOrderId = params.get('orderId') || params.get('order_id') || '';
+let pendingOrderId = '';
+try { pendingOrderId = sessionStorage.getItem('myraPendingSquareOrderId') || ''; } catch {}
+const orderId = String(urlOrderId || pendingOrderId).trim();
+const heading = document.getElementById('confirmationHeading');
+const message = document.getElementById('confirmationMessage');
+const help = document.getElementById('referenceHelp');
+const reference = document.getElementById('orderReference');
+const verifyButton = document.getElementById('verifyAgain');
+const CART_KEY = 'myraCoCart';
+const CLEARED_ORDERS_KEY = 'myraClearedSquareOrders';
+
 if (orderId) {
-  const ref = document.getElementById('orderReference');
-  ref.textContent = 'Square order reference: ' + orderId;
-  ref.hidden = false;
+  reference.textContent = 'Square order reference: ' + orderId;
+  reference.hidden = false;
+  if (!urlOrderId) {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('orderId', orderId);
+    window.history.replaceState(null, '', nextUrl);
+  }
 }
+
+function normalize(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function hasAlreadyCleared(orderReference) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(CLEARED_ORDERS_KEY) || '[]');
+    return Array.isArray(saved) && saved.includes(orderReference);
+  } catch {
+    return false;
+  }
+}
+
+function rememberCleared(orderReference) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(CLEARED_ORDERS_KEY) || '[]');
+    const next = Array.isArray(saved) ? saved : [];
+    if (!next.includes(orderReference)) next.push(orderReference);
+    sessionStorage.setItem(CLEARED_ORDERS_KEY, JSON.stringify(next.slice(-20)));
+  } catch (error) {
+    console.warn('Could not save the completed order reference:', error);
+  }
+}
+
+function removePaidItemsFromBag(items) {
+  if (!Array.isArray(items) || !items.length) return 0;
+  let bag;
+  try {
+    bag = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+  } catch {
+    return 0;
+  }
+  if (!Array.isArray(bag)) return 0;
+
+  const remaining = bag.map(item => ({ ...item }));
+  let removedQuantity = 0;
+  for (const purchased of items) {
+    let quantityToRemove = Number(purchased.quantity) || 0;
+    const productId = Number(purchased.product_id);
+    if (!Number.isSafeInteger(productId) || quantityToRemove < 1) continue;
+
+    for (const item of remaining) {
+      if (quantityToRemove <= 0) break;
+      const sameVariant = Number(item.id) === productId &&
+        normalize(item.size) === normalize(purchased.size) &&
+        normalize(item.colour) === normalize(purchased.colour);
+      if (!sameVariant) continue;
+
+      const currentQuantity = Math.max(0, Number(item.quantity) || 0);
+      const removeNow = Math.min(currentQuantity, quantityToRemove);
+      item.quantity = currentQuantity - removeNow;
+      quantityToRemove -= removeNow;
+      removedQuantity += removeNow;
+    }
+  }
+
+  const nextBag = remaining.filter(item => Number(item.quantity) > 0);
+  try {
+    if (nextBag.length) localStorage.setItem(CART_KEY, JSON.stringify(nextBag));
+    else localStorage.removeItem(CART_KEY);
+  } catch (error) {
+    console.error('Could not update the shopping bag after payment:', error);
+    return 0;
+  }
+  return removedQuantity;
+}
+
+function finishPaidOrder(data) {
+  const alreadyCleared = hasAlreadyCleared(orderId);
+  let removedQuantity = 0;
+  if (!alreadyCleared) {
+    removedQuantity = removePaidItemsFromBag(data.items || []);
+    if (data.promoCode) {
+      try {
+        if (localStorage.getItem('myraWelcomeCoupon') === data.promoCode) {
+          localStorage.removeItem('myraWelcomeCoupon');
+        }
+      } catch {}
+    }
+    try {
+      sessionStorage.removeItem('myraCheckoutContact');
+      sessionStorage.removeItem('myraCoShippingAddress');
+      if (sessionStorage.getItem('myraPendingSquareOrderId') === orderId) {
+        sessionStorage.removeItem('myraPendingSquareOrderId');
+      }
+    } catch {}
+    rememberCleared(orderId);
+  }
+
+  heading.textContent = 'Your payment is confirmed.';
+  message.textContent = removedQuantity > 0 || alreadyCleared
+    ? 'Thank you for your order. The purchased item' + (removedQuantity === 1 ? '' : 's') + ' have been removed from your bag.'
+    : 'Thank you for your order. Your payment is confirmed. Your shopping bag has not been changed because it no longer contained the purchased item(s).';
+  help.textContent = 'Your payment was confirmed by Square. Keep your Square receipt for your records.';
+  verifyButton.hidden = true;
+}
+
+let checkingPayment = false;
+async function verifyPayment() {
+  if (checkingPayment) return;
+  checkingPayment = true;
+  verifyButton.hidden = true;
+
+  if (!orderId) {
+    heading.textContent = 'We could not find your order reference.';
+    message.textContent = 'Your bag has not been changed. Please return to your Square receipt or contact MYRA & CO. for help.';
+    verifyButton.hidden = true;
+    checkingPayment = false;
+    return;
+  }
+
+  heading.textContent = 'We’re verifying your payment.';
+  message.textContent = 'Please wait while we confirm your payment with Square. Your bag will not be changed unless payment is confirmed.';
+  let lastError = '';
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const { data, error } = await supabase.functions.invoke('verify-square-order', {
+        body: { orderId }
+      });
+      if (!error && data?.paid === true) {
+        finishPaidOrder(data);
+        checkingPayment = false;
+        return;
+      }
+      if (error) lastError = error.message || 'Payment verification is temporarily unavailable.';
+      else if (data?.found === false) lastError = 'The order is still being registered.';
+    } catch (error) {
+      lastError = error.message || 'Payment verification is temporarily unavailable.';
+    }
+    if (attempt < 29) await new Promise(resolve => window.setTimeout(resolve, 2000));
+  }
+
+  heading.textContent = 'Your payment is still being verified.';
+  message.textContent = 'Square has not confirmed this payment yet. Your bag has been kept unchanged. Please check your Square receipt, then select “Check payment again” before trying to pay a second time.';
+  help.textContent = lastError || 'Your order may still be processing. Please check again shortly.';
+  verifyButton.hidden = false;
+  checkingPayment = false;
+}
+
+verifyButton.addEventListener('click', verifyPayment);
+verifyPayment();
 </script>
 </body>
 </html>
