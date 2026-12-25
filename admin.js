@@ -102,7 +102,9 @@ async function loadWebsiteAnalytics() {
     const dailyCounts = new Map();
 
     rows.forEach(row => {
-      const pageLabel = String(row.page_title || '').trim() || String(row.page_path || '/');
+      const pagePath = String(row.page_path || '/');
+      const pageTitle = String(row.page_title || '').trim();
+      const pageLabel = pageTitle && pagePath !== '/' ? pageTitle + ' · ' + pagePath : (pageTitle || pagePath);
       pageCounts.set(pageLabel, (pageCounts.get(pageLabel) || 0) + 1);
       const source = sourceLabels[row.traffic_source] || 'Other websites';
       sourceCounts.set(source, (sourceCounts.get(source) || 0) + 1);
