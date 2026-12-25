@@ -5,266 +5,218 @@ const loginPanel = $('loginPanel');
 const dashboard = $('dashboard');
 let currentUser = null;
 let productCache = [];
+let ordersCache = [];
 let productPhotoOptimizationStarted = false;
-
-function message(target, text, isError = false) {
-  target.textContent = text;
-  target.classList.toggle('error', isError);
-}
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function safeUrl(value) {
-  try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.href : ''; }
-  catch { return ''; }
-}
-function setSignedIn(user) {
-  currentUser = user;
-  const allowed = Boolean(user && user.id === ADMIN_USER_ID && user.email === 'myra.thread@gmail.com');
-  loginPanel.classList.toggle('hidden', allowed);
-  dashboard.classList.toggle('hidden', !allowed);
-  if (user && !allowed) {
-    supabase.auth.signOut();
-    message($('loginMessage'), 'This account is not authorised for store administration.', true);
-  }
-  if (allowed) { void loadProducts(); void loadReviews(); void loadOrders(); void loadWelcomeSignups(); void loadRestockRequests(); }
-}
-supabase.auth.getSession().then(({ data }) => setSignedIn(data.session?.user || null));
-supabase.auth.onAuthStateChange((_event, session) => setSignedIn(session?.user || null));
-
-$('loginForm').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true;
-  message($('loginMessage'), 'Signing in…');
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: $('email').value.trim(),
-    password: $('password').value
+function selectedOrdersForDisplay() {
+  const term = String($('orderSearch')?.value || '').trim().toLowerCase();
+  const status = String($('orderStatusFilter')?.value || '');
+  return ordersCache.filter(order => {
+    if (Boolean(order.archived_at) !== showArchivedOrders) return false;
+    if (status && (order.fulfillment_status || 'unfulfilled') !== status) return false;
+    if (term) {
+      const items = Array.isArray(order.items) ? order.items.map(item => item.name || '').join(' ') : '';
+      const haystack = [
+        order.id, order.customer_name, order.customer_email, order.customer_phone, items
+      ].filter(Boolean).join(' ').toLowerCase();
+      if (!haystack.includes(term)) return false;
+    }
+    return true;
   });
-  button.disabled = false;
-  if (error) return message($('loginMessage'), error.message, true);
-  if (!data.user || data.user.id !== ADMIN_USER_ID) {
-    await supabase.auth.signOut();
-    return message($('loginMessage'), 'This account is not authorised for store administration.', true);
-  }
-  $('password').value = '';
-  message($('loginMessage'), '');
-});
-$('signOut').addEventListener('click', async () => {
-  await supabase.auth.signOut();
-  message($('loginMessage'), 'You have been signed out.');
-});
+}
 
-$('testSquare')?.addEventListener('click', async () => {
-  const button = $('testSquare');
-  const output = $('squareMessage');
-  button.disabled = true;
-  message(output, 'Checking Square payment connection…');
-  try {
-    const { data, error } = await supabase.functions.invoke('square-health-check', { body: {} });
-    if (error) {
-      let detail = error.message || 'Connection check failed.';
-      if (error.context && typeof error.context.json === 'function') {
-        try {
-          const body = await error.context.json();
-          detail = body?.error || detail;
-        } catch {}
-      }
-      throw new Error(detail);
-    }
-    if (!data?.connected) {
-      throw new Error(data?.error || 'Square connection could not be verified.');
-    }
-    message(output, 'Connected successfully to Square ' + data.environment + ' · ' + data.locationName + ' · ' + data.currency + '.');
-  } catch (error) {
-    message(output, error.message || 'Unable to verify Square connection.', true);
-  } finally {
-    button.disabled = false;
-  }
-});
+function formatOrderAddress(address) {
+  if (!address || typeof address !== 'object') return '';
+  return [
+    address.addressLine1,
+    address.addressLine2,
+    [address.city, address.province].filter(Boolean).join(', '),
+    address.postalCode,
+    address.country === 'CA' ? 'Canada' : address.country
+  ].filter(Boolean).join(', ');
+}
 
-$('auditSquareCheckout')?.addEventListener('click', async () => {
-  const button = $('auditSquareCheckout');
-  const output = $('checkoutAuditMessage');
-  button.disabled = true;
-  message(output, 'Checking the latest pickup and shipping payment links in Square Sandbox…');
-  try {
-    const { data, error } = await supabase.functions.invoke('square-checkout-audit', { body: {} });
-    if (error) {
-      let detail = error.message || 'Checkout audit failed.';
-      if (error.context && typeof error.context.json === 'function') {
-        try {
-          const body = await error.context.json();
-          detail = body?.error || detail;
-        } catch {}
-      }
-      throw new Error(detail);
-    }
-    if (!data || !Array.isArray(data.checks)) throw new Error('The audit returned an unexpected response.');
-    const lines = data.checks.map(item =>
-      (item.ok ? '✓ ' : '✕ ') + (item.method === 'pickup' ? 'Brampton pickup' : 'Canada shipping') + ': ' + (item.message || 'No details returned.')
-    );
-    message(output, lines.join('  |  '), data.checks.some(item => !item.ok));
-  } catch (error) {
-    message(output, error.message || 'Unable to audit Square checkout.', true);
-  } finally {
-    button.disabled = false;
-  }
-});
-
-async function loadWelcomeSignups() {
-  const list = $('welcomeSignupList');
-  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
-  list.innerHTML = '<p class="message">Loading signups…</p>';
-  const { data, error } = await supabase.from('welcome_signups')
-    .select('id,email,phone,promo_code,marketing_consent,created_at,redeemed_at')
-    .order('created_at', { ascending: false })
-    .limit(100);
-  if (error) {
-    list.innerHTML = '<p class="message error">Could not load signups: ' + escapeHtml(error.message) + '</p>';
+function renderOrderList() {
+  const list = $('orderList');
+  if (!list) return;
+  const visible = selectedOrdersForDisplay();
+  if (!visible.length) {
+    list.innerHTML = showArchivedOrders
+      ? '<p class="message">No archived orders match these filters.</p>'
+      : '<p class="message">No paid orders match these filters. Unpaid and incomplete checkouts are hidden.</p>';
     return;
   }
-  if (!data || !data.length) {
-    list.innerHTML = '<p class="message">No welcome offer signups yet.</p>';
-    return;
-  }
-  list.innerHTML = data.map(signup => {
-    const contact = signup.email || signup.phone || 'Unknown contact';
-    const date = new Date(signup.created_at).toLocaleString();
+  list.innerHTML = visible.map(order => {
+    const items = Array.isArray(order.items) ? order.items.map(item => {
+      const quantity = Math.max(1, Number(item.quantity) || 1);
+      const details = [item.size, item.colour].filter(Boolean).join(' · ');
+      return '<li>' + quantity + ' × ' + escapeHtml(item.name || 'Item') +
+        (details ? ' <span class="status">(' + escapeHtml(details) + ')</span>' : '') + '</li>';
+    }).join('') : '<li>Item details unavailable</li>';
+    const currency = String(order.currency || 'CAD').toUpperCase();
+    let amount = ((Number(order.total_amount_cents) || 0) / 100).toFixed(2) + ' ' + currency;
+    try {
+      amount = new Intl.NumberFormat('en-CA', { style: 'currency', currency }).format((Number(order.total_amount_cents) || 0) / 100);
+    } catch {}
+    const date = order.created_at ? new Date(order.created_at).toLocaleString() : 'Date unavailable';
+    const fulfilment = order.fulfillment_method === 'shipping' ? 'Canada shipping' : 'Brampton pickup';
+    const contact = [order.customer_name, order.customer_phone, order.customer_email].filter(Boolean).join(' · ');
+    const address = formatOrderAddress(order.shipping_address);
+    const isPaid = order.status === 'paid' && Boolean(order.paid_at);
+    const payment = isPaid ? 'Payment confirmed' : 'Payment not confirmed';
+    const archiveAction = order.archived_at
+      ? '<button class="button secondary" type="button" data-restore-order="' + escapeHtml(order.id) + '">Restore to orders</button>'
+      : '<button class="button danger" type="button" data-archive-order="' + escapeHtml(order.id) + '">Archive order</button>';
     return '<article class="product-row">' +
-      '<div class="thumb" style="display:grid;place-items:center;font-size:10px">10% OFF</div>' +
-      '<div><h3>' + escapeHtml(contact) + '</h3>' +
-      '<p>Code: ' + escapeHtml(signup.promo_code) + '</p>' +
-      '<p class="status">' + (signup.marketing_consent ? 'Marketing consent given' : 'Offer only · No marketing consent') +
-      ' · ' + (signup.redeemed_at ? 'Redeemed' : 'Not redeemed') + ' · ' + escapeHtml(date) + '</p></div>' +
-      '<div class="actions"><button class="button danger" type="button" data-welcome-delete="' + escapeHtml(signup.id) + '">Remove</button></div>' +
-      '</article>';
+      '<div class="thumb" style="display:grid;place-items:center;font-size:11px">ORDER</div>' +
+      '<div><h3>Order ' + escapeHtml(String(order.id).slice(0, 8).toUpperCase()) + ' · ' + escapeHtml(amount) + '</h3>' +
+      '<p><ul>' + items + '</ul></p>' +
+      '<p class="status">' + escapeHtml(date) + ' · ' + escapeHtml(fulfilment) + '</p>' +
+      (contact ? '<p class="status">Customer: ' + escapeHtml(contact) + '</p>' : '') +
+      (order.fulfillment_method === 'shipping'
+        ? '<p class="status">Ship to: ' + escapeHtml(address || 'Address not saved for this older order') + '</p>'
+        : '<p class="status">Pickup near Kennedy Road &amp; Bovaird Drive, Brampton</p>') +
+      '<p class="status">Payment: ' + payment + ' · Fulfilment: ' + escapeHtml(order.fulfillment_status || 'unfulfilled') +
+      (order.tax_province ? ' · ' + escapeHtml(Number(order.gst_hst_rate) > 5 ? 'HST ' : 'GST ') + escapeHtml(String(order.gst_hst_rate)) + '% (' + escapeHtml(order.tax_province) + ') · Tax ' + escapeHtml(((Number(order.tax_amount_cents) || 0) / 100).toFixed(2)) + ' CAD' : '') +
+      (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p>' +
+      '<div class="order-fulfilment-editor">' +
+      '<label>Fulfilment status<select data-order-status="' + escapeHtml(order.id) + '">' +
+      ['unfulfilled','processing','shipped','ready_for_pickup','completed','cancelled'].map(value => '<option value="' + value + '"' + ((order.fulfillment_status || 'unfulfilled') === value ? ' selected' : '') + '>' + ({unfulfilled:'Not started',processing:'Preparing',shipped:'Shipped',ready_for_pickup:'Ready for pickup',completed:'Completed',cancelled:'Cancelled'}[value]) + '</option>').join('') +
+      '</select></label>' +
+      '<label>Courier / carrier<input type="text" maxlength="80" data-order-carrier="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_carrier || '') + '" placeholder="Canada Post, UPS…"></label>' +
+      '<label>Tracking number<input type="text" maxlength="120" data-order-tracking-number="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_number || '') + '" placeholder="Tracking number"></label>' +
+      '<label>Tracking link<input type="url" maxlength="500" data-order-tracking-url="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_url || '') + '" placeholder="https://…"></label>' +
+      '<button class="button secondary" type="button" data-save-order-fulfilment="' + escapeHtml(order.id) + '">Save customer update</button>' +
+      '<span class="message" data-order-feedback="' + escapeHtml(order.id) + '" role="status" aria-live="polite"></span>' +
+      '</div><div class="actions">' + archiveAction + '</div></div></article>';
   }).join('');
 }
 
-async function loadRestockRequests() {
-  const list = $('restockRequestList');
-  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
-  list.innerHTML = '<p class="message">Loading restock requests…</p>';
-  try {
-    const {data,error} = await supabase.from('restock_requests')
-      .select('id,product_id,email,size,status,created_at,notified_at')
-      .order('created_at',{ascending:false}).limit(150);
-    if (error) throw error;
-    if (!data || !data.length) { list.innerHTML = '<p class="message">No restock requests yet.</p>'; return; }
-    list.innerHTML = data.map(item => {
-      const product = productCache.find(p => Number(p.id) === Number(item.product_id));
-      const state = item.status === 'notified' ? 'Email sent' : item.status === 'cancelled' ? 'Cancelled' : 'Waiting';
-      return '<article class="product-row"><div class="thumb" style="display:grid;place-items:center">↗</div><div><h3>' + escapeHtml(product?.name || ('Product #' + item.product_id)) + '</h3><p>' + escapeHtml(item.email) + (item.size ? ' · Size ' + escapeHtml(item.size) : '') + '</p><p class="status">' + state + ' · ' + escapeHtml(new Date(item.created_at).toLocaleString()) + '</p></div></article>';
-    }).join('');
-  } catch (error) {
-    list.innerHTML = '<p class="message error">Could not load restock requests: ' + escapeHtml(error?.message || 'Please refresh.') + '</p>';
+function renderCustomerDirectory() {
+  const list = $('customerList');
+  if (!list) return;
+  const customers = new Map();
+  ordersCache.filter(order => order.customer_email && order.status === 'paid' && order.paid_at).forEach(order => {
+    const email = String(order.customer_email).trim().toLowerCase();
+    if (!email) return;
+    if (!customers.has(email)) customers.set(email, { email, orders: [], name: '', phone: '', address: '' });
+    const customer = customers.get(email);
+    customer.orders.push(order);
+    if (!customer.name && order.customer_name) customer.name = order.customer_name;
+    if (!customer.phone && order.customer_phone) customer.phone = order.customer_phone;
+    if (!customer.address && order.shipping_address) customer.address = formatOrderAddress(order.shipping_address);
+  });
+  const rows = [...customers.values()].sort((a,b) => {
+    const aDate = Math.max(...a.orders.map(order => new Date(order.paid_at || order.created_at).getTime()));
+    const bDate = Math.max(...b.orders.map(order => new Date(order.paid_at || order.created_at).getTime()));
+    return bDate - aDate;
+  });
+  if (!rows.length) {
+    list.innerHTML = '<p class="message">Customer records will appear after your first paid order with an email address.</p>';
+    return;
   }
+  list.innerHTML = rows.map(customer => {
+    const total = customer.orders.reduce((sum, order) => sum + Number(order.total_amount_cents || 0), 0);
+    const lastOrder = customer.orders.reduce((latest, order) =>
+      !latest || new Date(order.paid_at || order.created_at) > new Date(latest.paid_at || latest.created_at) ? order : latest, null);
+    return '<article class="product-row"><div class="thumb" style="display:grid;place-items:center;font-size:10px">CLIENT</div>' +
+      '<div class="customer-summary"><div><h3>' + escapeHtml(customer.name || 'Customer') + '</h3><p>' + escapeHtml(customer.email) +
+      (customer.phone ? ' · ' + escapeHtml(customer.phone) : '') + '</p>' +
+      (customer.address ? '<p>Last saved shipping address: ' + escapeHtml(customer.address) + '</p>' : '') +
+      '<p class="status">' + customer.orders.length + ' paid order' + (customer.orders.length === 1 ? '' : 's') +
+      ' · Last order ' + escapeHtml(new Date(lastOrder.paid_at || lastOrder.created_at).toLocaleDateString()) + '</p></div>' +
+      '<strong>' + escapeHtml(new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(total / 100)) + '</strong></div></article>';
+  }).join('');
 }
 
-async function loadReviews() {
-  const list = $('reviewModerationList');
-  if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
-  list.innerHTML = '<p class="message">Loading reviews…</p>';
-  try {
-    const { data, error } = await supabase.from('product_reviews')
-      .select('id,product_id,reviewer_name,rating,review_title,review_text,photo_url,created_at,is_approved,is_verified_purchase')
-      .order('created_at', { ascending: false })
-      .limit(100);
-    if (error) throw error;
-    if (!data || !data.length) {
-      list.innerHTML = '<p class="message">No customer reviews yet.</p>';
-      return;
-    }
-    list.innerHTML = data.map(review => {
-      const product = productCache.find(item => Number(item.id) === Number(review.product_id));
-      const status = review.is_approved ? 'Published' : 'Awaiting approval';
-      return '<article class="product-row">' +
-        '<div class="thumb" style="display:grid;place-items:center;font-size:18px;color:#a47b5c">' + '★'.repeat(Number(review.rating)) + '</div>' +
-        '<div><h3>' + escapeHtml(review.review_title || (product?.name || 'Product review')) + '</h3>' +
-        '<p>' + escapeHtml(review.review_text) + '</p>' +
-        (safeUrl(review.photo_url) ? '<p><a href="' + escapeHtml(safeUrl(review.photo_url)) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(safeUrl(review.photo_url)) + '" alt="Customer review photo" style="max-width:140px;max-height:140px;object-fit:cover"></a></p>' : '') +
-        '<p class="status">' + escapeHtml(review.reviewer_name) + ' · ' + escapeHtml(product?.name || ('Product #' + review.product_id)) + ' · ' + status +
-        (review.is_verified_purchase ? ' · Verified purchase' : ' · Not purchase-verified') + ' · ' + escapeHtml(new Date(review.created_at).toLocaleString()) + '</p></div>' +
-        '<div class="actions">' +
-        (review.is_approved
-          ? '<button class="button secondary" type="button" data-review-hide="' + review.id + '">Unpublish</button>'
-          : '<button class="button" type="button" data-review-approve="' + review.id + '">Approve</button>') +
-        '<button class="button danger" type="button" data-review-delete="' + review.id + '">Delete</button>' +
-        '</div></article>';
-    }).join('');
-  } catch (error) {
-    list.innerHTML = '<p class="message error">Could not load reviews: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
+function renderDashboardOverview() {
+  const orders = ordersCache.filter(order => order.status === 'paid' && order.paid_at);
+  const now = new Date();
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const cents = order => Number(order.total_amount_cents || 0);
+  const salesToday = orders.filter(order => {
+    const paid = new Date(order.paid_at).getTime();
+    return paid >= dayStart && paid < tomorrow;
+  }).reduce((sum, order) => sum + cents(order), 0);
+  const salesMonth = orders.filter(order => new Date(order.paid_at).getTime() >= monthStart)
+    .reduce((sum, order) => sum + cents(order), 0);
+  const toFulfil = orders.filter(order => !['completed','cancelled'].includes(order.fulfillment_status || 'unfulfilled')).length;
+  const lowStock = productCache.filter(product => product.is_active && Number(product.stock || 0) > 0 && Number(product.stock || 0) <= 2);
+  const outOfStock = productCache.filter(product => product.is_active && Number(product.stock || 0) <= 0);
+  const setText = (id, value) => { if ($(id)) $(id).textContent = value; };
+  const cad = value => new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(value / 100);
+  setText('metricSalesToday', cad(salesToday));
+  setText('metricSalesMonth', cad(salesMonth));
+  setText('metricPaidOrders', String(orders.length));
+  setText('metricToFulfil', String(toFulfil));
+  setText('metricProducts', String(productCache.length));
+  setText('metricLowStock', String(lowStock.length + outOfStock.length));
+  const attention = $('overviewAttention');
+  if (attention) {
+    const pending = orders.filter(order => !['completed','cancelled'].includes(order.fulfillment_status || 'unfulfilled')).slice(0,5);
+    const entries = [
+      ...pending.map(order => '<li>Order ' + escapeHtml(String(order.id).slice(0,8).toUpperCase()) + ' needs fulfilment — ' + escapeHtml(order.fulfillment_status || 'Not started') + '</li>'),
+      ...lowStock.slice(0,5).map(product => '<li>' + escapeHtml(product.name) + ' — only ' + Number(product.stock) + ' left</li>'),
+      ...outOfStock.slice(0,5).map(product => '<li>' + escapeHtml(product.name) + ' — out of stock</li>')
+    ];
+    attention.innerHTML = entries.length ? '<ul>' + entries.join('') + '</ul>' : '<p class="message">Nothing urgent right now. Your paid orders are up to date.</p>';
   }
 }
-
-let showArchivedOrders = false;
 
 async function loadOrders() {
   const list = $('orderList');
   if (!list || !currentUser || currentUser.id !== ADMIN_USER_ID) return;
   list.innerHTML = '<p class="message">Loading paid orders…</p>';
   try {
-    let query = supabase.from('orders')
-      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents,fulfillment_status,tracking_carrier,tracking_number,tracking_url,archived_at');
-
-    query = showArchivedOrders
-      ? query.not('archived_at', 'is', null)
-      : query.eq('status', 'paid').not('paid_at', 'is', null).is('archived_at', null);
-
-    const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
+    const { data, error } = await supabase.from('orders')
+      .select('id,created_at,status,items,total_amount_cents,currency,fulfillment_method,customer_email,customer_name,customer_phone,shipping_address,promo_code,discount_amount_cents,paid_at,tax_province,gst_hst_rate,tax_amount_cents,fulfillment_status,tracking_carrier,tracking_number,tracking_url,archived_at')
+      .eq('status', 'paid').not('paid_at', 'is', null)
+      .order('created_at', { ascending: false }).limit(1000);
     if (error) throw error;
-    if (!data || !data.length) {
-      list.innerHTML = showArchivedOrders
-        ? '<p class="message">No archived orders.</p>'
-        : '<p class="message">No active paid orders yet. Unpaid and incomplete checkouts are hidden. Select “Show archived orders” to review archived records.</p>';
-      return;
-    }
-    list.innerHTML = data.map(order => {
-      const items = Array.isArray(order.items) ? order.items.map(item => {
-        const quantity = Math.max(1, Number(item.quantity) || 1);
-        const details = [item.size, item.colour].filter(Boolean).join(' · ');
-        return '<li>' + quantity + ' × ' + escapeHtml(item.name || 'Item') +
-          (details ? ' <span class="status">(' + escapeHtml(details) + ')</span>' : '') + '</li>';
-      }).join('') : '<li>Item details unavailable</li>';
-      const currency = String(order.currency || 'CAD').toUpperCase();
-      let amount = ((Number(order.total_amount_cents) || 0) / 100).toFixed(2) + ' ' + currency;
-      try {
-        amount = new Intl.NumberFormat('en-CA', { style: 'currency', currency }).format((Number(order.total_amount_cents) || 0) / 100);
-      } catch {}
-      const date = order.created_at ? new Date(order.created_at).toLocaleString() : 'Date unavailable';
-      const fulfilment = order.fulfillment_method === 'shipping' ? 'Canada shipping' : 'Brampton pickup';
-      const isPaid = order.status === 'paid' && Boolean(order.paid_at);
-      const payment = isPaid ? 'Payment confirmed' : 'Payment not confirmed';
-      const archiveAction = order.archived_at
-        ? '<button class="button secondary" type="button" data-restore-order="' + escapeHtml(order.id) + '">Restore to orders</button>'
-        : '<button class="button danger" type="button" data-archive-order="' + escapeHtml(order.id) + '">Remove from admin list</button>';
-      return '<article class="product-row">' +
-        '<div class="thumb" style="display:grid;place-items:center;font-size:11px">ORDER</div>' +
-        '<div><h3>Order ' + escapeHtml(String(order.id).slice(0, 8).toUpperCase()) + ' · ' + escapeHtml(amount) + '</h3>' +
-        '<p>' + items + '</p>' +
-        '<p class="status">' + escapeHtml(date) + ' · ' + escapeHtml(fulfilment) +
-        (order.customer_email ? ' · ' + escapeHtml(order.customer_email) : '') + '</p>' +
-        '<p class="status">Order status: ' + escapeHtml(order.status || 'Pending') + ' · ' + payment +
-        (order.tax_province ? ' · ' + escapeHtml(Number(order.gst_hst_rate) > 5 ? 'HST ' : 'GST ') + escapeHtml(String(order.gst_hst_rate)) + '% (' + escapeHtml(order.tax_province) + ') · Tax ' + escapeHtml(((Number(order.tax_amount_cents) || 0) / 100).toFixed(2)) + ' CAD' : '') +
-        (order.promo_code ? ' · Offer: ' + escapeHtml(order.promo_code) : '') + '</p>' +
-        '<div class="order-fulfilment-editor">' +
-        '<label>Fulfilment status<select data-order-status="' + escapeHtml(order.id) + '">' +
-        ['unfulfilled','processing','shipped','ready_for_pickup','completed','cancelled'].map(value => '<option value="' + value + '"' + ((order.fulfillment_status || 'unfulfilled') === value ? ' selected' : '') + '>' + ({unfulfilled:'Not started',processing:'Preparing',shipped:'Shipped',ready_for_pickup:'Ready for pickup',completed:'Completed',cancelled:'Cancelled'}[value]) + '</option>').join('') +
-        '</select></label>' +
-        '<label>Courier / carrier<input type="text" maxlength="80" data-order-carrier="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_carrier || '') + '" placeholder="Canada Post, UPS…"></label>' +
-        '<label>Tracking number<input type="text" maxlength="120" data-order-tracking-number="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_number || '') + '" placeholder="Tracking number"></label>' +
-        '<label>Tracking link<input type="url" maxlength="500" data-order-tracking-url="' + escapeHtml(order.id) + '" value="' + escapeHtml(order.tracking_url || '') + '" placeholder="https://…"></label>' +
-        '<button class="button secondary" type="button" data-save-order-fulfilment="' + escapeHtml(order.id) + '">Save customer update</button>' +
-        '<span class="message" data-order-feedback="' + escapeHtml(order.id) + '" role="status" aria-live="polite"></span>' +
-        '</div>' +
-        '<div class="actions">' + archiveAction + '</div>' +
-        '</div></article>';
-    }).join('');
+    ordersCache = data || [];
+    renderOrderList();
+    renderCustomerDirectory();
+    renderDashboardOverview();
   } catch (error) {
     list.innerHTML = '<p class="message error">Could not load paid orders: ' + escapeHtml(error?.message || 'Please refresh and try again.') + '</p>';
   }
 }
+
+function exportVisibleOrders() {
+  const visible = selectedOrdersForDisplay();
+  if (!visible.length) {
+    window.alert('There are no visible orders to export.');
+    return;
+  }
+  const cell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const rows = [[
+    'Order ID','Created','Paid at','Customer name','Email','Phone','Fulfilment method','Fulfilment status',
+    'Shipping address','Items','Total CAD','Tax province','Tax rate','Tax CAD','Tracking carrier','Tracking number','Tracking URL'
+  ]];
+  visible.forEach(order => {
+    const items = Array.isArray(order.items) ? order.items.map(item =>
+      [item.quantity || 1, item.name || 'Item', item.size || '', item.colour || ''].filter(Boolean).join(' ')
+    ).join('; ') : '';
+    rows.push([
+      order.id, order.created_at, order.paid_at, order.customer_name, order.customer_email, order.customer_phone,
+      order.fulfillment_method, order.fulfillment_status, formatOrderAddress(order.shipping_address), items,
+      (Number(order.total_amount_cents || 0) / 100).toFixed(2), order.tax_province, order.gst_hst_rate,
+      (Number(order.tax_amount_cents || 0) / 100).toFixed(2), order.tracking_carrier, order.tracking_number, order.tracking_url
+    ]);
+  });
+  const csv = rows.map(row => row.map(cell).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'myra-co-orders-' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function addColourVariantRow(name = '', imageUrl = '', isOutOfStock = false) {
   const container = $('colourVariantList');
   if (!container) return;
@@ -413,6 +365,35 @@ $('addColourVariant')?.addEventListener('click', () => {
   input?.focus();
 });
 
+function renderProductList() {
+  const target = $('productList');
+  if (!target) return;
+  const term = String($('productSearch')?.value || '').trim().toLowerCase();
+  const visible = productCache.filter(product => {
+    const haystack = [product.name, product.category, product.description, product.material]
+      .filter(Boolean).join(' ').toLowerCase();
+    return !term || haystack.includes(term);
+  });
+  if (!productCache.length) {
+    target.innerHTML = '<p class="message">No products yet. Add your first product above.</p>';
+    return;
+  }
+  if (!visible.length) {
+    target.innerHTML = '<p class="message">No products match that search.</p>';
+    return;
+  }
+  target.innerHTML = visible.map(p => {
+    const image = safeUrl(p.image_url);
+    const stock = Number(p.stock || 0);
+    const stockLabel = stock <= 0 ? 'Out of stock' : stock <= 2 ? 'Low stock' : 'In stock';
+    return '<article class="product-row">' +
+      (image ? '<img class="thumb" src="' + escapeHtml(image) + '" alt="">' : '<div class="thumb"></div>') +
+      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · $' + Number(p.price || 0).toFixed(2) + ' · Stock: ' + stock + '</p><p class="status">Product ID: #' + p.id + ' · ' + (p.gallery_images?.length || 0) + ' extra photos · ' + (p.is_active ? 'Visible' : 'Hidden') + (p.is_best_seller ? ' · Best seller' : '') + ' · ' + stockLabel + '</p></div>' +
+      '<div class="actions"><button class="button secondary" type="button" data-edit="' + p.id + '">Edit</button><button class="button danger" type="button" data-delete="' + p.id + '">Delete</button></div>' +
+      '</article>';
+  }).join('');
+}
+
 async function loadProducts() {
   $('productList').innerHTML = '<p class="message">Loading products…</p>';
   const { data, error } = await supabase.from('products')
@@ -431,18 +412,8 @@ async function loadProducts() {
     });
   }
   void loadRestockRequests();
-  if (!productCache.length) {
-    $('productList').innerHTML = '<p class="message">No products yet. Add your first product above.</p>';
-    return;
-  }
-  $('productList').innerHTML = productCache.map(p => {
-    const image = safeUrl(p.image_url);
-    return '<article class="product-row">' +
-      (image ? '<img class="thumb" src="' + escapeHtml(image) + '" alt="">' : '<div class="thumb"></div>') +
-      '<div><h3>' + escapeHtml(p.name) + '</h3><p>' + escapeHtml(p.category || 'Uncategorised') + ' · $' + Number(p.price || 0).toFixed(2) + ' · Stock: ' + Number(p.stock || 0) + '</p><p class="status">Product ID: #' + p.id + ' · ' + (p.gallery_images?.length || 0) + ' extra photos · ' + (p.is_active ? 'Visible' : 'Hidden') + (p.is_best_seller ? ' · Best seller' : '') + '</p></div>' +
-      '<div class="actions"><button class="button secondary" type="button" data-edit="' + p.id + '">Edit</button><button class="button danger" type="button" data-delete="' + p.id + '">Delete</button></div>' +
-      '</article>';
-  }).join('');
+  renderProductList();
+  renderDashboardOverview();
 }
 
 const OPTIMIZED_IMAGE_MAX_EDGE = 1440;
@@ -873,3 +844,11 @@ $('showArchivedOrders')?.addEventListener('change', event => {
   loadOrders();
 });
 $('refreshOrders')?.addEventListener('click', loadOrders);
+$('orderSearch')?.addEventListener('input', renderOrderList);
+$('orderStatusFilter')?.addEventListener('change', renderOrderList);
+$('exportOrders')?.addEventListener('click', exportVisibleOrders);
+$('productSearch')?.addEventListener('input', renderProductList);
+$('refreshCustomers')?.addEventListener('click', loadOrders);
+$('refreshOverview')?.addEventListener('click', async () => {
+  await Promise.all([loadProducts(), loadOrders()]);
+});
