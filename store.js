@@ -681,6 +681,48 @@ if ($('cartItems')) {
 });
 
 
+async function startDirectCartCheckout() {
+  if (!cart.length) return;
+  const method = getFulfillmentMethod();
+  if (method === 'shipping') {
+    window.location.assign('shipping-address.html');
+    return;
+  }
+
+  const button = $('checkoutButton');
+  const message = $('checkoutMessage');
+  if (!button) return;
+  button.disabled = true;
+  button.textContent = 'Preparing secure checkout…';
+  if (message) message.textContent = 'Checking stock and creating your Square checkout page.';
+
+  try {
+    let welcomeCode = '';
+    try { welcomeCode = localStorage.getItem('myraWelcomeCoupon') || ''; } catch {}
+    const { data, error } = await supabase.functions.invoke('square-checkout', {
+      body: {
+        items: cart.map(item => ({ id:item.id, quantity:item.quantity, size:item.size, colour:item.colour })),
+        fulfillmentMethod: 'pickup',
+        shippingAddress: null,
+        welcomeCode
+      }
+    });
+    if (error || !data?.checkoutUrl) {
+      let detail = data?.error || error?.message || 'We could not start checkout.';
+      if (error?.context && typeof error.context.json === 'function') {
+        try { const body = await error.context.json(); detail = body?.error || detail; } catch {}
+      }
+      throw new Error(detail);
+    }
+    if (message) message.textContent = 'Opening Square’s secure checkout…';
+    window.location.assign(data.checkoutUrl);
+  } catch (error) {
+    if (message) message.textContent = error.message || 'Checkout is not available yet. Please try again later.';
+    button.disabled = false;
+    button.textContent = 'Continue to secure checkout';
+  }
+}
+
 if ($('checkoutButton')) {
   $('checkoutButton').addEventListener('click', () => {
     if (!cart.length) return;
@@ -692,7 +734,7 @@ const cartUrlParams = new URLSearchParams(window.location.search);
 if (cartUrlParams.get('checkout') === 'resume' && $('checkoutButton')) {
   window.setTimeout(() => {
     window.history.replaceState(null, '', 'cart.html');
-    if (!$('checkoutButton').disabled) $('checkoutButton').click();
+    void startDirectCartCheckout();
   }, 250);
 }
 
