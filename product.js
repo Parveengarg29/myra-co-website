@@ -231,12 +231,6 @@ function renderColourOptions(container, values) {
         const mainImage = $('activeProductImage');
         if (mainImage) mainImage.alt = (product?.name || 'Product') + ' — ' + selectedColour;
 
-        // On phones, bring the newly selected colour photo back into view.
-        if (window.matchMedia('(max-width: 760px)').matches) {
-          requestAnimationFrame(() => {
-            $('productGallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }
       }
     });
   });
