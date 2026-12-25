@@ -12,7 +12,7 @@ main{max-width:620px;width:100%;background:var(--paper);border:1px solid var(--l
 .brand{font:26px Georgia,serif;letter-spacing:3px}.eyebrow{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-top:40px}
 h1{font:normal 40px Georgia,serif;margin:14px 0}p{font-size:14px;line-height:1.8;color:var(--muted)}
 .ref{display:inline-block;margin:14px 0;padding:10px 14px;background:var(--cream);font:12px monospace;word-break:break-all;color:var(--brown)}
-a.button{display:inline-block;margin-top:18px;padding:14px 24px;background:var(--brown);color:white;text-decoration:none;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+a.button,button.button{display:inline-block;margin-top:18px;padding:14px 24px;background:var(--brown);color:white;text-decoration:none;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}button.button{border:0;cursor:pointer;font-family:inherit}button.button[hidden]{display:none}
 .small{font-size:11px;margin-top:26px}
 @media(max-width:520px){main{padding:38px 22px}h1{font-size:34px}}
 </style>
@@ -147,7 +147,7 @@ function finishPaidOrder(data) {
 
   heading.textContent = 'Your payment is confirmed.';
   message.textContent = removedQuantity > 0 || alreadyCleared
-    ? 'Thank you for your order. The purchased item' + (removedQuantity === 1 ? '' : 's') + ' have been removed from your bag.'
+    ? 'Thank you for your order. The purchased ' + (removedQuantity === 1 ? 'item has' : 'items have') + ' been removed from your bag.'
     : 'Thank you for your order. Your payment is confirmed. Your shopping bag has not been changed because it no longer contained the purchased item(s).';
   help.textContent = 'Your payment was confirmed by Square. Keep your Square receipt for your records.';
   verifyButton.hidden = true;
