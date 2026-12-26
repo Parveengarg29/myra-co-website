@@ -889,6 +889,21 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   #productLayout #productAttributes{order:18!important;width:100%!important}
   #productLayout .view-bag{order:19!important}
 }
+
+/* Delivery choices as compact, click-to-expand accordions */
+@media(max-width:760px){
+  #productLayout .fulfilment-title{margin:20px 0 8px!important;font-size:10px!important;letter-spacing:1.5px!important;color:var(--muted)!important}
+  #productFulfilmentOptions.fulfilment-accordions{display:block!important;width:100%!important;margin:0 0 18px!important;border-top:1px solid #e6dfd6!important}
+  #productFulfilmentOptions .fulfilment-accordion{border-bottom:1px solid #e6dfd6!important;background:transparent!important}
+  #productFulfilmentOptions .fulfilment-accordion summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:54px!important;padding:14px 2px!important;list-style:none!important;cursor:pointer!important;font-size:13px!important;font-weight:600!important;color:var(--brown)!important}
+  #productFulfilmentOptions .fulfilment-accordion summary::-webkit-details-marker{display:none!important}
+  #productFulfilmentOptions .fulfilment-chevron{font-size:20px!important;line-height:1!important;transition:transform .2s ease!important}
+  #productFulfilmentOptions .fulfilment-accordion[open] .fulfilment-chevron{transform:rotate(180deg)!important}
+  #productFulfilmentOptions .fulfilment-accordion-content{padding:0 2px 15px!important}
+  #productFulfilmentOptions .fulfilment-accordion-content p{margin:0 0 12px!important;font-size:12px!important;line-height:1.55!important;color:var(--muted)!important}
+  #productFulfilmentOptions .fulfilment-choice{display:flex!important;align-items:center!important;gap:9px!important;font-size:11px!important;color:var(--brown)!important;cursor:pointer!important}
+  #productFulfilmentOptions .fulfilment-choice input{width:16px!important;height:16px!important;accent-color:var(--brown)!important}
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -974,10 +989,22 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 <div class="quantity-row"><label for="quantityValue">QUANTITY</label><div class="quantity-control"><button id="quantityMinus" type="button" aria-label="Decrease quantity">−</button><span id="quantityValue">1</span><button id="quantityPlus" type="button" aria-label="Increase quantity">+</button></div></div>
 <button id="addProductButton" class="add-button" type="button">ADD TO BAG</button>
 <div id="addFeedback" class="feedback" role="status" aria-live="polite"></div>
-<div class="fulfilment-title">HOW WOULD YOU LIKE TO RECEIVE YOUR ORDER?</div>
-<div class="fulfilment-list" id="productFulfilmentOptions">
-  <label class="fulfilment-row"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>Standard shipping $12 on orders under $120. Complimentary shipping on orders $120+.</small></span></label>
-  <label class="fulfilment-row"><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>FREE LOCAL PICKUP · BRAMPTON</strong><small>Choose free local pickup. Collection details will be confirmed after your order.</small></span></label>
+<div class="fulfilment-title">DELIVERY OPTIONS</div>
+<div class="fulfilment-accordions" id="productFulfilmentOptions">
+  <details class="fulfilment-accordion">
+    <summary>Shipping <span class="fulfilment-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="fulfilment-accordion-content">
+      <p>Standard shipping is $12 on orders under $120. Enjoy complimentary shipping on orders $120+.</p>
+      <label class="fulfilment-choice"><input type="radio" name="fulfillmentMethod" value="shipping"><span>Choose shipping</span></label>
+    </div>
+  </details>
+  <details class="fulfilment-accordion">
+    <summary>Free local pickup · Brampton <span class="fulfilment-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="fulfilment-accordion-content">
+      <p>Choose free local pickup. Collection details will be confirmed after your order.</p>
+      <label class="fulfilment-choice"><input type="radio" name="fulfillmentMethod" value="pickup"><span>Choose local pickup</span></label>
+    </div>
+  </details>
 </div>
 <a class="view-bag" href="cart.html">VIEW BAG</a>
 
@@ -1074,7 +1101,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261226-product-fulfilment-cards-9"></script>
+<script type="module" src="./product.js?v=20261226-delivery-accordions-10"></script>
 <script type="module" src="./cart-added-modal.js?v=20261226-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body></html>
