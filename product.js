@@ -346,20 +346,11 @@ const mobileColourLayout = window.matchMedia('(max-width: 760px)');
 
 function positionColourSelectorForViewport() {
   const block = $('colourBlock');
-  const gallery = $('productGallery');
   const details = document.querySelector('#productLayout .details');
-  if (!block || !gallery || !details) return;
-
-  if (mobileColourLayout.matches) {
-    const photoAnchor = gallery.querySelector('.gallery-main-wrap, .placeholder');
-    if (photoAnchor) photoAnchor.insertAdjacentElement('afterend', block);
-    else gallery.prepend(block);
-    block.classList.add('gallery-colour-selector');
-  } else {
-    const sizeGuide = details.querySelector('.size-guide-link');
-    if (sizeGuide) sizeGuide.insertAdjacentElement('afterend', block);
-    block.classList.remove('gallery-colour-selector');
-  }
+  if (!block || !details) return;
+  const sizeGuide = details.querySelector('.size-guide-link');
+  if (sizeGuide && block.parentElement !== details) sizeGuide.insertAdjacentElement('afterend', block);
+  block.classList.toggle('gallery-colour-selector', mobileColourLayout.matches);
 }
 
 mobileColourLayout.addEventListener?.('change', positionColourSelectorForViewport);
