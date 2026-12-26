@@ -1026,6 +1026,8 @@ $('addProductButton')?.addEventListener('click', () => {
   });
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
   window.dispatchEvent(new Event('myraCartUpdated'));
+  const addedItem = cart.find(item => [item.id, item.size || '', item.colour || ''].join('|') === key);
+  window.dispatchEvent(new CustomEvent('myraCartItemAdded', { detail: { item: { ...addedItem } } }));
   updateBagCount();
   $('addFeedback').textContent = 'Added to your bag ✓';
 });
