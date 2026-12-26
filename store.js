@@ -247,6 +247,7 @@ $('quickAddSubmit')?.addEventListener('click', () => {
   if (existing) existing.quantity += 1;
   else cart.push({id:Number(quickAddProduct.id),name:quickAddProduct.name,price:Number(quickAddProduct.price),image_url:quickAddProduct.image_url,size,colour,quantity:1});
   saveCart();
+  window.dispatchEvent(new CustomEvent('myraCartItemAdded', { detail: { item: { ...cart.find(item => cartKey(item) === key) } } }));
   $('quickAddMessage').textContent = 'Added to your bag ✓';
   $('quickAddSubmit').textContent = 'ADDED ✓';
   window.setTimeout(() => { closeQuickAdd(); $('quickAddSubmit').textContent = 'ADD TO BAG'; }, 850);
