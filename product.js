@@ -555,17 +555,24 @@ async function loadProduct() {
   $('productPrice').textContent = money(product.price);
   const mobilePrice = $('mobileProductPrice');
   if (mobilePrice) mobilePrice.textContent = money(product.price);
-  $('productDescription').textContent = product.description || '';
-  const attributeItems = [
-    ['Material', product.material], ['Fit', product.fit],
-    ['Measurements', product.measurements], ['Model is wearing', product.model_size],
-    ['Care', product.care_instructions]
+  $('productDescription').textContent = product.description || 'Details about this piece from MYRA & CO.';
+  const fitItems = [
+    ['Fit', product.fit], ['Measurements', product.measurements],
+    ['Model is wearing', product.model_size]
   ].filter(([,value]) => String(value || '').trim());
-  const attributes = $('productAttributes');
-  if (attributes) {
-    attributes.hidden = !attributeItems.length;
-    attributes.innerHTML = attributeItems.map(([label,value]) => '<div class="product-attribute"><strong>' + escapeHtml(label) + '</strong>' + escapeHtml(value) + '</div>').join('');
-  }
+  const fabricItems = [
+    ['Material', product.material], ['Care', product.care_instructions]
+  ].filter(([,value]) => String(value || '').trim());
+  const renderInfoItems = items => items.map(([label,value]) =>
+    '<div class="product-attribute"><strong>' + escapeHtml(label) + '</strong><span>' + escapeHtml(value) + '</span></div>'
+  ).join('');
+  $('productFitContent').innerHTML = renderInfoItems(fitItems);
+  $('productFitAccordion').hidden = !fitItems.length;
+  $('productFabricContent').innerHTML = renderInfoItems(fabricItems);
+  $('productFabricAccordion').hidden = !fabricItems.length;
+  $('productDetailsAccordion').open = false;
+  $('productFitAccordion').open = false;
+  $('productFabricAccordion').open = false;
   const mainPhotoUrl = safeImageUrl(product.image_url);
   const colourImageEntries = options(product.colours).map(colour => ({
     url: safeImageUrl(product.colour_images && typeof product.colour_images === 'object'
@@ -1046,10 +1053,10 @@ $('addProductButton')?.addEventListener('click', () => {
 loadProduct();
 
 
-document.querySelectorAll('#productFulfilmentOptions .fulfilment-accordion').forEach(accordion => {
+document.querySelectorAll('#productInfoAccordions .product-info-accordion').forEach(accordion => {
   accordion.addEventListener('toggle', () => {
     if (!accordion.open) return;
-    document.querySelectorAll('#productFulfilmentOptions .fulfilment-accordion').forEach(other => {
+    document.querySelectorAll('#productInfoAccordions .product-info-accordion').forEach(other => {
       if (other !== accordion) other.open = false;
     });
   });
