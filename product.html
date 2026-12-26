@@ -779,6 +779,46 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   #addProductButton { margin:0 0 10px !important; }
   #productLayout .view-bag { margin:0 0 14px !important; }
 }
+
+/* Final mobile horizontal alignment: keep all product controls inside page gutters */
+@media (max-width:760px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  main { width:100%; max-width:100%; padding-left:18px !important; padding-right:18px !important; }
+  #productLayout { display:flex !important; flex-direction:column !important; width:100% !important; max-width:100% !important; margin:0 !important; padding:0 !important; gap:0 !important; overflow-x:hidden !important; }
+  #productLayout > .details { display:contents !important; }
+  #productLayout .product-title-row,
+  #productPrice,
+  #productRatingSummary,
+  #colourBlock,
+  #sizeBlock,
+  #stockMessage,
+  #restockForm,
+  #productDescription,
+  #productAttributes,
+  #productLayout .quantity-row,
+  #addProductButton,
+  #addFeedback,
+  #productLayout .view-bag,
+  #productLayout .fulfilment-title,
+  #productLayout .fulfilment-list {
+    box-sizing:border-box !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+  #productGallery { width:calc(100% + 36px) !important; max-width:none !important; margin:0 -18px 8px !important; }
+  #productPrice { padding-left:0 !important; margin-top:12px !important; }
+  #colourBlock { padding:0 !important; margin:12px 0 14px !important; }
+  #colourOptions.colours { padding-left:0 !important; margin-left:0 !important; }
+  #sizeBlock { padding:0 !important; margin:10px 0 8px !important; }
+  #productLayout .quantity-row { justify-content:flex-start !important; gap:14px !important; padding:0 !important; }
+  #productLayout .quantity-control { flex:0 0 auto !important; }
+  #productLayout .quantity-row label { flex:0 0 auto !important; white-space:nowrap !important; }
+  #productLayout .size-guide-link { align-self:flex-end; }
+  #productLayout .fulfilment-list { padding:0 !important; }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -963,7 +1003,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261226-compact-mobile-layout-4"></script>
+<script type="module" src="./product.js?v=20261226-mobile-gutter-align-5"></script>
 <script type="module" src="./cart-added-modal.js?v=20261226-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body></html>
