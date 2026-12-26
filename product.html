@@ -819,6 +819,52 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   #productLayout .size-guide-link { align-self:flex-end; }
   #productLayout .fulfilment-list { padding:0 !important; }
 }
+
+/* Keep the full product image and thumbnail strip visible on mobile */
+@media (max-width:760px) {
+  #productGallery {
+    box-sizing:border-box !important;
+    width:calc(100% + 36px) !important;
+    max-width:none !important;
+    margin-left:-18px !important;
+    margin-right:-18px !important;
+    overflow:hidden !important;
+  }
+  #productGallery .gallery-main-wrap {
+    box-sizing:border-box !important;
+    width:100% !important;
+    margin:0 !important;
+    overflow:hidden !important;
+  }
+  #productGallery .gallery-image-trigger,
+  #productGallery .main-photo {
+    box-sizing:border-box !important;
+    display:block !important;
+    width:100% !important;
+    max-width:100% !important;
+    margin:0 auto !important;
+  }
+  #productGallery .gallery-thumbnails {
+    box-sizing:border-box !important;
+    display:flex !important;
+    width:100% !important;
+    max-width:100% !important;
+    padding:10px 18px 8px !important;
+    margin:0 !important;
+    gap:9px !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    scroll-padding-left:18px;
+    -webkit-overflow-scrolling:touch;
+  }
+  #productGallery .gallery-thumb {
+    box-sizing:border-box !important;
+    flex:0 0 65px !important;
+    width:65px !important;
+    min-width:65px !important;
+    height:78px !important;
+  }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -1003,7 +1049,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261226-mobile-gutter-align-5"></script>
+<script type="module" src="./product.js?v=20261226-gallery-thumbnail-gutter-6"></script>
 <script type="module" src="./cart-added-modal.js?v=20261226-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body></html>
