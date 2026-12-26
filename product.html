@@ -984,20 +984,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <div id="productPrice" class="price"></div>
 <div id="productRatingSummary" class="rating-summary"></div>
-<section class="product-info-accordions" id="productInfoAccordions" aria-label="Product information">
-  <details class="product-info-accordion" id="productDetailsAccordion">
-    <summary>Product details <span aria-hidden="true">⌄</span></summary>
-    <div class="product-info-content"><p id="productDescription" class="description"></p></div>
-  </details>
-  <details class="product-info-accordion" id="productFitAccordion" hidden>
-    <summary>Size &amp; fit <span aria-hidden="true">⌄</span></summary>
-    <div class="product-info-content" id="productFitContent"></div>
-  </details>
-  <details class="product-info-accordion" id="productFabricAccordion" hidden>
-    <summary>Fabric &amp; care <span aria-hidden="true">⌄</span></summary>
-    <div class="product-info-content" id="productFabricContent"></div>
-  </details>
-</section>
+
 <div id="sizeBlock" class="option-block" hidden><div class="option-heading">SIZE: <strong id="sizeChosen">Select a size</strong></div><div class="option-buttons" id="sizeOptions"></div></div>
 <a class="size-guide-link" href="size-guide.html">SWEATER SIZE GUIDE ↗</a>
 <div id="colourBlock" class="option-block" hidden><div class="option-heading">COLOUR: <strong id="colourChosen">Select a colour</strong></div><div class="colours" id="colourOptions"></div></div>
@@ -1021,6 +1008,20 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   <label class="fulfilment-row"><input type="radio" name="fulfillmentMethod" value="shipping"><span><strong>SHIPPING</strong><small>Standard shipping $12 on orders under $120. Complimentary shipping on orders $120+.</small></span></label>
   <label class="fulfilment-row"><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>FREE LOCAL PICKUP · BRAMPTON</strong><small>Choose free local pickup. Collection details will be confirmed after your order.</small></span></label>
 </div>
+<section class="product-info-accordions" id="productInfoAccordions" aria-label="Product information">
+  <details class="product-info-accordion" id="productDetailsAccordion">
+    <summary>Product details <span aria-hidden="true">⌄</span></summary>
+    <div class="product-info-content"><p id="productDescription" class="description"></p></div>
+  </details>
+  <details class="product-info-accordion" id="productFitAccordion" hidden>
+    <summary>Size &amp; fit <span aria-hidden="true">⌄</span></summary>
+    <div class="product-info-content" id="productFitContent"></div>
+  </details>
+  <details class="product-info-accordion" id="productFabricAccordion" hidden>
+    <summary>Fabric &amp; care <span aria-hidden="true">⌄</span></summary>
+    <div class="product-info-content" id="productFabricContent"></div>
+  </details>
+</section>
 <a class="view-bag" href="cart.html">VIEW BAG</a>
 
 </div>
@@ -1116,7 +1117,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261226-product-info-accordions-11"></script>
+<script type="module" src="./product.js?v=20261226-info-after-delivery-12"></script>
 <script type="module" src="./cart-added-modal.js?v=20261226-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body></html>
