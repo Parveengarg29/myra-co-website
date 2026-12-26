@@ -669,6 +669,86 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   }
   #sizeBlock { margin-top:12px !important; }
 }
+
+/* True circular colour swatches with names beneath */
+@media (max-width:760px) {
+  #colourOptions.colours {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:flex-start !important;
+    justify-content:flex-start !important;
+    gap:12px 16px !important;
+    padding:4px 0 6px !important;
+    overflow:visible !important;
+  }
+  #colourOptions .colour-photo-option,
+  #colourOptions .colour-chip {
+    appearance:none !important;
+    -webkit-appearance:none !important;
+    box-sizing:border-box !important;
+    display:flex !important;
+    flex:0 0 48px !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    gap:7px !important;
+    width:48px !important;
+    min-width:48px !important;
+    max-width:48px !important;
+    height:66px !important;
+    min-height:66px !important;
+    max-height:66px !important;
+    padding:0 !important;
+    margin:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    outline:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    overflow:visible !important;
+  }
+  #colourOptions .colour-swatch-dot,
+  #colourOptions .colour-photo-option img {
+    box-sizing:border-box !important;
+    display:block !important;
+    flex:0 0 42px !important;
+    width:42px !important;
+    min-width:42px !important;
+    max-width:42px !important;
+    height:42px !important;
+    min-height:42px !important;
+    max-height:42px !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:1px solid rgba(55,42,32,.18) !important;
+    border-radius:50% !important;
+    object-fit:cover !important;
+    overflow:hidden !important;
+  }
+  #colourOptions .colour-photo-option.selected .colour-swatch-dot,
+  #colourOptions .colour-photo-option.selected img,
+  #colourOptions .colour-chip.selected .colour-swatch-dot {
+    outline:2px solid #4b3529 !important;
+    outline-offset:3px !important;
+  }
+  #colourOptions .colour-photo-label {
+    position:static !important;
+    display:block !important;
+    flex:0 0 auto !important;
+    width:48px !important;
+    max-width:48px !important;
+    margin:0 !important;
+    padding:0 !important;
+    transform:none !important;
+    text-align:center !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+    font-size:9px !important;
+    line-height:1.15 !important;
+    color:#806c5d !important;
+  }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -853,7 +933,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261226-hide-stock-count-2"></script>
+<script type="module" src="./product.js?v=20261226-round-swatches-3"></script>
 <script type="module" src="./cart-added-modal.js?v=20261226-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body></html>
