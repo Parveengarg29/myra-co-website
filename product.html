@@ -919,6 +919,13 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   #productInfoAccordions .product-attribute strong{font-size:10px!important;letter-spacing:1px!important;text-transform:uppercase!important;color:var(--muted)!important}
   #productInfoAccordions [hidden]{display:none!important}
 }
+
+/* Ensure the product information accordions sit below both delivery choices */
+@media(max-width:760px){
+  #productLayout #productFulfilmentOptions{order:16!important;position:relative!important}
+  #productLayout #productInfoAccordions{order:17!important;position:relative!important;width:100%!important;flex:0 0 100%!important;margin-top:18px!important}
+  #productLayout .view-bag{order:18!important}
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -1117,7 +1124,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261226-info-after-delivery-12"></script>
+<script type="module" src="./product.js?v=20261226-info-after-delivery-13"></script>
 <script type="module" src="./cart-added-modal.js?v=20261226-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body></html>
