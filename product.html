@@ -749,6 +749,36 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
     color:#806c5d !important;
   }
 }
+
+/* Compact mobile product layout: remove empty blocks and excess vertical gaps */
+@media (max-width:760px) {
+  #productLayout { gap:0 !important; }
+  #productLayout .product-title-row { padding:8px 0 10px !important; margin-bottom:0 !important; }
+  #productGallery { margin-bottom:0 !important; padding-bottom:0 !important; }
+  #productGallery .gallery-thumbnails { padding:7px 0 3px !important; margin:0 !important; min-height:0 !important; }
+  #productPrice { margin:14px 0 10px !important; }
+  #productRatingSummary:empty,
+  #productDescription:empty,
+  #productAttributes:empty,
+  #stockMessage:empty,
+  #addFeedback:empty,
+  #productShareFeedback:empty { display:none !important; margin:0 !important; padding:0 !important; height:0 !important; min-height:0 !important; }
+  #colourBlock { margin:12px 0 14px !important; padding:0 !important; }
+  #colourBlock .option-heading { margin-bottom:10px !important; }
+  #colourOptions.colours { padding:2px 0 !important; gap:10px 14px !important; }
+  #colourOptions .colour-photo-option,
+  #colourOptions .colour-chip { height:62px !important; min-height:62px !important; }
+  #sizeBlock { margin:12px 0 8px !important; }
+  #sizeBlock .option-heading { margin-bottom:10px !important; }
+  #productLayout .size-guide-link { margin:6px 0 10px !important; }
+  #stockMessage { margin:4px 0 8px !important; }
+  #restockForm[hidden], #productAttributes[hidden], #sizeBlock[hidden], #colourBlock[hidden] { display:none !important; }
+  #productLayout .fulfilment-title { margin-top:14px !important; }
+  #productLayout .fulfilment-list { margin-top:6px !important; }
+  #productLayout .quantity-row { margin:12px 0 8px !important; }
+  #addProductButton { margin:0 0 10px !important; }
+  #productLayout .view-bag { margin:0 0 14px !important; }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
@@ -933,7 +963,7 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
 </div>
 <button id="welcomeTab" class="welcome-tab" type="button" hidden>GET 10% OFF</button>
 <script type="module" src="./welcome-offer.js?v=20261222-1"></script>
-<script type="module" src="./product.js?v=20261226-round-swatches-3"></script>
+<script type="module" src="./product.js?v=20261226-compact-mobile-layout-4"></script>
 <script type="module" src="./cart-added-modal.js?v=20261226-1"></script>
 <script type="module" src="./website-analytics.js?v=20261225-analytics-1"></script>
 </body></html>
