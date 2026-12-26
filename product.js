@@ -275,6 +275,24 @@ function hasAvailableColourOptions() {
   return !colours.length || colours.some(colour => !isColourMarkedOutOfStock(colour));
 }
 
+function colourSwatch(value) {
+  const key = String(value || '').trim().toLowerCase();
+  const known = {
+    black:'#171717', white:'#f7f5ef', ivory:'#f3edda', cream:'#f2ead8', beige:'#d8c4a5',
+    brown:'#76513a', chocolate:'#4b3529', tan:'#b88a62', camel:'#b58a5a',
+    grey:'#929292', gray:'#929292', charcoal:'#454545', navy:'#172b4d', blue:'#4b78b8',
+    'light blue':'#a9c8e8', 'sky blue':'#9fc7eb', kyanite:'#a9c8e8', royal:'#3157a5',
+    red:'#a82c32', burgundy:'#6b2638', maroon:'#702b3c', pink:'#e7b7c5',
+    blush:'#e8c5c6', lavender:'#c7b8dc', purple:'#8061a8', green:'#4c7556',
+    olive:'#777b42', sage:'#a5ad91', mint:'#b8d9c6', yellow:'#e8d36c',
+    mustard:'#c6a13b', orange:'#d98445', rust:'#a65437', gold:'#c4a04b',
+    silver:'#c4c7cb'
+  };
+  if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(key)) return key;
+  if (known[key]) return known[key];
+  const match = Object.keys(known).find(name => key.includes(name));
+  return match ? known[match] : '#d8d1c9';
+}
 function renderColourOptions(container, values) {
   const colourImages = product?.colour_images && typeof product.colour_images === 'object'
     ? product.colour_images
@@ -284,15 +302,13 @@ function renderColourOptions(container, values) {
     const unavailable = isColourMarkedOutOfStock(value);
     const disabledAttrs = unavailable ? ' disabled aria-disabled="true"' : '';
     const statusLabel = unavailable ? '<span class="colour-stock-note">OUT OF STOCK</span>' : '';
-    if (!image) {
-      return '<button type="button" class="colour-chip' + (unavailable ? ' out-of-stock' : '') +
-        '" data-colour-value="' + escapeHtml(value) + '" aria-pressed="false"' + disabledAttrs + '>' +
-        '<span>' + escapeHtml(value) + '</span>' + statusLabel + '</button>';
-    }
+    const swatchStyle = image
+      ? 'background-image:url(&quot;' + escapeHtml(image) + '&quot;);background-size:cover;background-position:center'
+      : 'background-color:' + colourSwatch(value);
     return '<button type="button" class="colour-photo-option' + (unavailable ? ' out-of-stock' : '') +
       '" data-colour-value="' + escapeHtml(value) + '" aria-label="Choose ' + escapeHtml(value) +
       (unavailable ? ' — out of stock' : '') + '" aria-pressed="false" title="' + escapeHtml(value) + '"' + disabledAttrs + '>' +
-      '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(value) + ' colour" loading="lazy" decoding="async">' +
+      '<span class="colour-swatch-dot" aria-hidden="true" style="' + swatchStyle + '"></span>' +
       '<span class="colour-photo-label">' + escapeHtml(value) + statusLabel + '</span></button>';
   }).join('');
 
