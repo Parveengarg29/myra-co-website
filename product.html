@@ -599,6 +599,76 @@ button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
   #addProductButton { min-height:54px; width:100%; }
   #productDescription { margin:20px 0; line-height:1.65; }
 }
+
+/* Mobile alignment and complete colour labels */
+@media (max-width:760px) {
+  #productLayout { overflow-x:clip; }
+  #productLayout .product-title-row,
+  #productPrice,
+  #productRatingSummary,
+  #colourBlock,
+  #sizeBlock,
+  #stockMessage,
+  #restockForm,
+  #productDescription,
+  #productAttributes,
+  #productLayout .quantity-row,
+  #addProductButton,
+  #addFeedback,
+  #productLayout .view-bag,
+  #productLayout .fulfilment-title,
+  #productLayout .fulfilment-list {
+    box-sizing:border-box;
+    margin-left:17px !important;
+    margin-right:17px !important;
+    width:calc(100% - 34px) !important;
+  }
+  #colourBlock { padding-bottom:4px; margin-bottom:22px !important; }
+  #colourOptions.colours { align-items:flex-start; gap:15px; padding:4px 3px 2px; }
+  #colourOptions .colour-photo-option,
+  #colourOptions .colour-chip {
+    box-sizing:border-box;
+    display:flex;
+    flex:0 0 48px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    width:48px;
+    min-width:48px;
+    height:auto;
+    min-height:70px;
+    padding:2px 2px 0;
+    gap:7px;
+    overflow:visible;
+  }
+  #colourOptions .colour-photo-option img,
+  #colourOptions .colour-swatch-dot {
+    display:block;
+    flex:0 0 40px;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    object-fit:cover;
+  }
+  #colourOptions .colour-photo-label {
+    position:static;
+    display:block;
+    width:100%;
+    max-width:100%;
+    transform:none;
+    margin:0;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font-size:9px;
+    line-height:1.15;
+  }
+  #colourOptions .colour-photo-option.selected {
+    outline:2px solid var(--brown);
+    outline-offset:2px;
+  }
+  #sizeBlock { margin-top:12px !important; }
+}
 </style>
 <link rel="stylesheet" href="./welcome-offer.css?v=20261222-1">
 </head>
