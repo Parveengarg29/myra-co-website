@@ -170,19 +170,21 @@ function updateSelectedVariantStockDisplay() {
   if (!product) return;
   const hasVariantStock = product.variant_stock && typeof product.variant_stock === 'object' &&
     !Array.isArray(product.variant_stock) && Object.keys(product.variant_stock).length > 0;
+  // Keep exact inventory counts private; shoppers only see an out-of-stock notice.
   if (selectedSize && isSizeMarkedOutOfStock(selectedSize)) {
-    $('stockMessage').textContent = 'Size ' + selectedSize + ' is currently out of stock';
+    $('stockMessage').textContent = 'This size is currently out of stock';
   } else if (hasVariantStock && hasSelectedRequiredOptions()) {
-    const available = getSelectedVariantStock();
-    $('stockMessage').textContent = available > 0
-      ? available + ' available for this size and colour'
+    $('stockMessage').textContent = getSelectedVariantStock() > 0
+      ? ''
       : 'This size and colour is currently out of stock';
   } else if (!hasVariantStock && selectedColour && isColourMarkedOutOfStock(selectedColour)) {
-    $('stockMessage').textContent = selectedColour + ' is currently out of stock';
+    $('stockMessage').textContent = 'This colour is currently out of stock';
   } else if (!hasVariantStock) {
     $('stockMessage').textContent = Number(product.stock || 0) > 0
-      ? Number(product.stock) + ' available'
+      ? ''
       : 'Currently out of stock';
+  } else {
+    $('stockMessage').textContent = '';
   }
   updateRestockFormVisibility();
 }
@@ -599,7 +601,7 @@ async function loadProduct() {
   loadRelatedProducts(product);
   loadCustomersAlsoBought(product);
   $('stockMessage').textContent = Number(product.stock) > 0
-    ? Number(product.stock) + ' available'
+    ? ''
     : 'Currently out of stock';
   const restockForm = $('restockForm');
   if (restockForm) {
