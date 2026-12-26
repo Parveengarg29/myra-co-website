@@ -238,14 +238,14 @@ function renderOptionButtons(container, values, type) {
     return '<button type="button" class="' + (type === 'size' ? 'option-button' : 'colour-chip') +
       (unavailable ? ' out-of-stock' : (!values.some(v => type === 'size' && isSizeMarkedOutOfStock(v)) && index === 0 ? ' selected' : '')) +
       '" data-option-type="' + type + '" data-option-value="' + escapeHtml(value) + '"' + disabled + '>' +
-      escapeHtml(value) + note + '</button>';
+      escapeHtml(type === 'size' ? String(value).toUpperCase() : value) + note + '</button>';
   }).join('');
   container.querySelectorAll('[data-option-type]').forEach(button => {
     button.addEventListener('click', () => {
       const chosen = button.dataset.optionValue;
       if (type === 'size') {
         selectedSize = chosen;
-        $('sizeChosen').textContent = chosen;
+        $('sizeChosen').textContent = String(chosen).toUpperCase();
         container.querySelectorAll('button').forEach(b => b.classList.toggle('selected', b === button));
       } else {
         selectedColour = chosen;
@@ -347,10 +347,13 @@ const mobileColourLayout = window.matchMedia('(max-width: 760px)');
 function positionColourSelectorForViewport() {
   const block = $('colourBlock');
   const details = document.querySelector('#productLayout .details');
-  if (!block || !details) return;
-  const sizeGuide = details.querySelector('.size-guide-link');
-  if (sizeGuide && block.parentElement !== details) sizeGuide.insertAdjacentElement('afterend', block);
-  block.classList.toggle('gallery-colour-selector', mobileColourLayout.matches);
+  const price = $('productPrice');
+  if (!block || !details || !price) return;
+  // Keep the colour selector in the details flow, directly after the price and rating.
+  const rating = $('productRatingSummary');
+  if (rating && rating.parentElement === details) rating.insertAdjacentElement('afterend', block);
+  else price.insertAdjacentElement('afterend', block);
+  block.classList.remove('gallery-colour-selector');
 }
 
 mobileColourLayout.addEventListener?.('change', positionColourSelectorForViewport);
