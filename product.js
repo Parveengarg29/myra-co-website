@@ -1044,3 +1044,13 @@ $('addProductButton')?.addEventListener('click', () => {
   $('addFeedback').textContent = 'Added to your bag ✓';
 });
 loadProduct();
+
+
+document.querySelectorAll('#productFulfilmentOptions .fulfilment-accordion').forEach(accordion => {
+  accordion.addEventListener('toggle', () => {
+    if (!accordion.open) return;
+    document.querySelectorAll('#productFulfilmentOptions .fulfilment-accordion').forEach(other => {
+      if (other !== accordion) other.open = false;
+    });
+  });
+});
