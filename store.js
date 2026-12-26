@@ -314,7 +314,7 @@ function renderProducts() {
   if (currentSort === 'name') visible.sort((a,b) => String(a.name || '').localeCompare(String(b.name || '')));
 
   if (!visible.length) {
-    grid.innerHTML = '<div class="empty-state"><span class="eyebrow">A new collection is taking shape</span><h3>Our pieces will be here soon.</h3><p>Follow MYRA &amp; CO. on Instagram to see the latest arrivals and announcements.</p><a class="btn" href="https://www.instagram.com/myra.thread.co/" target="_blank" rel="noopener">Follow us on Instagram</a></div>';
+    grid.innerHTML = '<div class="empty-state"><span class="eyebrow">A new collection is taking shape</span><h3>Our pieces will be here soon.</h3><p>Follow MYRA &amp; CO. on Instagram to see the latest arrivals and announcements.</p><a class="btn" href="https://www.instagram.com/myra.and.co/" target="_blank" rel="noopener">Follow us on Instagram</a></div>';
     return;
   }
 
